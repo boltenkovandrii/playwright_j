@@ -1,6 +1,6 @@
 ---
 description: Designs and reviews E2E scenarios by exploring the running PrestaShop application.
-mode: subagent
+mode: primary
 
 permissions:
   # File permissions.
