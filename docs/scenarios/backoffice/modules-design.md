@@ -8,14 +8,17 @@ Verify that the Module Manager lists modules and supports enabling/disabling and
 
 - Back office is available.
 - The user is logged in.
+- A non-critical module is available for enabling/disabling (preferred) so essential modules are not affected.
 
 **Scenario**
 
 1. Navigate to Improve > Modules.
 2. Inspect the Module Manager page and the module list.
 3. Search for a module by name.
-4. Enable/disable a module.
-5. Open a module's configuration page.
+4. Record the current enabled/disabled state of a non-critical module.
+5. Enable/disable the module and observe the change.
+6. Restore the module to its original enabled/disabled state.
+7. Open a module's configuration page.
 
 **Expected result**
 
@@ -23,7 +26,14 @@ Verify that the Module Manager lists modules and supports enabling/disabling and
 - Modules are listed with their name, category and status.
 - Search filters the module list.
 - A module can be enabled or disabled.
+- The module's enabled/disabled state is restored to its original value.
 - A configurable module opens its configuration form.
+
+**Notes**
+
+- State change: enables/disables a module (global).
+- Cleanup: restore the module to its original enabled/disabled state.
+- Parallel execution: module state is global and affects storefront/back office features; run with exclusive access or restore carefully.
 
 ---
 
@@ -37,17 +47,27 @@ Verify that theme and logo settings can be viewed and updated.
 
 - Back office is available.
 - The user is logged in.
+- The original shop logo file is available for restoration.
 
 **Scenario**
 
 1. Navigate to Improve > Design > Theme & Logo.
 2. Inspect the current theme and available themes.
-3. Update the shop logo and save.
-4. Inspect the page layout configuration.
+3. Record the current shop logo.
+4. Update the shop logo and save; observe the confirmation.
+5. Restore the original shop logo and save; observe the confirmation.
+6. Inspect the page layout configuration.
 
 **Expected result**
 
 - The "Theme & Logo" page displays the active theme and available themes.
 - The logo can be updated and saved.
+- The original logo is restored after the check.
 - Page layout configuration is accessible.
 - Changes are reflected on the storefront.
+
+**Notes**
+
+- State change: updates the shop logo (global, visible on storefront).
+- Cleanup: restore the original shop logo.
+- Parallel execution: theme/logo settings are global shared state; run with exclusive access.

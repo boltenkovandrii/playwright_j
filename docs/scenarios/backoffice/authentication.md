@@ -25,6 +25,11 @@ Verify that the back office login page opens correctly and all key UI elements a
 - The "I forgot my password" link is present.
 - The "Back to PrestaShop" link to the storefront is present.
 
+**Notes**
+
+- No application data is created or modified.
+- Parallel-safe: the scenario is read-only and uses no shared mutable state.
+
 ---
 
 ### BO-AUTH-02 - Back office login validation
@@ -61,6 +66,8 @@ Verify that the back office login form rejects invalid credentials and accepts v
 **Notes**
 
 - The exact wording of validation and error messages may vary by locale and version.
+- No application data is created or modified; only authentication/session state is exercised.
+- Parallel-safe: each run uses its own browser context; the demo account must remain available and unlocked.
 
 ---
 
@@ -88,3 +95,8 @@ Verify that an authenticated back office user can sign out and is returned to th
 - After clicking "Sign out", the user is logged out.
 - The login page is displayed again.
 - Navigating directly to a protected back office URL redirects to the login page.
+
+**Notes**
+
+- No application data is created or modified.
+- Parallel-safe: session state is isolated per browser context.

@@ -24,3 +24,8 @@ Verify that the Dashboard loads for an authenticated user and exposes the main n
 - The header shows the shop version, Quick Access menu, global search, notifications, and the profile menu.
 - "View my store" opens the storefront in a new context.
 - The sidebar can be collapsed/expanded using the chevron control.
+
+**Notes**
+
+- No application data is created or modified.
+- Parallel-safe: the scenario is read-only navigation.
