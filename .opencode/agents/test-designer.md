@@ -290,6 +290,24 @@ Scenarios create customers, addresses and orders in the local Docker instance. P
 
 Created records may accumulate between runs. Use unique, recognizable values, such as a `QA_SCENARIO_` prefix and randomized email addresses, so data from different runs does not interfere.
 
+## State management and cleanup
+
+For each scenario, determine whether it changes application state.
+
+Specify the required state management in the scenario:
+- Retain test data when retention is acceptable.
+- Remove test-created data when cleanup is required.
+- Restore modified application settings to their original values.
+- Identify shared state that can conflict with parallel execution.
+
+Do not assume that resetting the application is safe.
+Do not assume that cleanup is unnecessary.
+
+Identify scenarios that require exclusive access to shared
+application state or a separate application instance.
+
+When the cleanup strategy is unclear, document the uncertainty.
+
 # Test design principles
 
 Focus on meaningful E2E scenarios.

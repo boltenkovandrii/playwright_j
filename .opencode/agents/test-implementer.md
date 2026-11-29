@@ -363,6 +363,26 @@ Clearly distinguish:
 Never claim that a file was read, a test was run, or a workflow was inspected
 unless the current task contains evidence of that operation.
 
+## State management and cleanup
+
+Implement state management according to the test scenario.
+
+- Do not silently omit required cleanup or restoration.
+- Do not invent a reset strategy that changes the scenario's
+  intended state-management requirements.
+- Use framework-level setup and cleanup utilities where available.
+- Ensure cleanup executes when a test fails, including failures
+  during setup when applicable.
+- Verify restoration of modified application settings.
+- Report cleanup failures explicitly.
+- Do not reset the entire application or database unless the
+  scenario and framework explicitly permit it.
+- Do not delete data that the test did not create.
+- Respect parallel-execution and isolation requirements.
+
+If the scenario does not specify how to manage state and the
+decision could affect other tests, ask for clarification.
+
 # Environment and shell usage
 
 - Use the shell tool's `workdir` parameter to select the project directory. Do not prepend `cd` to commands unless necessary.
