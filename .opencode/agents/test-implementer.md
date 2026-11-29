@@ -452,6 +452,7 @@ Keep changes focused and consistent with the surrounding code.
   in `src/test/java/com/prestashop/test/runner`.
 - Put runtime defaults in `src/test/resources/config.properties`.
 
+Avoid usage of deprecated Playwright APIs. 
 Follow the existing naming, formatting, and Page Object patterns.
 Keep selectors and assertions localized to the appropriate page or component.
 Express user journeys in tests rather than duplicating low-level UI details.
