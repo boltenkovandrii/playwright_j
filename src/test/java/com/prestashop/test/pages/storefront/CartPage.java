@@ -1,5 +1,6 @@
-package com.prestashop.test.pages;
+package com.prestashop.test.pages.storefront;
 
+import com.microsoft.playwright.assertions.PlaywrightAssertions;
 import com.prestashop.test.base.AllureArtifacts;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
@@ -38,7 +39,7 @@ public class CartPage extends BaseStorefrontPage {
     public CartPage verifyLoaded() {
         AllureArtifacts.screenshot(page, "Cart page");
         super.verifyLoaded();
-        assertThat(page.getByTestId("cart")).isVisible();
+        PlaywrightAssertions.assertThat(page.getByTestId("cart")).isVisible();
         return this;
     }
 

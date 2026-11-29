@@ -519,13 +519,13 @@ Useful commands:
 .\gradlew.bat clean test
 
 # One test class.
-.\gradlew.bat test --tests "com.prestashop.test.tests.HomePageTest"
+.\gradlew.bat test --tests "com.prestashop.test.tests.storefront.HomePageTest"
 
 # One profile.
 .\gradlew.bat test --tests "com.prestashop.test.tests.*" -Dprofile="iPhone 13"
 
 # Headed mode.
-.\gradlew.bat test --tests "com.prestashop.test.tests.HomePageTest" -Dheadless=false
+.\gradlew.bat test --tests "com.prestashop.test.tests.storefront.HomePageTest" -Dheadless=false
 
 # Parallel threads.
 .\gradlew.bat test -Dthreads=2

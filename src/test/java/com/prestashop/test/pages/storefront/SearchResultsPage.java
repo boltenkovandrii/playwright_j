@@ -1,4 +1,4 @@
-package com.prestashop.test.pages;
+package com.prestashop.test.pages.storefront;
 
 import com.microsoft.playwright.assertions.LocatorAssertions;
 import com.prestashop.test.base.AllureArtifacts;

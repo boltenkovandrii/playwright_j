@@ -96,7 +96,7 @@ Other useful options:
 
 ```powershell
 # Run a single test class with a desktop Firefox profile in headed mode.
-.\gradlew.bat test --tests "com.prestashop.test.tests.HomePageTest" `
+.\gradlew.bat test --tests "com.prestashop.test.tests.storefront.HomePageTest" `
   -Dprofile="Desktop Firefox" `
   -Dheadless=false
 
