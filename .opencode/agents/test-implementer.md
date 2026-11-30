@@ -480,6 +480,7 @@ Code style and conventions:
 - Avoid direct URL navigation in tests - only use it when necessary. In most cases navigation should be performed through the UI.
 - Never use `Thread.sleep()` or `waitForTimeout(500)`. Verify that the test waits for the expected UI state using Playwright's built-in waiting mechanisms.
 - Avoid usage of fully qualified class names in the test code. Use imports instead.
+- Do not use `.first()`, `.last()` or `.nth()` merely to silence strict-mode errors.
 
 - Do not introduce new dependencies, frameworks, browser drivers, or remote-browser infrastructure without user approval. 
 - Do not reintroduce the removed custom test runner. 

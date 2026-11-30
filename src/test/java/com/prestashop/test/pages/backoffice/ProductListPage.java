@@ -6,8 +6,10 @@ import com.prestashop.test.base.AllureArtifacts;
 import com.prestashop.test.components.BackofficeMenu;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+import static com.microsoft.playwright.options.AriaRole.BUTTON;
 import static com.microsoft.playwright.options.AriaRole.HEADING;
 import static com.microsoft.playwright.options.AriaRole.LINK;
+import static com.microsoft.playwright.options.WaitForSelectorState.VISIBLE;
 
 public class ProductListPage extends BaseBackofficePage {
 
@@ -69,5 +71,28 @@ public class ProductListPage extends BaseBackofficePage {
     public void clickEditFirstProduct() {
         AllureArtifacts.screenshot(page, "Opening first product for editing");
         page.getByTestId("product_grid_table").locator("tbody tr").first().getByRole(LINK, new Locator.GetByRoleOptions().setName("edit")).click();
+    }
+
+    public void clickNewProduct() {
+        AllureArtifacts.screenshot(page, "Opening new product form");
+        String href = page.locator("a[href*='products-v2/create']").first().getAttribute("href");
+        if (href != null && !href.startsWith("http")) {
+            href = com.prestashop.test.pages.BasePage.baseUrl() + href;
+        }
+        page.navigate(href);
+        page.getByRole(BUTTON, new Page.GetByRoleOptions().setName("Add new product")).waitFor(new Locator.WaitForOptions().setState(VISIBLE));
+    }
+
+    public void clickAddNewProduct() {
+        AllureArtifacts.screenshot(page, "Creating new product");
+        page.getByRole(BUTTON, new Page.GetByRoleOptions().setName("Add new product")).click();
+        new ProductEditPage(page).verifyLoaded();
+    }
+
+    public void deleteFirstProduct() {
+        AllureArtifacts.screenshot(page, "Deleting first product");
+        page.getByTestId("product_grid_table").locator("tbody tr").first().locator(".dropdown-toggle").click();
+        page.getByRole(LINK, new Page.GetByRoleOptions().setName("delete Delete")).click();
+        page.getByRole(BUTTON, new Page.GetByRoleOptions().setName("Delete")).click();
     }
 }
