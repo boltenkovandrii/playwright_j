@@ -19,7 +19,7 @@ public class LoginPage extends BaseBackofficePage {
     private final Locator error;
 
     public LoginPage(Page page) {
-        super(page);
+        super(page, "en");
         loginForm = page.locator("#login_form");
         logo = page.locator("#logo");
         emailInput = page.locator("#email");
@@ -78,12 +78,16 @@ public class LoginPage extends BaseBackofficePage {
     }
 
     public DashboardPage login(String email, String password) {
+        return login(email, password, "en");
+    }
+
+    public DashboardPage login(String email, String password, String locale) {
         AllureArtifacts.screenshot(page, "Logging in to back office as " + email);
         emailInput.fill(email);
         passwordInput.fill(password);
         passwordInput.press("Enter");
         page.waitForURL("**/admin-dev/index.php?controller=AdminDashboard*");
-        return new DashboardPage(page).verifyLoaded();
+        return new DashboardPage(page, locale).verifyLoaded();
     }
 
     public LoginPage verifyFieldRequiredError() {

@@ -3,6 +3,7 @@ package com.prestashop.test.pages.backoffice;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.prestashop.test.base.AllureArtifacts;
+import com.prestashop.test.data.Texts;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static com.microsoft.playwright.options.AriaRole.BUTTON;
@@ -12,17 +13,19 @@ import static com.microsoft.playwright.options.AriaRole.TEXTBOX;
 
 public class ProductEditPage extends BaseBackofficePage {
 
+    private final String locale;
     private final Locator nameInput;
     private final Locator priceInput;
     private final Locator quantityInput;
     private final Locator saveButton;
 
-    public ProductEditPage(Page page) {
-        super(page);
+    public ProductEditPage(Page page, String locale) {
+        super(page, locale);
+        this.locale = locale == null ? "en" : locale;
         nameInput = page.locator("input[id^='product_header_name']:visible");
-        priceInput = page.getByRole(TEXTBOX, new Page.GetByRoleOptions().setName("Retail price (tax excl.)"));
-        quantityInput = page.getByRole(SPINBUTTON, new Page.GetByRoleOptions().setName("Add or subtract items"));
-        saveButton = page.getByRole(BUTTON, new Page.GetByRoleOptions().setName("Save"));
+        priceInput = page.getByRole(TEXTBOX, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "retailPriceExcl")));
+        quantityInput = page.getByRole(SPINBUTTON, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "quantityAdd")));
+        saveButton = page.getByRole(BUTTON, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "save")));
     }
 
     @Override
@@ -41,7 +44,7 @@ public class ProductEditPage extends BaseBackofficePage {
 
     public ProductEditPage fillPrice(String price) {
         AllureArtifacts.screenshot(page, "Filling product price: " + price);
-        page.getByRole(TAB, new Page.GetByRoleOptions().setName("Pricing")).click();
+        page.getByRole(TAB, new Page.GetByRoleOptions().setName(Texts.get(locale, "pricing"))).click();
         priceInput.fill(price);
         priceInput.blur();
         return this;
@@ -49,7 +52,7 @@ public class ProductEditPage extends BaseBackofficePage {
 
     public ProductEditPage fillQuantity(String quantity) {
         AllureArtifacts.screenshot(page, "Filling product quantity: " + quantity);
-        page.getByRole(TAB, new Page.GetByRoleOptions().setName("Stocks")).click();
+        page.getByRole(TAB, new Page.GetByRoleOptions().setName(Texts.get(locale, "stocks"))).click();
         quantityInput.fill(quantity);
         quantityInput.blur();
         return this;
@@ -62,7 +65,7 @@ public class ProductEditPage extends BaseBackofficePage {
     }
 
     public String getPrice() {
-        page.getByRole(TAB, new Page.GetByRoleOptions().setName("Pricing")).click();
+        page.getByRole(TAB, new Page.GetByRoleOptions().setName(Texts.get(locale, "pricing"))).click();
         return priceInput.inputValue();
     }
 }

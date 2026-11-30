@@ -43,7 +43,7 @@ class AuthenticationTest extends BaseTest {
 
         // Valid credentials log in successfully and redirect to the Dashboard.
         login = new LoginPage(page).open();
-        DashboardPage dashboard = login.login(DEMO_BACKOFFICE_EMAIL, DEMO_BACKOFFICE_PASSWORD);
+        DashboardPage dashboard = login.login(DEMO_BACKOFFICE_EMAIL, DEMO_BACKOFFICE_PASSWORD).withLocale("en");
         dashboard.verifyLoaded();
     }
 
@@ -51,14 +51,14 @@ class AuthenticationTest extends BaseTest {
     @DisplayName("BO-AUTH-03 - Back office logout.")
     void logout(Page page) {
         LoginPage login = new LoginPage(page).open();
-        DashboardPage dashboard = login.login(DEMO_BACKOFFICE_EMAIL, DEMO_BACKOFFICE_PASSWORD);
+        DashboardPage dashboard = login.login(DEMO_BACKOFFICE_EMAIL, DEMO_BACKOFFICE_PASSWORD).withLocale("en");
         dashboard.verifyLoaded();
 
         LoginPage afterLogout = dashboard.signOut();
         afterLogout.verifyLoaded();
 
         // Navigating directly to a protected back office URL redirects to the login page.
-        new BaseBackofficePage(page).open("index.php?controller=AdminCustomers");
+        new BaseBackofficePage(page, "en").open("index.php?controller=AdminCustomers");
         new LoginPage(page).verifyLoaded();
     }
 }

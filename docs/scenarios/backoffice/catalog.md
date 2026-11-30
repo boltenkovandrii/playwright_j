@@ -63,6 +63,7 @@ Verify that a back office user can create a new product and edit an existing one
 8. Observe the confirmation.
 9. Restore the changed field to its original value and save.
 10. Delete the created test product to clean up.
+11. Verify that the deleted product no longer appears in the product list.
 
 **Expected result**
 
@@ -72,6 +73,7 @@ Verify that a back office user can create a new product and edit an existing one
 - Editing an existing product and saving updates the displayed values.
 - The edited product's changed field is restored to its original value.
 - Required-field validation prevents saving incomplete product data.
+- The deleted product is no longer present in the product list after deletion.
 
 **Notes**
 

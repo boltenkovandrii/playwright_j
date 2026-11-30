@@ -4,32 +4,35 @@ import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.prestashop.test.base.AllureArtifacts;
 import com.prestashop.test.components.BackofficeMenu;
+import com.prestashop.test.data.Texts;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static com.microsoft.playwright.options.AriaRole.BUTTON;
-import static com.microsoft.playwright.options.AriaRole.HEADING;
+
 import static com.microsoft.playwright.options.AriaRole.LINK;
 import static com.microsoft.playwright.options.WaitForSelectorState.VISIBLE;
 
 public class ProductListPage extends BaseBackofficePage {
 
+    private final String locale;
     private final Locator heading;
     private final Locator newProductLink;
     private final Locator table;
     private final Locator nameFilter;
 
-    public ProductListPage(Page page) {
-        super(page);
-        heading = page.getByRole(HEADING, new Page.GetByRoleOptions().setName("Products").setExact(true).setLevel(1));
+    public ProductListPage(Page page, String locale) {
+        super(page, locale);
+        this.locale = locale == null ? "en" : locale;
+        heading = page.locator("h1").first();
         newProductLink = page.locator("a[href*='products-v2/create']");
         table = page.getByTestId("product_grid_table");
-        nameFilter = page.getByPlaceholder("Search name");
+        nameFilter = page.locator("input[placeholder='" + Texts.get(this.locale, "searchName") + "']");
     }
 
     @Override
     public ProductListPage open() {
-        new DashboardPage(page).open();
-        new BackofficeMenu(page).openProducts();
+        new DashboardPage(page, locale).open();
+        new BackofficeMenu(page, locale).openProducts();
         return verifyLoaded();
     }
 
@@ -80,19 +83,27 @@ public class ProductListPage extends BaseBackofficePage {
             href = com.prestashop.test.pages.BasePage.baseUrl() + href;
         }
         page.navigate(href);
-        page.getByRole(BUTTON, new Page.GetByRoleOptions().setName("Add new product")).waitFor(new Locator.WaitForOptions().setState(VISIBLE));
+        page.getByRole(BUTTON, new Page.GetByRoleOptions().setName(Texts.get(locale, "addNewProduct"))).waitFor(new Locator.WaitForOptions().setState(VISIBLE));
     }
 
     public void clickAddNewProduct() {
         AllureArtifacts.screenshot(page, "Creating new product");
-        page.getByRole(BUTTON, new Page.GetByRoleOptions().setName("Add new product")).click();
-        new ProductEditPage(page).verifyLoaded();
+        page.getByRole(BUTTON, new Page.GetByRoleOptions().setName(Texts.get(locale, "addNewProduct"))).click();
+        new ProductEditPage(page, locale).verifyLoaded();
     }
 
     public void deleteFirstProduct() {
         AllureArtifacts.screenshot(page, "Deleting first product");
         page.getByTestId("product_grid_table").locator("tbody tr").first().locator(".dropdown-toggle").click();
-        page.getByRole(LINK, new Page.GetByRoleOptions().setName("delete Delete")).click();
-        page.getByRole(BUTTON, new Page.GetByRoleOptions().setName("Delete")).click();
+        page.getByRole(LINK, new Page.GetByRoleOptions().setName(Texts.get(locale, "delete"))).click();
+        page.getByRole(BUTTON, new Page.GetByRoleOptions().setName(Texts.get(locale, "delete"))).click();
+    }
+
+    public ProductListPage verifyProductDeleted(String name) {
+        AllureArtifacts.screenshot(page, "Verifying product is deleted: " + name);
+        filterByName(name);
+        assertThat(page.getByTestId("product_grid_table").locator("tbody tr").filter(new Locator.FilterOptions().setHasText(name))).hasCount(0);
+        return this;
     }
 }
+

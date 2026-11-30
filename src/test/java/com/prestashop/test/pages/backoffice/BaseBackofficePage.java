@@ -7,8 +7,11 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
 
 public class BaseBackofficePage extends BasePage<BaseBackofficePage> {
 
-    public BaseBackofficePage(Page page) {
+    protected final String locale;
+
+    public BaseBackofficePage(Page page, String locale) {
         super(page);
+        this.locale = locale == null ? "en" : locale;
     }
 
     public BaseBackofficePage open(String path) {

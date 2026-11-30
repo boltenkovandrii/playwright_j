@@ -23,10 +23,10 @@ class CatalogTest extends BaseTest {
     @DisplayName("BO-CAT-01 - Products list structure and filtering.")
     void productsListStructureAndFiltering(Page page) {
         LoginPage login = new LoginPage(page).open();
-        DashboardPage dashboard = login.login(DEMO_BACKOFFICE_EMAIL, DEMO_BACKOFFICE_PASSWORD);
+        DashboardPage dashboard = login.login(DEMO_BACKOFFICE_EMAIL, DEMO_BACKOFFICE_PASSWORD).withLocale("en");
         dashboard.verifyLoaded();
 
-        ProductListPage products = new ProductListPage(page).open();
+        ProductListPage products = new ProductListPage(page, "en").open();
         products.verifyLoaded().checkStructure();
 
         products.filterByName("mug");
@@ -46,10 +46,10 @@ class CatalogTest extends BaseTest {
     @SuppressWarnings("checkstyle:MagicNumber")
     void productCreationAndEditing(Page page) {
         LoginPage login = new LoginPage(page).open();
-        DashboardPage dashboard = login.login(DEMO_BACKOFFICE_EMAIL, DEMO_BACKOFFICE_PASSWORD);
+        DashboardPage dashboard = login.login(DEMO_BACKOFFICE_EMAIL, DEMO_BACKOFFICE_PASSWORD).withLocale("en");
         dashboard.verifyLoaded();
 
-        ProductListPage products = new ProductListPage(page).open();
+        ProductListPage products = new ProductListPage(page, "en").open();
         products.verifyLoaded();
 
         String uniqueName = "QA_SCENARIO_CAT02_" + UUID.randomUUID().toString().substring(0, 8);
@@ -57,7 +57,7 @@ class CatalogTest extends BaseTest {
         products.clickNewProduct();
         products.clickAddNewProduct();
 
-        ProductEditPage editor = new ProductEditPage(page);
+        ProductEditPage editor = new ProductEditPage(page, "en");
         editor.verifyLoaded()
                 .fillName(uniqueName)
                 .fillPrice("12.5")
@@ -65,12 +65,12 @@ class CatalogTest extends BaseTest {
                 .save();
 
         // reopen created product
-        products = new ProductListPage(page).open();
+        products = new ProductListPage(page, "en").open();
         products.verifyLoaded();
         products.filterByName(uniqueName);
         products.clickEditFirstProduct();
 
-        editor = new ProductEditPage(page);
+        editor = new ProductEditPage(page, "en");
         editor.verifyLoaded();
         String originalPrice = editor.getPrice();
         editor.fillPrice("15.0").save();
@@ -79,9 +79,14 @@ class CatalogTest extends BaseTest {
         editor.fillPrice(originalPrice).save();
 
         // delete
-        products = new ProductListPage(page).open();
+        products = new ProductListPage(page, "en").open();
         products.verifyLoaded();
         products.filterByName(uniqueName);
         products.deleteFirstProduct();
+
+        // verify deletion
+        products = new ProductListPage(page, "en").open();
+        products.verifyLoaded();
+        products.verifyProductDeleted(uniqueName);
     }
 }
