@@ -48,7 +48,6 @@ Verify that a back office user can create a new product and edit an existing one
 
 - Back office is available.
 - The user is logged in.
-- A dedicated test product is available for editing (preferred) so shared catalog products are not affected.
 
 **Scenario**
 
@@ -56,12 +55,12 @@ Verify that a back office user can create a new product and edit an existing one
 2. Fill in a unique product name using the `QA_SCENARIO_` prefix, a price and a quantity.
 3. Save the product.
 4. Observe the resulting page.
-5. Delete the created test product (or mark it inactive) to clean up.
-6. Open an existing test product for editing.
-7. Record the original value of the field to be changed (for example the price).
-8. Change the field and save.
-9. Observe the confirmation.
-10. Restore the changed field to its original value and save.
+5. Open the created product for editing.
+6. Record the original value of the field to be changed (for example the price).
+7. Change the field and save.
+8. Observe the confirmation.
+9. Restore the changed field to its original value and save.
+10. Delete the created test product to clean up.
 
 **Expected result**
 
@@ -74,7 +73,7 @@ Verify that a back office user can create a new product and edit an existing one
 
 **Notes**
 
-- State change: creates a product and modifies an existing product.
+- State change: creates a product and modifies only that created product.
 - Test data: use a unique name with the `QA_SCENARIO_` prefix and a randomized value.
-- Cleanup: delete the created test product; restore the edited product's changed field to its original value.
-- Parallel execution: editing or deleting shared products concurrently can conflict; use dedicated test products or run with exclusive access to the catalog.
+- Cleanup: delete the created test product.
+- Parallel execution: creating and deleting products concurrently can conflict; use unique names and run with exclusive access to the catalog when needed.
