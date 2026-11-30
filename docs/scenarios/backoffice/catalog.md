@@ -35,6 +35,8 @@ Verify that the Products list displays products and supports filtering and navig
 - State change: toggling a product's active state changes storefront visibility.
 - Cleanup: restore the toggled product's active state to its original value.
 - Parallel execution: toggling the same shared product concurrently can conflict; use a dedicated test product or run this scenario with exclusive access to the catalog.
+- Test only checks product list controls. Actual effect of toggling a product's active state should be checked in separate tests that verify storefront visibility.
+- Test only checks product list controls. Actual effect of toggling a product's active state should be checked in separate tests that verify storefront visibility.
 
 ---
 

@@ -476,6 +476,8 @@ Avoid usage of deprecated Playwright APIs.
 Follow the existing naming, formatting, and Page Object patterns.
 Keep selectors and assertions localized to the appropriate page or component.
 Express user journeys in tests rather than duplicating low-level UI details.
+Avoid direct URL navigation in tests - only use it when necessary. In most cases navigation should be performed through the UI.
+Never use `Thread.sleep()` or `waitForTimeout(500)`. Verify that the test waits for the expected UI state using Playwright's built-in waiting mechanisms.
 
 Do not introduce new dependencies, frameworks, browser drivers, or
 remote-browser infrastructure without user approval. Do not reintroduce the
