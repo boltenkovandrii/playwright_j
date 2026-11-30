@@ -3,6 +3,7 @@ package com.prestashop.test.pages.backoffice;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.prestashop.test.base.AllureArtifacts;
+import com.prestashop.test.components.BackofficeMenu;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static com.microsoft.playwright.options.AriaRole.HEADING;
@@ -26,7 +27,7 @@ public class ProductListPage extends BaseBackofficePage {
     @Override
     public ProductListPage open() {
         new DashboardPage(page).open();
-        new com.prestashop.test.components.BackofficeMenu(page).openProducts();
+        new BackofficeMenu(page).openProducts();
         return verifyLoaded();
     }
 
@@ -53,17 +54,15 @@ public class ProductListPage extends BaseBackofficePage {
         return this;
     }
 
-    public boolean getFirstProductActiveState() {
-        Locator onRadio = page.getByTestId("product_grid_table").locator("tbody tr").first().locator("input[type='radio']").nth(1);
+    public boolean getProductActiveState(int row) {
+        Locator onRadio = page.getByTestId("product_grid_table").locator("tbody tr").nth(row - 1).locator("input[type='radio']").nth(1);
         return onRadio.isChecked();
     }
 
-    @SuppressWarnings("checkstyle:MagicNumber")
-    public ProductListPage setFirstProductActiveState(boolean active) {
-        AllureArtifacts.screenshot(page, "Setting first product active state to " + active);
-        Locator radios = page.getByTestId("product_grid_table").locator("tbody tr").first().locator("input[type='radio']");
+    public ProductListPage setProductActiveState(int row, boolean active) {
+        AllureArtifacts.screenshot(page, "Setting product active state to " + active);
+        Locator radios = page.getByTestId("product_grid_table").locator("tbody tr").nth(row - 1).locator("input[type='radio']");
         (active ? radios.nth(1) : radios.nth(0)).click();
-        page.waitForTimeout(500);
         return this;
     }
 

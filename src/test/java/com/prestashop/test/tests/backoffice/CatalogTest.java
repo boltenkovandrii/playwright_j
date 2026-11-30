@@ -29,11 +29,11 @@ class CatalogTest extends BaseTest {
 
         products.filterByName("mug");
 
-        boolean originalState = products.getFirstProductActiveState();
-        products.setFirstProductActiveState(!originalState);
-        Assertions.assertNotEquals(originalState, products.getFirstProductActiveState(), "Active state should change after toggle");
-        products.setFirstProductActiveState(originalState);
-        Assertions.assertEquals(originalState, products.getFirstProductActiveState(), "Active state should be restored");
+        boolean originalState = products.getProductActiveState(1);
+        products.setProductActiveState(1, !originalState);
+        Assertions.assertNotEquals(originalState, products.getProductActiveState(1), "Active state should change after toggle");
+        products.setProductActiveState(1, originalState);
+        Assertions.assertEquals(originalState, products.getProductActiveState(1), "Active state should be restored");
 
         products.clickEditFirstProduct();
         Assertions.assertTrue(page.url().contains("/edit"), "Expected product edit form to open");

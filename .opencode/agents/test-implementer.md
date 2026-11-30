@@ -472,17 +472,18 @@ Keep changes focused and consistent with the surrounding code.
   in `src/test/java/com/prestashop/test/runner`.
 - Put runtime defaults in `src/test/resources/config.properties`.
 
-Avoid usage of deprecated Playwright APIs. 
-Follow the existing naming, formatting, and Page Object patterns.
-Keep selectors and assertions localized to the appropriate page or component.
-Express user journeys in tests rather than duplicating low-level UI details.
-Avoid direct URL navigation in tests - only use it when necessary. In most cases navigation should be performed through the UI.
-Never use `Thread.sleep()` or `waitForTimeout(500)`. Verify that the test waits for the expected UI state using Playwright's built-in waiting mechanisms.
+Code style and conventions:
+- Avoid usage of deprecated Playwright APIs. 
+- Follow the existing naming, formatting, and Page Object patterns.
+- Keep selectors and assertions localized to the appropriate page or component.
+- Express user journeys in tests rather than duplicating low-level UI details.
+- Avoid direct URL navigation in tests - only use it when necessary. In most cases navigation should be performed through the UI.
+- Never use `Thread.sleep()` or `waitForTimeout(500)`. Verify that the test waits for the expected UI state using Playwright's built-in waiting mechanisms.
+- Avoid usage of fully qualified class names in the test code. Use imports instead.
 
-Do not introduce new dependencies, frameworks, browser drivers, or
-remote-browser infrastructure without user approval. Do not reintroduce the
-removed custom test runner. Preserve the existing Playwright JUnit integration,
-retry behaviour, and Allure failure diagnostics.
+- Do not introduce new dependencies, frameworks, browser drivers, or remote-browser infrastructure without user approval. 
+- Do not reintroduce the removed custom test runner. 
+- Preserve the existing Playwright JUnit integration, retry behaviour, and Allure failure diagnostics.
 
 ## 6. Verify
 
