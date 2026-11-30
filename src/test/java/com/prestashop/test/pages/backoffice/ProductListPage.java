@@ -23,7 +23,7 @@ public class ProductListPage extends BaseBackofficePage {
     public ProductListPage(Page page, String locale) {
         super(page, locale);
         this.locale = locale == null ? "en" : locale;
-        heading = page.locator("h1").first();
+        heading = page.locator("h1.title");
         newProductLink = page.locator("a[href*='products-v2/create']");
         table = page.getByTestId("product_grid_table");
         nameFilter = page.locator("input[placeholder='" + Texts.get(this.locale, "searchName") + "']");
@@ -78,7 +78,7 @@ public class ProductListPage extends BaseBackofficePage {
 
     public void clickNewProduct() {
         AllureArtifacts.screenshot(page, "Opening new product form");
-        String href = page.locator("a[href*='products-v2/create']").first().getAttribute("href");
+        String href = page.locator(".title-row a[href*='products-v2/create']").getAttribute("href");
         if (href != null && !href.startsWith("http")) {
             href = com.prestashop.test.pages.BasePage.baseUrl() + href;
         }
@@ -94,7 +94,7 @@ public class ProductListPage extends BaseBackofficePage {
 
     public void deleteFirstProduct() {
         AllureArtifacts.screenshot(page, "Deleting first product");
-        page.getByTestId("product_grid_table").locator("tbody tr").first().locator(".dropdown-toggle").click();
+        page.getByTestId("product_grid_table").locator("tbody tr").locator(".dropdown-toggle").click();
         page.getByRole(LINK, new Page.GetByRoleOptions().setName(Texts.get(locale, "delete"))).click();
         page.getByRole(BUTTON, new Page.GetByRoleOptions().setName(Texts.get(locale, "delete"))).click();
     }

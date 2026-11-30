@@ -20,15 +20,15 @@ public class BackofficeMenu {
     public void openProducts() {
         // On narrow (mobile) profiles the sidebar is collapsed behind a hamburger button.
         if (page.viewportSize() != null && page.viewportSize().width < BasePage.BOOTSTRAP_MD) {
-            Locator hamburger = page.getByText("menu").first();
+            Locator hamburger = page.locator(".js-mobile-menu");
             hamburger.click();
             page.locator("nav.nav-bar")
                     .waitFor(new Locator.WaitForOptions().setState(VISIBLE));
         }
 
         Locator sidebar = page.locator("nav.nav-bar");
-        Locator catalog = sidebar.getByText(Texts.get(locale, "catalog")).first();
-        Locator products = sidebar.getByText(Texts.get(locale, "products")).first();
+        Locator catalog = sidebar.getByText(Texts.get(locale, "catalog"));
+        Locator products = sidebar.getByText(Texts.get(locale, "products"));
 
         if (!products.isVisible()) {
             catalog.click();
