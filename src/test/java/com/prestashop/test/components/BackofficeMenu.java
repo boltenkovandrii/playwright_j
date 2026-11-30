@@ -3,9 +3,9 @@ package com.prestashop.test.components;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.prestashop.test.data.Texts;
-import com.prestashop.test.pages.BasePage;
 
 import static com.microsoft.playwright.options.WaitForSelectorState.VISIBLE;
+import static com.prestashop.test.pages.BasePage.TABLET;
 
 public class BackofficeMenu {
 
@@ -19,7 +19,7 @@ public class BackofficeMenu {
 
     public void openProducts() {
         // On narrow (mobile) profiles the sidebar is collapsed behind a hamburger button.
-        if (page.viewportSize() != null && page.viewportSize().width < BasePage.BOOTSTRAP_MD) {
+        if (page.viewportSize() != null && page.viewportSize().width < TABLET) {
             Locator hamburger = page.locator(".js-mobile-menu");
             hamburger.click();
             page.locator("nav.nav-bar")
