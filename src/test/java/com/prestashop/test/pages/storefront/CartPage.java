@@ -77,7 +77,7 @@ public class CartPage extends BaseStorefrontPage {
     public CartPage verifyProductWithNamePresent(String name, int count) {
         Locator matches = productNames.filter(new Locator.FilterOptions().setHasText(name));
         assertThat(matches).hasCount(count);
-        assertThat(matches).isVisible();
+        assertThat(matches.first()).isVisible();
         return this;
     }
 
