@@ -46,7 +46,6 @@ class CatalogTest extends BaseTest {
             Assertions.assertEquals(originalState, products.getProductActiveState(1), "Active state should be restored");
         }
 
-
         products.clickEditFirstProduct();
         Assertions.assertTrue(page.url().contains("/edit"), "Expected product edit form to open");
     }

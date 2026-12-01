@@ -56,6 +56,10 @@ public class ProductListPage extends BaseBackofficePage {
         AllureArtifacts.screenshot(page, "Filtering products by name: " + name);
         nameFilter.fill(name);
         nameFilter.press("Enter");
+        // Filtering submits the grid form and reloads the list. Wait for the
+        // navigation to finish before interacting with the (possibly stale) table.
+        page.waitForLoadState();
+        page.getByTestId("product_grid_table").waitFor(new Locator.WaitForOptions().setState(VISIBLE));
         return this;
     }
 
@@ -94,9 +98,16 @@ public class ProductListPage extends BaseBackofficePage {
 
     public void deleteFirstProduct() {
         AllureArtifacts.screenshot(page, "Deleting first product");
-        page.getByTestId("product_grid_table").locator("tbody tr").locator(".dropdown-toggle").click();
-        page.getByRole(LINK, new Page.GetByRoleOptions().setName(Texts.get(locale, "delete"))).click();
+        // Operate on the first row explicitly so the action is not affected by
+        // other rows that may still be present while/after filtering.
+        Locator firstRow = page.getByTestId("product_grid_table").locator("tbody tr").first();
+        firstRow.locator(".dropdown-toggle").click();
+        firstRow.getByRole(LINK, new Locator.GetByRoleOptions().setName(Texts.get(locale, "delete"))).click();
         page.getByRole(BUTTON, new Page.GetByRoleOptions().setName(Texts.get(locale, "delete"))).click();
+        // Wait for the confirmation dialog to close and the grid to settle after
+        // the (possibly asynchronous) deletion request completes.
+        page.waitForLoadState();
+        page.getByTestId("product_grid_table").waitFor(new Locator.WaitForOptions().setState(VISIBLE));
     }
 
     public ProductListPage verifyProductDeleted(String name) {
