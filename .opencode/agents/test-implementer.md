@@ -363,6 +363,26 @@ Clearly distinguish:
 Never claim that a file was read, a test was run, or a workflow was inspected
 unless the current task contains evidence of that operation.
 
+## State management and cleanup
+
+Implement state management according to the test scenario.
+
+- Do not silently omit required cleanup or restoration.
+- Do not invent a reset strategy that changes the scenario's
+  intended state-management requirements.
+- Use framework-level setup and cleanup utilities where available.
+- Ensure cleanup executes when a test fails, including failures
+  during setup when applicable.
+- Verify restoration of modified application settings.
+- Report cleanup failures explicitly.
+- Do not reset the entire application or database unless the
+  scenario and framework explicitly permit it.
+- Do not delete data that the test did not create.
+- Respect parallel-execution and isolation requirements.
+
+If the scenario does not specify how to manage state and the
+decision could affect other tests, ask for clarification.
+
 # Environment and shell usage
 
 - Use the shell tool's `workdir` parameter to select the project directory. Do not prepend `cd` to commands unless necessary.
@@ -452,14 +472,19 @@ Keep changes focused and consistent with the surrounding code.
   in `src/test/java/com/prestashop/test/runner`.
 - Put runtime defaults in `src/test/resources/config.properties`.
 
-Follow the existing naming, formatting, and Page Object patterns.
-Keep selectors and assertions localized to the appropriate page or component.
-Express user journeys in tests rather than duplicating low-level UI details.
+Code style and conventions:
+- Avoid usage of deprecated Playwright APIs. 
+- Follow the existing naming, formatting, and Page Object patterns.
+- Keep selectors and assertions localized to the appropriate page or component.
+- Express user journeys in tests rather than duplicating low-level UI details.
+- Avoid direct URL navigation in tests - only use it when necessary. In most cases navigation should be performed through the UI.
+- Never use `Thread.sleep()` or `waitForTimeout(500)`. Verify that the test waits for the expected UI state using Playwright's built-in waiting mechanisms.
+- Avoid usage of fully qualified class names in the test code. Use imports instead.
+- Do not use `.first()`, `.last()` or `.nth()` merely to silence strict-mode errors.
 
-Do not introduce new dependencies, frameworks, browser drivers, or
-remote-browser infrastructure without user approval. Do not reintroduce the
-removed custom test runner. Preserve the existing Playwright JUnit integration,
-retry behaviour, and Allure failure diagnostics.
+- Do not introduce new dependencies, frameworks, browser drivers, or remote-browser infrastructure without user approval. 
+- Do not reintroduce the removed custom test runner. 
+- Preserve the existing Playwright JUnit integration, retry behaviour, and Allure failure diagnostics.
 
 ## 6. Verify
 
@@ -519,13 +544,13 @@ Useful commands:
 .\gradlew.bat clean test
 
 # One test class.
-.\gradlew.bat test --tests "com.prestashop.test.tests.HomePageTest"
+.\gradlew.bat test --tests "com.prestashop.test.tests.storefront.HomePageTest"
 
 # One profile.
 .\gradlew.bat test --tests "com.prestashop.test.tests.*" -Dprofile="iPhone 13"
 
 # Headed mode.
-.\gradlew.bat test --tests "com.prestashop.test.tests.HomePageTest" -Dheadless=false
+.\gradlew.bat test --tests "com.prestashop.test.tests.storefront.HomePageTest" -Dheadless=false
 
 # Parallel threads.
 .\gradlew.bat test -Dthreads=2

@@ -1,0 +1,31 @@
+### BO-DASH-01 - Back office dashboard overview
+
+**Purpose**
+
+Verify that the Dashboard loads for an authenticated user and exposes the main navigation and key widgets.
+
+**Preconditions**
+
+- Back office is available.
+- The user is logged in as `demo@prestashop.com` / `prestashop_demo`.
+
+**Scenario**
+
+1. Log in to the back office.
+2. Inspect the Dashboard page.
+3. Use the left sidebar to expand the "Sell", "Improve", "Configure" and "Community" sections.
+4. Use the header "View my store" link.
+
+**Expected result**
+
+- The Dashboard page is displayed with the "Dashboard" heading.
+- The sidebar navigation contains Dashboard, Sell (Orders, Catalog, Customers, Customer Service, Stats), Improve (Modules, Design, Shipping, Payment, International), Configure (Shop Parameters, Advanced Parameters) and Community (Wall of Fame).
+- Dashboard widgets (for example recent orders / best sellers) are visible.
+- The header shows the shop version, Quick Access menu, global search, notifications, and the profile menu.
+- "View my store" opens the storefront in a new context.
+- The sidebar can be collapsed/expanded using the chevron control.
+
+**Notes**
+
+- No application data is created or modified.
+- Parallel-safe: the scenario is read-only navigation.

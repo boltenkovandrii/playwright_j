@@ -1,11 +1,11 @@
-package com.prestashop.test.tests;
+package com.prestashop.test.tests.storefront;
 
 import com.microsoft.playwright.Page;
 import com.prestashop.test.base.BaseTest;
-import com.prestashop.test.pages.CartPage;
-import com.prestashop.test.pages.HomePage;
-import com.prestashop.test.pages.ProductPage;
-import com.prestashop.test.pages.ProductSpec;
+import com.prestashop.test.pages.storefront.CartPage;
+import com.prestashop.test.pages.storefront.HomePage;
+import com.prestashop.test.pages.storefront.ProductPage;
+import com.prestashop.test.pages.storefront.ProductSpec;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;

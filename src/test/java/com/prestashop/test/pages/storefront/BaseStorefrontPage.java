@@ -1,9 +1,10 @@
-package com.prestashop.test.pages;
+package com.prestashop.test.pages.storefront;
 
 import com.prestashop.test.base.AllureArtifacts;
 import com.prestashop.test.components.Footer;
 import com.prestashop.test.components.Header;
 import com.microsoft.playwright.Page;
+import com.prestashop.test.pages.BasePage;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 

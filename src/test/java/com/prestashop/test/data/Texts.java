@@ -24,7 +24,14 @@ public final class Texts {
                     Map.entry("productAdded", "Product successfully added to your shopping cart"),
                     Map.entry("cartItemsOne", "There is 1 item in your cart."),
                     Map.entry("cartItemsMany", "There are {count} items in your cart."),
-                    Map.entry("confirmation", "Your order is confirmed")),
+                    Map.entry("confirmation", "Your order is confirmed"),
+                    Map.entry("sell", "Sell"), Map.entry("catalog", "Catalog"),
+                    Map.entry("products", "Products"), Map.entry("searchName", "Search name"),
+                    Map.entry("pricing", "Pricing"), Map.entry("stocks", "Stocks"),
+                    Map.entry("retailPriceExcl", "Retail price (tax excl.)"),
+                    Map.entry("quantityAdd", "Add or subtract items"),
+                    Map.entry("addNewProduct", "Add new product"),
+                    Map.entry("delete", "Delete")),
             "nl", Map.ofEntries(
                     Map.entry("language", "Nederlands"), Map.entry("search", "Doorzoek onze catalogus"),
                     Map.entry("signIn", "Inloggen"), Map.entry("signOut", "Uitloggen"),
@@ -44,7 +51,14 @@ public final class Texts {
                     Map.entry("productAdded", "Het product is succesvol aan uw winkelwagen toegevoegd"),
                     Map.entry("cartItemsOne", "Er is 1 item in uw wagen."),
                     Map.entry("cartItemsMany", "Er zijn {count} items in uw wagen."),
-                    Map.entry("confirmation", "Uw bestelling is bevestigd")));
+                    Map.entry("confirmation", "Uw bestelling is bevestigd"),
+                    Map.entry("sell", "Verkopen"), Map.entry("catalog", "Catalogus"),
+                    Map.entry("products", "Producten"), Map.entry("searchName", "Zoek naam"),
+                    Map.entry("pricing", "Prijzen"), Map.entry("stocks", "Voorraad"),
+                    Map.entry("retailPriceExcl", "Verkoopprijs (excl. btw)"),
+                    Map.entry("quantityAdd", "Toevoegen of verwijderen"),
+                    Map.entry("addNewProduct", "Nieuw product toevoegen"),
+                    Map.entry("delete", "Verwijderen")));
 
     private Texts() {
     }

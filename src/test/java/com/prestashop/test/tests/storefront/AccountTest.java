@@ -1,4 +1,4 @@
-package com.prestashop.test.tests;
+package com.prestashop.test.tests.storefront;
 
 import static com.prestashop.test.data.TestData.DEMO_EMAIL;
 import static com.prestashop.test.data.TestData.DEMO_PASSWORD;
@@ -6,14 +6,14 @@ import static com.prestashop.test.data.TestData.PRODUCT_T_SHIRT;
 
 import com.microsoft.playwright.Page;
 import com.prestashop.test.base.BaseTest;
-import com.prestashop.test.pages.AccountDashboardPage;
-import com.prestashop.test.pages.CartPage;
-import com.prestashop.test.pages.CheckoutPage;
-import com.prestashop.test.pages.HomePage;
-import com.prestashop.test.pages.LoginPage;
-import com.prestashop.test.pages.OrderConfirmationPage;
-import com.prestashop.test.pages.ProductPage;
-import com.prestashop.test.pages.RegistrationPage;
+import com.prestashop.test.pages.storefront.AccountDashboardPage;
+import com.prestashop.test.pages.storefront.CartPage;
+import com.prestashop.test.pages.storefront.CheckoutPage;
+import com.prestashop.test.pages.storefront.HomePage;
+import com.prestashop.test.pages.storefront.LoginPage;
+import com.prestashop.test.pages.storefront.OrderConfirmationPage;
+import com.prestashop.test.pages.storefront.ProductPage;
+import com.prestashop.test.pages.storefront.RegistrationPage;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;

@@ -14,6 +14,9 @@ public final class TestData {
     /** Demo email for backoffice testing */
     public static final String DEMO_BACKOFFICE_EMAIL = "demo@prestashop.com";
 
+    /** Demo email for backoffice testing */
+    public static final String DEMO_BACKOFFICE_EMAIL_NL = "demoNL@prestashop.com";
+
     /** Demo password for backoffice testing */
     public static final String DEMO_BACKOFFICE_PASSWORD = "prestashop_demo";
 
