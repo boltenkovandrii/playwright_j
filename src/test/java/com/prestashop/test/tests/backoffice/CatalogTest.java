@@ -4,6 +4,8 @@ import static com.prestashop.test.data.TestData.DEMO_BACKOFFICE_EMAIL;
 import static com.prestashop.test.data.TestData.DEMO_BACKOFFICE_PASSWORD;
 
 import com.microsoft.playwright.Page;
+
+import java.math.BigDecimal;
 import java.util.UUID;
 import com.prestashop.test.base.BaseTest;
 import com.prestashop.test.pages.backoffice.DashboardPage;
@@ -34,10 +36,16 @@ class CatalogTest extends BaseTest {
         products.filterByName("mug");
 
         boolean originalState = products.getProductActiveState(1);
-        products.setProductActiveState(1, !originalState);
-        Assertions.assertNotEquals(originalState, products.getProductActiveState(1), "Active state should change after toggle");
-        products.setProductActiveState(1, originalState);
-        Assertions.assertEquals(originalState, products.getProductActiveState(1), "Active state should be restored");
+        // Still potentially flaky, but at least we increasing chance to restore the state after the test.
+        // let's consider acceptable since DB is basically reset after each AUT container restart.
+        try {
+            products.setProductActiveState(1, !originalState);
+            Assertions.assertNotEquals(originalState, products.getProductActiveState(1), "Active state should change after toggle");
+        } finally {
+            products.setProductActiveState(1, originalState);
+            Assertions.assertEquals(originalState, products.getProductActiveState(1), "Active state should be restored");
+        }
+
 
         products.clickEditFirstProduct();
         Assertions.assertTrue(page.url().contains("/edit"), "Expected product edit form to open");
@@ -76,11 +84,15 @@ class CatalogTest extends BaseTest {
         editor.verifyLoaded();
         String originalPrice = editor.getPrice();
         editor.fillPrice("15.0").save();
+        Assertions.assertEquals(0, new BigDecimal("15.0").compareTo(new BigDecimal(editor.getPrice())), "Price should be saved");
 
         // restore
         editor.fillPrice(originalPrice).save();
+        Assertions.assertEquals(0, new BigDecimal(originalPrice).compareTo(new BigDecimal(editor.getPrice())), "Price should be restored");
 
         // delete
+        // If previous test failed, the product deletion might not be executed and the product will be present in the list.
+        // It is acceptable so far since app is basically reset after each AUT container restart.
         products = new ProductListPage(page, "en").open();
         products.verifyLoaded();
         products.filterByName(uniqueName);
