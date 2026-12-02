@@ -475,6 +475,7 @@ Keep changes focused and consistent with the surrounding code.
 Code style and conventions:
 - Avoid usage of deprecated Playwright APIs. 
 - Follow the existing naming, formatting, and Page Object patterns.
+- Prefer usage of `getByTestId()` and `getByRole()` over CSS selectors when possible.
 - Keep selectors and assertions localized to the appropriate page or component.
 - Express user journeys in tests rather than duplicating low-level UI details.
 - Avoid direct URL navigation in tests - only use it when necessary. In most cases navigation should be performed through the UI.

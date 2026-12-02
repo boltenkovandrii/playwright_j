@@ -1,6 +1,5 @@
 package com.prestashop.test.pages.backoffice;
 
-import com.microsoft.playwright.FrameLocator;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.prestashop.test.base.AllureArtifacts;
@@ -20,6 +19,7 @@ public class ProductListPage extends BaseBackofficePage {
     private final Locator newProductLink;
     private final Locator table;
     private final Locator nameFilter;
+    private final Locator addNewProductButton;
 
     public ProductListPage(Page page, String locale) {
         super(page, locale);
@@ -28,6 +28,7 @@ public class ProductListPage extends BaseBackofficePage {
         newProductLink = page.locator("#page-header-desc-configuration-add");
         table = page.getByTestId("product_grid_table");
         nameFilter = page.locator("input[placeholder='" + Texts.get(this.locale, "searchName") + "']");
+        addNewProductButton = page.frameLocator("iframe[src*='products-v2/create']").getByTestId("create_product_create");
     }
 
     @Override
@@ -84,18 +85,13 @@ public class ProductListPage extends BaseBackofficePage {
     public void clickNewProduct() {
         AllureArtifacts.screenshot(page, "Opening new product form");
         newProductLink.click();
-        addNewProductButton().waitFor(new Locator.WaitForOptions().setState(VISIBLE));
+        addNewProductButton.waitFor(new Locator.WaitForOptions().setState(VISIBLE));
     }
 
     public void clickAddNewProduct() {
         AllureArtifacts.screenshot(page, "Creating new product");
-        addNewProductButton().click();
+        addNewProductButton.click();
         new ProductEditPage(page, locale).verifyLoaded();
-    }
-
-    private Locator addNewProductButton() {
-        return page.frameLocator("iframe[src*='products-v2/create']")
-                .getByRole(BUTTON, new FrameLocator.GetByRoleOptions().setName(Texts.get(locale, "addNewProduct")));
     }
 
     public void deleteFirstProduct() {
