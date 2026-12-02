@@ -5,10 +5,19 @@ import com.microsoft.playwright.Page;
 import com.prestashop.test.base.AllureArtifacts;
 import com.prestashop.test.data.Texts;
 
+import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static com.microsoft.playwright.options.WaitForSelectorState.VISIBLE;
 import static com.prestashop.test.pages.BasePage.TABLET;
 
 public class BackofficeMenu {
+
+    private static final String SHOP_PARAMETERS_MENU = "subtab-ShopParameters";
+    private static final String PREFERENCES_MENU_ITEM = "subtab-AdminParentPreferences";
+    private static final String ADVANCED_PARAMETERS_MENU = "subtab-AdminAdvancedParameters";
+    private static final String ADVANCED_INFORMATION_ITEM = "subtab-AdminInformation";
+    private static final String ADVANCED_PERFORMANCE_ITEM = "subtab-AdminPerformance";
+    private static final String ADVANCED_EMAIL_ITEM = "subtab-AdminEmails";
+    private static final String ADVANCED_IMPORT_ITEM = "subtab-AdminImport";
 
     private final Page page;
     private final String locale;
@@ -18,20 +27,8 @@ public class BackofficeMenu {
         this.locale = locale == null ? "en" : locale;
     }
 
-
-    // Added some additional screenshots to inspect unstable the menu opening process.  Could be removed if the menu opening is stable enough.
     public void openProducts() {
-        // On narrow (mobile or tablet) profiles the sidebar is collapsed behind a hamburger button.
-        // On newly opened mobile page sidebar is opened, but immediately starts collapsing. So using this overcomplicated locator.
-        if (page.viewportSize() != null && page.viewportSize().width < TABLET &&
-                !page.locator("nav[class='nav-bar mobile-nav expanded'][style='margin-left: 0px;']").isVisible()) {
-            AllureArtifacts.screenshot(page, "Opening sidebar menu");
-            Locator hamburger = page.locator(".js-mobile-menu");
-            hamburger.click();
-            page.locator("nav.nav-bar").waitFor(new Locator.WaitForOptions().setState(VISIBLE));
-            AllureArtifacts.screenshot(page, "Sidebar menu opened");
-        }
-
+        openMobileMenuIfNeeded();
         Locator sidebar = page.locator("nav.nav-bar");
         Locator catalog = sidebar.getByText(Texts.get(locale, "catalog"));
         Locator products = sidebar.getByText(Texts.get(locale, "products"));
@@ -42,5 +39,67 @@ public class BackofficeMenu {
             products.waitFor(new Locator.WaitForOptions().setState(VISIBLE));
         }
         products.click();
+    }
+
+    public void openShopPreferences() {
+        openMenuItem(SHOP_PARAMETERS_MENU, PREFERENCES_MENU_ITEM);
+    }
+
+    public void openAdvancedInformation() {
+        openMenuItem(ADVANCED_PARAMETERS_MENU, ADVANCED_INFORMATION_ITEM);
+    }
+
+    public void openAdvancedPerformance() {
+        openMenuItem(ADVANCED_PARAMETERS_MENU, ADVANCED_PERFORMANCE_ITEM);
+    }
+
+    public void openAdvancedEmail() {
+        openMenuItem(ADVANCED_PARAMETERS_MENU, ADVANCED_EMAIL_ITEM);
+    }
+
+    public void verifyAdvancedParametersMenu() {
+        openMobileMenuIfNeeded();
+        Locator information = menuItem(ADVANCED_INFORMATION_ITEM);
+        if (!information.isVisible()) {
+            AllureArtifacts.screenshot(page, "Expanding Advanced Parameters menu");
+            menuGroup(ADVANCED_PARAMETERS_MENU).click();
+            information.waitFor(new Locator.WaitForOptions().setState(VISIBLE));
+        }
+        assertThat(information).isVisible();
+        assertThat(menuItem(ADVANCED_PERFORMANCE_ITEM)).isVisible();
+        assertThat(menuItem(ADVANCED_EMAIL_ITEM)).isVisible();
+        assertThat(menuItem(ADVANCED_IMPORT_ITEM)).isVisible();
+    }
+
+    private void openMenuItem(String groupId, String itemId) {
+        openMobileMenuIfNeeded();
+        Locator item = menuItem(itemId);
+        if (!item.isVisible()) {
+            AllureArtifacts.screenshot(page, "Expanding " + groupId + " menu");
+            menuGroup(groupId).click();
+            item.waitFor(new Locator.WaitForOptions().setState(VISIBLE));
+        }
+        AllureArtifacts.screenshot(page, "Opening menu item " + itemId);
+        item.click();
+    }
+
+    private Locator menuGroup(String groupId) {
+        return page.getByTestId(groupId).locator(":scope > a.link");
+    }
+
+    private Locator menuItem(String itemId) {
+        return page.getByTestId(itemId).locator("a.link");
+    }
+
+    private void openMobileMenuIfNeeded() {
+        // On narrow (mobile or tablet) profiles the sidebar is collapsed behind a hamburger button.
+        // On a newly opened mobile page the sidebar is opened, but immediately starts collapsing.
+        if (page.viewportSize() != null && page.viewportSize().width < TABLET &&
+                !page.locator("nav[class='nav-bar mobile-nav expanded'][style='margin-left: 0px;']").isVisible()) {
+            AllureArtifacts.screenshot(page, "Opening sidebar menu");
+            page.locator(".js-mobile-menu").click();
+            page.locator("nav.nav-bar").waitFor(new Locator.WaitForOptions().setState(VISIBLE));
+            AllureArtifacts.screenshot(page, "Sidebar menu opened");
+        }
     }
 }
