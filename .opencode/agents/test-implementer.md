@@ -481,6 +481,9 @@ Code style and conventions:
 - Never use `Thread.sleep()` or `waitForTimeout(500)`. Verify that the test waits for the expected UI state using Playwright's built-in waiting mechanisms.
 - Avoid usage of fully qualified class names in the test code. Use imports instead.
 - Do not use `.first()`, `.last()` or `.nth()` merely to silence strict-mode errors.
+- Do not use page.navigate() to bypass the UI. Use the UI to navigate to the expected page.
+- If some element is not visible, check if it is hidden or covered by another element. If it is hidden, use the UI to make it visible. 
+If it is covered, wait for the covering element to disappear or use a different selector. If nothing works, report the issue and ask for guidance. 
 
 - Do not introduce new dependencies, frameworks, browser drivers, or remote-browser infrastructure without user approval. 
 - Do not reintroduce the removed custom test runner. 

@@ -6,7 +6,7 @@ on:
       threads:
         description: 'Number of parallel test threads'
         required: true
-        default: '2'
+        default: 2
         type: number
 
       tags:
