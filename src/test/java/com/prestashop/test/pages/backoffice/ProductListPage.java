@@ -1,5 +1,6 @@
 package com.prestashop.test.pages.backoffice;
 
+import com.microsoft.playwright.FrameLocator;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.prestashop.test.base.AllureArtifacts;
@@ -24,7 +25,7 @@ public class ProductListPage extends BaseBackofficePage {
         super(page, locale);
         this.locale = locale == null ? "en" : locale;
         heading = page.locator("h1.title");
-        newProductLink = page.locator("a[href*='products-v2/create']");
+        newProductLink = page.locator("#page-header-desc-configuration-add");
         table = page.getByTestId("product_grid_table");
         nameFilter = page.locator("input[placeholder='" + Texts.get(this.locale, "searchName") + "']");
     }
@@ -82,18 +83,19 @@ public class ProductListPage extends BaseBackofficePage {
 
     public void clickNewProduct() {
         AllureArtifacts.screenshot(page, "Opening new product form");
-        String href = page.locator(".title-row a[href*='products-v2/create']").getAttribute("href");
-        if (href != null && !href.startsWith("http")) {
-            href = com.prestashop.test.pages.BasePage.baseUrl() + href;
-        }
-        page.navigate(href);
-        page.getByRole(BUTTON, new Page.GetByRoleOptions().setName(Texts.get(locale, "addNewProduct"))).waitFor(new Locator.WaitForOptions().setState(VISIBLE));
+        newProductLink.click();
+        addNewProductButton().waitFor(new Locator.WaitForOptions().setState(VISIBLE));
     }
 
     public void clickAddNewProduct() {
         AllureArtifacts.screenshot(page, "Creating new product");
-        page.getByRole(BUTTON, new Page.GetByRoleOptions().setName(Texts.get(locale, "addNewProduct"))).click();
+        addNewProductButton().click();
         new ProductEditPage(page, locale).verifyLoaded();
+    }
+
+    private Locator addNewProductButton() {
+        return page.frameLocator("iframe[src*='products-v2/create']")
+                .getByRole(BUTTON, new FrameLocator.GetByRoleOptions().setName(Texts.get(locale, "addNewProduct")));
     }
 
     public void deleteFirstProduct() {
