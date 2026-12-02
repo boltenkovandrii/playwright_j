@@ -88,13 +88,12 @@ public class CatalogPage extends BaseStorefrontPage {
 
     public CatalogPage sortBy(String criteria) {
         AllureArtifacts.screenshot(page, "Sorting by " + criteria);
-        Locator link = page.locator(".products-sort-order .dropdown-menu a")
-                .filter(new Locator.FilterOptions().setHasText(criteria));
-        String href = link.getAttribute("href");
-        if (href == null) {
-            throw new AssertionError("Sort link does not have an href: " + criteria);
-        }
-        page.navigate(href);
+        Locator sortButton = page.locator(".products-sort-order .select-title");
+        sortButton.click();
+        page.locator(".products-sort-order .dropdown-menu a")
+                .filter(new Locator.FilterOptions().setHasText(criteria))
+                .click();
+        assertThat(sortButton).containsText(criteria);
         return new CatalogPage(page, locale).verifyLoaded();
     }
 
