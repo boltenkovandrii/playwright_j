@@ -46,11 +46,6 @@ public class RegistrationPage extends BaseStorefrontPage {
         errorMessage = page.locator(".alert-danger");
     }
 
-    public RegistrationPage open(String path) {
-        page.navigate(localizedUrl(path));
-        return verifyLoaded();
-    }
-
     @Override
     public RegistrationPage verifyLoaded() {
         AllureArtifacts.screenshot(page, "Registration page");
