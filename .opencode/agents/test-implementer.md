@@ -478,12 +478,14 @@ Code style and conventions:
 - Keep selectors and assertions localized to the appropriate page or component.
 - Express user journeys in tests rather than duplicating low-level UI details.
 - Avoid direct URL navigation in tests - only use it when necessary. In most cases navigation should be performed through the UI.
-- Never use `Thread.sleep()` or `waitForTimeout(500)`. Verify that the test waits for the expected UI state using Playwright's built-in waiting mechanisms.
+- Never use `Thread.sleep()` or `waitForTimeout()`. Verify that the test waits for the expected UI state using Playwright's built-in waiting mechanisms.
 - Avoid usage of fully qualified class names in the test code. Use imports instead.
 - Do not use `.first()`, `.last()` or `.nth()` merely to silence strict-mode errors.
 - Do not use page.navigate() to bypass the UI. Use the UI to navigate to the expected page.
 - If some element is not visible, check if it is hidden or covered by another element. If it is hidden, use the UI to make it visible. 
 If it is covered, wait for the covering element to disappear or use a different selector. If nothing works, report the issue and ask for guidance. 
+- Some elements could be hidden and unreachable in mobile viewports for back office, and thus corresponding scenarios should be disabled using `@DisabledOnProfiles`. 
+Use this measure only as last resort and always clearly report it to the user. Add "Profiles restrictions" to the scenario document to explain why the scenario is disabled for certain profiles in this case.
 
 - Do not introduce new dependencies, frameworks, browser drivers, or remote-browser infrastructure without user approval. 
 - Do not reintroduce the removed custom test runner. 

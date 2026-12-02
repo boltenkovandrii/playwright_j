@@ -12,6 +12,7 @@ import com.prestashop.test.pages.backoffice.DashboardPage;
 import com.prestashop.test.pages.backoffice.LoginPage;
 import com.prestashop.test.pages.backoffice.ProductEditPage;
 import com.prestashop.test.pages.backoffice.ProductListPage;
+import com.prestashop.test.runner.DisabledOnProfiles;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
@@ -51,6 +52,7 @@ class CatalogTest extends BaseTest {
     }
 
     @Test
+    @DisabledOnProfiles({"iPhone 13", "iPhone 13 landscape"})
     @DisplayName("BO-CAT-02 - Product creation and editing.")
     @SuppressWarnings("checkstyle:MagicNumber")
     void productCreationAndEditing(Page page) {
