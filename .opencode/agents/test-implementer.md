@@ -25,6 +25,11 @@ permissions:
   - action: edit
     resource: "AGENTS.md"
     effect: allow
+    
+  # Temporary investigation files.
+  - action: edit
+    resource: ".tmp/*"
+    effect: allow
 
   # Dependency and build changes require explicit approval.
   - action: edit
@@ -606,8 +611,12 @@ Use only the local PrestaShop environment. Do not access production systems
 or unrelated websites. Do not use browser-side JavaScript execution, arbitrary
 Playwright code execution, or file uploads.
 
-Close the browser after completing the investigation. Remove only temporary
-files you created for investigation; never delete project artifacts, Allure
+Close the browser after completing the investigation. 
+
+Use `.tmp/` in the repository root for temporary investigation files, create it if needed.
+After completing the investigation, remove `.tmp/` and all files created in it. Report cleanup failures.
+
+Remove only temporary files you created for investigation; never delete project artifacts, Allure
 results, traces, or user files.
 
 Remove temporary files you created for investigation if they are not needed for reproducing a failure or providing evidence. 

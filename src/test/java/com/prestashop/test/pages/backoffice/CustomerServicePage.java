@@ -90,7 +90,9 @@ public class CustomerServicePage extends BaseBackofficePage {
 
     public CustomerThreadPage openThread(String email) {
         AllureArtifacts.screenshot(page, "Opening customer thread for " + email);
-        threadRow(email).click();
+        // Clicking the row center is unreliable on tablet widths: the responsive table header
+        // overlaps the row. The row's explicit "View" action is always reachable.
+        threadRow(email).getByRole(LINK, new Locator.GetByRoleOptions().setName("View")).click();
         return new CustomerThreadPage(page, locale).verifyLoaded();
     }
 
