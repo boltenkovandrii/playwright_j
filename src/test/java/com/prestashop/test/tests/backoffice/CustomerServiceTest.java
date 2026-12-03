@@ -57,10 +57,10 @@ class CustomerServiceTest extends BaseTest {
         String updatedMessage = "QA_SCENARIO_BO_CS_01 default message " + unique;
         try {
             service.setDefaultMessage(updatedMessage).saveContactOptions().verifySuccessConfirmation();
-            Assertions.assertEquals(updatedMessage, service.getDefaultMessage(),"Default message should be updated");
+            Assertions.assertEquals(updatedMessage, service.getDefaultMessage(), "Default message should be updated");
         } finally {
             service.setDefaultMessage(originalMessage).saveContactOptions().verifySuccessConfirmation();
-            Assertions.assertEquals(originalMessage, service.getDefaultMessage(),"Default message should be restored");
+            Assertions.assertEquals(originalMessage, service.getDefaultMessage(), "Default message should be restored");
         }
     }
 
@@ -69,10 +69,10 @@ class CustomerServiceTest extends BaseTest {
         String updatedPort = "143".equals(originalPort) ? "144" : "143";
         try {
             service.setImapPort(updatedPort).saveServiceOptions().verifySuccessConfirmation();
-            Assertions.assertEquals(updatedPort, service.getImapPort(),"IMAP port should be updated");
+            Assertions.assertEquals(updatedPort, service.getImapPort(), "IMAP port should be updated");
         } finally {
             service.setImapPort(originalPort).saveServiceOptions().verifySuccessConfirmation();
-            Assertions.assertEquals(originalPort, service.getImapPort(),"IMAP port should be restored");
+            Assertions.assertEquals(originalPort, service.getImapPort(), "IMAP port should be restored");
         }
     }
 }
