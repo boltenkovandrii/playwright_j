@@ -13,6 +13,9 @@ public class BackofficeMenu {
 
     private static final String SHOP_PARAMETERS_MENU = "subtab-ShopParameters";
     private static final String PREFERENCES_MENU_ITEM = "subtab-AdminParentPreferences";
+    private static final String CUSTOMER_SERVICE_MENU = "subtab-AdminParentCustomerThreads";
+    private static final String CUSTOMER_SERVICE_ITEM = "subtab-AdminCustomerThreads";
+    private static final String ORDER_MESSAGES_ITEM = "subtab-AdminOrderMessage";
     private static final String ADVANCED_PARAMETERS_MENU = "subtab-AdminAdvancedParameters";
     private static final String ADVANCED_INFORMATION_ITEM = "subtab-AdminInformation";
     private static final String ADVANCED_PERFORMANCE_ITEM = "subtab-AdminPerformance";
@@ -43,6 +46,14 @@ public class BackofficeMenu {
 
     public void openShopPreferences() {
         openMenuItem(SHOP_PARAMETERS_MENU, PREFERENCES_MENU_ITEM);
+    }
+
+    public void openCustomerService() {
+        openMenuItem(CUSTOMER_SERVICE_MENU, CUSTOMER_SERVICE_ITEM);
+    }
+
+    public void openOrderMessages() {
+        openMenuItem(CUSTOMER_SERVICE_MENU, ORDER_MESSAGES_ITEM);
     }
 
     public void openAdvancedInformation() {

@@ -68,6 +68,11 @@ public class BaseStorefrontPage extends BasePage<BaseStorefrontPage> {
         return new LoginPage(page, locale).verifyLoaded();
     }
 
+    public ContactUsPage openContactPage() {
+        footer.openContactPage();
+        return new ContactUsPage(page, locale).verifyLoaded();
+    }
+
     public AccountDashboardPage openAccountPage() {
         header.openAccountPage();
         return new AccountDashboardPage(page, locale).verifyLoaded();
