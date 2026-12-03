@@ -29,12 +29,6 @@ public class DashboardPage extends BaseBackofficePage {
     }
 
     @Override
-    public DashboardPage open(String path) {
-        super.open(path);
-        return this;
-    }
-
-    @Override
     public DashboardPage verifyLoaded() {
         super.verifyLoaded();
         assertThat(page).hasURL(compile(".*AdminDashboard.*"));

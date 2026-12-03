@@ -22,10 +22,8 @@ class ConfigurationTest extends BaseTest {
     @Test
     @DisplayName("BO-CFG-01 - Shop parameters preferences.")
     void shopParametersPreferences(Page page) {
-        loginToBackoffice(page);
-
-        ShopPreferencesPage preferences = new ShopPreferencesPage(page, "en").open();
-        preferences.verifyLoaded().checkStructure();
+        ShopPreferencesPage preferences = loginToBackoffice(page).openShopPreferences();
+        preferences.checkStructure();
         preferences.openMaintenance().checkMaintenanceStructure().openGeneral();
 
         boolean originalState = preferences.isDisplaySuppliersEnabled();
@@ -45,15 +43,13 @@ class ConfigurationTest extends BaseTest {
     @Test
     @DisplayName("BO-ADV-01 - Advanced parameters and system information.")
     void advancedParametersAndSystemInformation(Page page) {
-        loginToBackoffice(page);
+        AdvancedParametersInformationPage information = loginToBackoffice(page).openAdvancedInformation();
+        information.checkStructure();
 
-        AdvancedParametersInformationPage information = new AdvancedParametersInformationPage(page, "en").open();
-        information.verifyLoaded().checkStructure();
+        AdvancedParametersPerformancePage performance = information.openAdvancedPerformance();
+        performance.checkStructure();
 
-        AdvancedParametersPerformancePage performance = new AdvancedParametersPerformancePage(page, "en").open();
-        performance.verifyLoaded().checkStructure();
-
-        AdvancedParametersEmailPage email = new AdvancedParametersEmailPage(page, "en").open();
-        email.verifyLoaded().checkStructure();
+        AdvancedParametersEmailPage email = performance.openAdvancedEmail();
+        email.checkStructure();
     }
 }

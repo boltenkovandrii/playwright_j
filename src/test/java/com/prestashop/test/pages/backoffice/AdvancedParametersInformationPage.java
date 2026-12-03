@@ -3,7 +3,6 @@ package com.prestashop.test.pages.backoffice;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.prestashop.test.base.AllureArtifacts;
-import com.prestashop.test.components.BackofficeMenu;
 import com.prestashop.test.data.Texts;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
@@ -34,13 +33,6 @@ public class AdvancedParametersInformationPage extends BaseBackofficePage {
     }
 
     @Override
-    public AdvancedParametersInformationPage open() {
-        new DashboardPage(page, locale).open();
-        new BackofficeMenu(page, locale).openAdvancedInformation();
-        return verifyLoaded();
-    }
-
-    @Override
     public AdvancedParametersInformationPage verifyLoaded() {
         super.verifyLoaded();
         assertThat(page).hasURL(compile(".*/configure/advanced/system-information/.*"));
@@ -50,7 +42,7 @@ public class AdvancedParametersInformationPage extends BaseBackofficePage {
 
     public AdvancedParametersInformationPage checkStructure() {
         AllureArtifacts.screenshot(page, "Checking system information page");
-        new BackofficeMenu(page, locale).verifyAdvancedParametersMenu();
+        menu.verifyAdvancedParametersMenu();
         assertThat(configurationInformation).isVisible();
         assertThat(serverInformation).isVisible();
         assertThat(databaseInformation).isVisible();

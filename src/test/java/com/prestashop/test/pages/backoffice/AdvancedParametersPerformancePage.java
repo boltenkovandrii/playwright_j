@@ -3,7 +3,6 @@ package com.prestashop.test.pages.backoffice;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.prestashop.test.base.AllureArtifacts;
-import com.prestashop.test.components.BackofficeMenu;
 import com.prestashop.test.data.Texts;
 import org.junit.jupiter.api.Assertions;
 
@@ -36,13 +35,6 @@ public class AdvancedParametersPerformancePage extends BaseBackofficePage {
         templateCompilation = page.getByRole(COMBOBOX, new Page.GetByRoleOptions().setName("Template compilation"));
         useCache = page.getByTestId("caching_use_cache");
         saveButtons = page.getByRole(BUTTON, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "save")));
-    }
-
-    @Override
-    public AdvancedParametersPerformancePage open() {
-        new DashboardPage(page, locale).open();
-        new BackofficeMenu(page, locale).openAdvancedPerformance();
-        return verifyLoaded();
     }
 
     @Override

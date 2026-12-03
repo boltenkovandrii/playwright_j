@@ -23,15 +23,13 @@ class CatalogTest extends BaseTest {
     @Test
     @DisplayName("BO-CAT-01 - Products list structure and filtering.")
     void productsListStructureAndFiltering(Page page) {
-        loginToBackoffice(page);
-
-        ProductListPage products = new ProductListPage(page, "en").open();
-        products.verifyLoaded().checkStructure();
+        ProductListPage products = loginToBackoffice(page).openProducts();
+        products.checkStructure();
 
         products.filterByName("mug");
 
         boolean originalState = products.getProductActiveState(1);
-        // Still potentially flaky, but at least we increasing chance to restore the state after the test.
+        // Still potentially flaky, but at least we are increasing chance to restore the state after the test.
         // let's consider acceptable since DB is basically reset after each AUT container restart.
         try {
             products.setProductActiveState(1, !originalState);
@@ -50,10 +48,7 @@ class CatalogTest extends BaseTest {
     @DisplayName("BO-CAT-02 - Product creation and editing.")
     @SuppressWarnings("checkstyle:MagicNumber")
     void productCreationAndEditing(Page page) {
-        loginToBackoffice(page);
-
-        ProductListPage products = new ProductListPage(page, "en").open();
-        products.verifyLoaded();
+        ProductListPage products = loginToBackoffice(page).openProducts();
 
         String uniqueName = "QA_SCENARIO_CAT02_" + UUID.randomUUID().toString().substring(0, 8);
 
@@ -68,8 +63,7 @@ class CatalogTest extends BaseTest {
                 .save();
 
         // reopen created product
-        products = new ProductListPage(page, "en").open();
-        products.verifyLoaded();
+        products = editor.openProducts();
         products.filterByName(uniqueName);
         products.clickEditFirstProduct();
 
@@ -86,14 +80,11 @@ class CatalogTest extends BaseTest {
         // delete
         // If previous test failed, the product deletion might not be executed and the product will be present in the list.
         // It is acceptable so far since app is basically reset after each AUT container restart.
-        products = new ProductListPage(page, "en").open();
-        products.verifyLoaded();
+        products = editor.openProducts();
         products.filterByName(uniqueName);
         products.deleteFirstProduct();
 
         // verify deletion
-        products = new ProductListPage(page, "en").open();
-        products.verifyLoaded();
         products.verifyProductDeleted(uniqueName);
     }
 }

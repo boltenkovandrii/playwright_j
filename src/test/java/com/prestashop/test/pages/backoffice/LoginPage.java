@@ -31,16 +31,13 @@ public class LoginPage extends BaseBackofficePage {
         error = page.locator("#error");
     }
 
-    @Override
     public LoginPage open() {
-        super.open();
-        return this;
+        return open("");
     }
 
-    @Override
     public LoginPage open(String path) {
-        super.open(path);
-        return this;
+        page.navigate(baseUrl() + "/admin-dev/" + path);
+        return verifyLoaded();
     }
 
     @Override

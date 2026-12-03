@@ -3,7 +3,6 @@ package com.prestashop.test.pages.backoffice;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.prestashop.test.base.AllureArtifacts;
-import com.prestashop.test.components.BackofficeMenu;
 import com.prestashop.test.data.Texts;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
@@ -37,13 +36,6 @@ public class AdvancedParametersEmailPage extends BaseBackofficePage {
         testEmailHeading = page.getByRole(HEADING, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "testEmailConfiguration")).setLevel(3));
         testEmailInput = page.getByRole(TEXTBOX, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "sendTestEmailTo")));
         sendTestEmailButton = page.getByRole(BUTTON, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "sendTestEmail")));
-    }
-
-    @Override
-    public AdvancedParametersEmailPage open() {
-        new DashboardPage(page, locale).open();
-        new BackofficeMenu(page, locale).openAdvancedEmail();
-        return verifyLoaded();
     }
 
     @Override

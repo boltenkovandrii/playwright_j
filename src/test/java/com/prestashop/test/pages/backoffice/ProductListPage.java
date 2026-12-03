@@ -3,7 +3,6 @@ package com.prestashop.test.pages.backoffice;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.prestashop.test.base.AllureArtifacts;
-import com.prestashop.test.components.BackofficeMenu;
 import com.prestashop.test.data.Texts;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
@@ -29,13 +28,6 @@ public class ProductListPage extends BaseBackofficePage {
         table = page.getByTestId("product_grid_table");
         nameFilter = page.locator("input[placeholder='" + Texts.get(this.locale, "searchName") + "']");
         addNewProductButton = page.frameLocator("iframe[src*='products-v2/create']").getByTestId("create_product_create");
-    }
-
-    @Override
-    public ProductListPage open() {
-        new DashboardPage(page, locale).open();
-        new BackofficeMenu(page, locale).openProducts();
-        return verifyLoaded();
     }
 
     @Override

@@ -3,7 +3,6 @@ package com.prestashop.test.pages.backoffice;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.prestashop.test.base.AllureArtifacts;
-import com.prestashop.test.components.BackofficeMenu;
 import com.prestashop.test.data.Texts;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
@@ -42,13 +41,6 @@ public class CustomerServicePage extends BaseBackofficePage {
         imapPort = page.getByTestId("conf_id_PS_SAV_IMAP_PORT").locator("input");
         successAlert = page.locator(".alert-success")
                 .filter(new Locator.FilterOptions().setHasText(SETTINGS_UPDATED));
-    }
-
-    @Override
-    public CustomerServicePage open() {
-        new DashboardPage(page, locale).open();
-        new BackofficeMenu(page, locale).openCustomerService();
-        return verifyLoaded();
     }
 
     @Override

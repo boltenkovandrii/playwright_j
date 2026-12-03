@@ -3,7 +3,6 @@ package com.prestashop.test.pages.backoffice;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.prestashop.test.base.AllureArtifacts;
-import com.prestashop.test.components.BackofficeMenu;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static com.microsoft.playwright.options.AriaRole.BUTTON;
@@ -13,7 +12,6 @@ import static java.util.regex.Pattern.compile;
 
 public class OrderMessagesPage extends BaseBackofficePage {
 
-    private final String locale;
     private final Locator heading;
     private final Locator listHeading;
     private final Locator addNewLink;
@@ -21,18 +19,10 @@ public class OrderMessagesPage extends BaseBackofficePage {
 
     public OrderMessagesPage(Page page, String locale) {
         super(page, locale);
-        this.locale = locale == null ? "en" : locale;
         heading = page.getByRole(HEADING, new Page.GetByRoleOptions().setName("Order Messages").setLevel(1));
         listHeading = page.getByRole(HEADING, new Page.GetByRoleOptions().setName(compile("Order messages.*")).setLevel(3));
         addNewLink = page.getByRole(LINK, new Page.GetByRoleOptions().setName("Add new order message"));
         floatingMenuButton = page.locator(".btn-floating").getByRole(BUTTON);
-    }
-
-    @Override
-    public OrderMessagesPage open() {
-        new DashboardPage(page, locale).open();
-        new BackofficeMenu(page, locale).openOrderMessages();
-        return verifyLoaded();
     }
 
     @Override

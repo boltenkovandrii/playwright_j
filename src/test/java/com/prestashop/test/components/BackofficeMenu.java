@@ -103,14 +103,18 @@ public class BackofficeMenu {
     }
 
     private void openMobileMenuIfNeeded() {
-        // On narrow (mobile or tablet) profiles the sidebar is collapsed behind a hamburger button.
-        // On a newly opened mobile page the sidebar is opened, but immediately starts collapsing.
-        if (page.viewportSize() != null && page.viewportSize().width < TABLET &&
-                !page.locator("nav[class='nav-bar mobile-nav expanded'][style='margin-left: 0px;']").isVisible()) {
+        // On narrow (mobile or tablet) profiles the sidebar is collapsed behind a hamburger button
+        // (class "mobile-nav", shifted off-screen with margin-left:-100%). The sidebar keeps the
+        // "expanded" class after navigating through it, and then it covers the hamburger button.
+        if (page.viewportSize() != null && page.viewportSize().width < TABLET && !isMobileMenuExpanded()) {
             AllureArtifacts.screenshot(page, "Opening sidebar menu");
             page.locator(".js-mobile-menu").click();
-            page.locator("nav.nav-bar").waitFor(new Locator.WaitForOptions().setState(VISIBLE));
+            page.locator("nav.nav-bar.mobile-nav.expanded").waitFor(new Locator.WaitForOptions().setState(VISIBLE));
             AllureArtifacts.screenshot(page, "Sidebar menu opened");
         }
+    }
+
+    private boolean isMobileMenuExpanded() {
+        return page.locator("nav.nav-bar.mobile-nav.expanded").isVisible();
     }
 }

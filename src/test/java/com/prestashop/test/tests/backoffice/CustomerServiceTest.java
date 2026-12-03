@@ -4,7 +4,6 @@ import com.microsoft.playwright.Page;
 import com.prestashop.test.base.BaseTest;
 import com.prestashop.test.pages.backoffice.CustomerServicePage;
 import com.prestashop.test.pages.backoffice.CustomerThreadPage;
-import com.prestashop.test.pages.backoffice.OrderMessagesPage;
 import com.prestashop.test.pages.storefront.HomePage;
 import java.util.UUID;
 import org.junit.jupiter.api.Assertions;
@@ -29,10 +28,9 @@ class CustomerServiceTest extends BaseTest {
         String reply = "QA_SCENARIO_BO_CS_01 reply " + unique;
 
         createThreadThroughStorefront(page, email, message);
-        loginToBackoffice(page);
 
-        CustomerServicePage service = new CustomerServicePage(page, "en").open();
-        service.verifyLoaded().checkStructure()
+        CustomerServicePage service = loginToBackoffice(page).openCustomerService();
+        service.checkStructure()
                 .verifyNoNewMessages("Webmaster")
                 .verifyNewMessages("Customer service")
                 .verifyThreadListed(email, "Customer service");
@@ -40,10 +38,11 @@ class CustomerServiceTest extends BaseTest {
         CustomerThreadPage thread = service.openThread(email);
         thread.verifyLoaded().verifyCustomerEmail(email).reply(reply).verifyReplyRecorded(reply);
 
-        verifyDefaultMessage(page, unique);
-        verifyCustomerServiceOptions(page);
+        service = thread.openCustomerService();
+        verifyDefaultMessage(service, unique);
+        verifyCustomerServiceOptions(service);
 
-        new OrderMessagesPage(page, "en").open().verifyLoaded().checkStructure();
+        service.openOrderMessages().checkStructure();
     }
 
     private void createThreadThroughStorefront(Page page, String email, String message) {
@@ -53,33 +52,27 @@ class CustomerServiceTest extends BaseTest {
                 .verifySuccessMessage();
     }
 
-    private void verifyDefaultMessage(Page page, String unique) {
-        CustomerServicePage service = new CustomerServicePage(page, "en").open();
+    private void verifyDefaultMessage(CustomerServicePage service, String unique) {
         String originalMessage = service.getDefaultMessage();
         String updatedMessage = "QA_SCENARIO_BO_CS_01 default message " + unique;
         try {
             service.setDefaultMessage(updatedMessage).saveContactOptions().verifySuccessConfirmation();
-            Assertions.assertEquals(updatedMessage, service.getDefaultMessage(),
-                    "Default message should be updated");
+            Assertions.assertEquals(updatedMessage, service.getDefaultMessage(),"Default message should be updated");
         } finally {
             service.setDefaultMessage(originalMessage).saveContactOptions().verifySuccessConfirmation();
-            Assertions.assertEquals(originalMessage, service.getDefaultMessage(),
-                    "Default message should be restored");
+            Assertions.assertEquals(originalMessage, service.getDefaultMessage(),"Default message should be restored");
         }
     }
 
-    private void verifyCustomerServiceOptions(Page page) {
-        CustomerServicePage service = new CustomerServicePage(page, "en").open();
+    private void verifyCustomerServiceOptions(CustomerServicePage service) {
         String originalPort = service.getImapPort();
         String updatedPort = "143".equals(originalPort) ? "144" : "143";
         try {
             service.setImapPort(updatedPort).saveServiceOptions().verifySuccessConfirmation();
-            Assertions.assertEquals(updatedPort, service.getImapPort(),
-                    "IMAP port should be updated");
+            Assertions.assertEquals(updatedPort, service.getImapPort(),"IMAP port should be updated");
         } finally {
             service.setImapPort(originalPort).saveServiceOptions().verifySuccessConfirmation();
-            Assertions.assertEquals(originalPort, service.getImapPort(),
-                    "IMAP port should be restored");
+            Assertions.assertEquals(originalPort, service.getImapPort(),"IMAP port should be restored");
         }
     }
 }

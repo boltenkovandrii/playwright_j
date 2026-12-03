@@ -8,7 +8,6 @@ import java.util.UUID;
 
 import com.microsoft.playwright.Page;
 import com.prestashop.test.base.BaseTest;
-import com.prestashop.test.pages.backoffice.BaseBackofficePage;
 import com.prestashop.test.pages.backoffice.DashboardPage;
 import com.prestashop.test.pages.backoffice.LoginPage;
 import org.junit.jupiter.api.DisplayName;
@@ -57,7 +56,6 @@ class AuthenticationTest extends BaseTest {
         afterLogout.verifyLoaded();
 
         // Navigating directly to a protected back office URL redirects to the login page.
-        new BaseBackofficePage(page, "en").open("index.php?controller=AdminCustomers");
-        new LoginPage(page).verifyLoaded();
+        new LoginPage(page).open("index.php?controller=AdminCustomers").verifyLoaded();
     }
 }
