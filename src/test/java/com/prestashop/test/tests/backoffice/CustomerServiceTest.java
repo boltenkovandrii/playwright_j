@@ -1,13 +1,9 @@
 package com.prestashop.test.tests.backoffice;
 
-import static com.prestashop.test.data.TestData.DEMO_BACKOFFICE_EMAIL;
-import static com.prestashop.test.data.TestData.DEMO_BACKOFFICE_PASSWORD;
-
 import com.microsoft.playwright.Page;
 import com.prestashop.test.base.BaseTest;
 import com.prestashop.test.pages.backoffice.CustomerServicePage;
 import com.prestashop.test.pages.backoffice.CustomerThreadPage;
-import com.prestashop.test.pages.backoffice.LoginPage;
 import com.prestashop.test.pages.backoffice.OrderMessagesPage;
 import com.prestashop.test.pages.storefront.HomePage;
 import java.util.UUID;
@@ -16,6 +12,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Isolated;
+
+import static com.prestashop.test.helpers.BackofficeSession.loginToBackoffice;
 
 @Isolated("Mutates globally shared customer service settings")
 @Tag("regression")
@@ -31,7 +29,7 @@ class CustomerServiceTest extends BaseTest {
         String reply = "QA_SCENARIO_BO_CS_01 reply " + unique;
 
         createThreadThroughStorefront(page, email, message);
-        loginToBackOffice(page);
+        loginToBackoffice(page);
 
         CustomerServicePage service = new CustomerServicePage(page, "en").open();
         service.verifyLoaded().checkStructure()
@@ -53,13 +51,6 @@ class CustomerServiceTest extends BaseTest {
                 .openContactPage()
                 .submitCustomerServiceMessage(email, message)
                 .verifySuccessMessage();
-    }
-
-    private void loginToBackOffice(Page page) {
-        new LoginPage(page).open()
-                .login(DEMO_BACKOFFICE_EMAIL, DEMO_BACKOFFICE_PASSWORD)
-                .withLocale("en")
-                .verifyLoaded();
     }
 
     private void verifyDefaultMessage(Page page, String unique) {

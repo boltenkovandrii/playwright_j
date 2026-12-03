@@ -1,23 +1,19 @@
 package com.prestashop.test.tests.backoffice;
 
-import static com.prestashop.test.data.TestData.DEMO_BACKOFFICE_EMAIL;
-import static com.prestashop.test.data.TestData.DEMO_BACKOFFICE_PASSWORD;
-
 import com.microsoft.playwright.Page;
-
-import java.math.BigDecimal;
-import java.util.UUID;
 import com.prestashop.test.base.BaseTest;
-import com.prestashop.test.pages.backoffice.DashboardPage;
-import com.prestashop.test.pages.backoffice.LoginPage;
 import com.prestashop.test.pages.backoffice.ProductEditPage;
 import com.prestashop.test.pages.backoffice.ProductListPage;
 import com.prestashop.test.runner.DisabledOnProfiles;
+import java.math.BigDecimal;
+import java.util.UUID;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Isolated;
+
+import static com.prestashop.test.helpers.BackofficeSession.loginToBackoffice;
 
 @Isolated("Mutates the catalog shared with storefront tests")
 @Tag("regression")
@@ -27,9 +23,7 @@ class CatalogTest extends BaseTest {
     @Test
     @DisplayName("BO-CAT-01 - Products list structure and filtering.")
     void productsListStructureAndFiltering(Page page) {
-        LoginPage login = new LoginPage(page).open();
-        DashboardPage dashboard = login.login(DEMO_BACKOFFICE_EMAIL, DEMO_BACKOFFICE_PASSWORD).withLocale("en");
-        dashboard.verifyLoaded();
+        loginToBackoffice(page);
 
         ProductListPage products = new ProductListPage(page, "en").open();
         products.verifyLoaded().checkStructure();
@@ -56,9 +50,7 @@ class CatalogTest extends BaseTest {
     @DisplayName("BO-CAT-02 - Product creation and editing.")
     @SuppressWarnings("checkstyle:MagicNumber")
     void productCreationAndEditing(Page page) {
-        LoginPage login = new LoginPage(page).open();
-        DashboardPage dashboard = login.login(DEMO_BACKOFFICE_EMAIL, DEMO_BACKOFFICE_PASSWORD).withLocale("en");
-        dashboard.verifyLoaded();
+        loginToBackoffice(page);
 
         ProductListPage products = new ProductListPage(page, "en").open();
         products.verifyLoaded();

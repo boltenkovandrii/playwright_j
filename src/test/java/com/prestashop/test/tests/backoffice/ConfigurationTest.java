@@ -1,20 +1,18 @@
 package com.prestashop.test.tests.backoffice;
 
-import static com.prestashop.test.data.TestData.DEMO_BACKOFFICE_EMAIL;
-import static com.prestashop.test.data.TestData.DEMO_BACKOFFICE_PASSWORD;
-
 import com.microsoft.playwright.Page;
 import com.prestashop.test.base.BaseTest;
 import com.prestashop.test.pages.backoffice.AdvancedParametersEmailPage;
 import com.prestashop.test.pages.backoffice.AdvancedParametersInformationPage;
 import com.prestashop.test.pages.backoffice.AdvancedParametersPerformancePage;
-import com.prestashop.test.pages.backoffice.LoginPage;
 import com.prestashop.test.pages.backoffice.ShopPreferencesPage;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Isolated;
+
+import static com.prestashop.test.helpers.BackofficeSession.loginToBackoffice;
 
 @Isolated("Mutates globally shared shop preferences")
 @Tag("regression")
@@ -24,8 +22,7 @@ class ConfigurationTest extends BaseTest {
     @Test
     @DisplayName("BO-CFG-01 - Shop parameters preferences.")
     void shopParametersPreferences(Page page) {
-        LoginPage login = new LoginPage(page).open();
-        login.login(DEMO_BACKOFFICE_EMAIL, DEMO_BACKOFFICE_PASSWORD).withLocale("en").verifyLoaded();
+        loginToBackoffice(page);
 
         ShopPreferencesPage preferences = new ShopPreferencesPage(page, "en").open();
         preferences.verifyLoaded().checkStructure();
@@ -48,8 +45,7 @@ class ConfigurationTest extends BaseTest {
     @Test
     @DisplayName("BO-ADV-01 - Advanced parameters and system information.")
     void advancedParametersAndSystemInformation(Page page) {
-        LoginPage login = new LoginPage(page).open();
-        login.login(DEMO_BACKOFFICE_EMAIL, DEMO_BACKOFFICE_PASSWORD).withLocale("en").verifyLoaded();
+        loginToBackoffice(page);
 
         AdvancedParametersInformationPage information = new AdvancedParametersInformationPage(page, "en").open();
         information.verifyLoaded().checkStructure();
