@@ -45,6 +45,19 @@ permissions:
     resource: "*"
     effect: ask
 
+  # Routine inspection.
+  - action: shell
+    resource: "Get-Content *"
+    effect: allow
+
+  - action: shell
+    resource: "Select-String *"
+    effect: allow
+
+  - action: shell
+    resource: "Get-ChildItem *"
+    effect: allow
+
   # Allow safe Git inspection.
   - action: shell
     resource: "git status*"

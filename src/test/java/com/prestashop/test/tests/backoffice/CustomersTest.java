@@ -4,6 +4,7 @@ import com.microsoft.playwright.Page;
 import com.prestashop.test.base.BaseTest;
 import com.prestashop.test.pages.backoffice.CustomerFormPage;
 import com.prestashop.test.pages.backoffice.CustomersPage;
+import java.time.LocalDate;
 import java.util.UUID;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
@@ -31,36 +32,52 @@ class CustomersTest extends BaseTest {
         try {
             customers.checkStructure();
 
-            CustomersPage.CustomerSummary customer = customers.readCustomerForFiltering();
-            Assertions.assertFalse(customer.id().isEmpty(), "Customer ID should be available");
-            Assertions.assertFalse(customer.email().isEmpty(), "Customer email should be available");
+            // Customers 1 and 2 are stable demo records. Reading them through the ID
+            // filter also proves that the test does not depend on the current page.
+            CustomersPage.CustomerSummary anonymous = customers.readCustomerById("1");
+            CustomersPage.CustomerSummary john = customers.readCustomerById("2");
 
-            customers.filterById(customer.id())
-                    .verifyRowCount(1)
-                    .verifyRowVisible(customer.email())
-                    .addSocialTitleFilter(customer.socialTitle())
-                    .verifyRowVisible(customer.email())
-                    .addFirstNameFilter(customer.firstName())
-                    .verifyRowVisible(customer.email())
-                    .addLastNameFilter(customer.lastName())
-                    .verifyRowVisible(customer.email())
-                    .addEmailFilter(customer.email())
-                    .verifyRowVisible(customer.email())
-                    .addGroupFilter(customer.group())
-                    .verifyRowVisible(customer.email())
-                    .addEnabledFilter(customer.enabled())
-                    .verifyRowVisible(customer.email())
-                    .addNewsletterFilter(customer.newsletter())
-                    .verifyRowVisible(customer.email())
-                    .addOptInFilter(customer.optin())
-                    .verifyRowVisible(customer.email())
-                    .addRegistrationDateFilter(customer.registrationDate())
-                    .verifyRowVisible(customer.email())
-                    .verifyRowCount(1);
+            // Each filter is tested independently: first the matching value keeps John,
+            // then a different value excludes him. Resetting prevents filter criteria
+            // from being accidentally combined across checks.
+            customers.resetFilters().filterById(john.id()).verifyRowCount(1);
+            customers.resetFilters().filterById(anonymous.id()).verifyCustomerNotVisible(john.email());
 
-            CustomerFormPage editor = customers.openEditForRow(customer.email());
-            Assertions.assertEquals(customer.firstName(), editor.getFirstName(), "Edit form should open the selected customer");
-            Assertions.assertEquals(customer.lastName(), editor.getLastName(), "Edit form should show the selected customer last name");
+            customers.resetFilters().addSocialTitleFilter(john.socialTitle()).verifyRowVisible(john.email());
+            customers.resetFilters().addSocialTitleFilter("Mrs.").verifyCustomerNotVisible(john.email());
+
+            customers.resetFilters().addFirstNameFilter(john.firstName()).verifyRowVisible(john.email());
+            customers.resetFilters().addFirstNameFilter(anonymous.firstName()).verifyCustomerNotVisible(john.email());
+
+            customers.resetFilters().addLastNameFilter(john.lastName()).verifyRowVisible(john.email());
+            customers.resetFilters().addLastNameFilter(anonymous.lastName()).verifyCustomerNotVisible(john.email());
+
+            customers.resetFilters().addEmailFilter(john.email()).verifyRowVisible(john.email());
+            customers.resetFilters().addEmailFilter(anonymous.email()).verifyCustomerNotVisible(john.email());
+
+            customers.resetFilters().addGroupFilter(john.group()).verifyRowVisible(john.email());
+            customers.resetFilters().addGroupFilter("Visitor").verifyCustomerNotVisible(john.email());
+
+            customers.resetFilters().addEnabledFilter(john.enabled()).verifyRowVisible(john.email());
+            customers.resetFilters().addEnabledFilter(anonymous.enabled()).verifyCustomerNotVisible(john.email());
+
+            customers.resetFilters().addNewsletterFilter(john.newsletter()).verifyRowVisible(john.email());
+            customers.resetFilters().addNewsletterFilter(anonymous.newsletter()).verifyCustomerNotVisible(john.email());
+
+            customers.resetFilters().addOptInFilter(john.optin()).verifyRowVisible(john.email());
+            customers.resetFilters().addOptInFilter(anonymous.optin()).verifyCustomerNotVisible(john.email());
+
+            String nonMatchingDate = LocalDate.parse(john.registrationDate()).plusDays(1).toString();
+            customers.resetFilters().addRegistrationDateFilter(john.registrationDate()).verifyRowVisible(john.email());
+            customers.resetFilters().addRegistrationDateFilter(nonMatchingDate).verifyCustomerNotVisible(john.email());
+
+            // The edit action re-applies the unique email filter, so it remains
+            // correct even when the target customer is on another grid page.
+            CustomerFormPage editor = customers.openEditForRow(john.email());
+            Assertions.assertEquals(john.firstName(), editor.getFirstName(),
+                    "Edit form should open the selected customer");
+            Assertions.assertEquals(john.lastName(), editor.getLastName(),
+                    "Edit form should show the selected customer last name");
         } finally {
             new CustomersPage(page, "en").openCustomers().resetFilters();
         }
@@ -70,19 +87,21 @@ class CustomersTest extends BaseTest {
     @DisplayName("BO-CUST-02 - Customer creation and editing.")
     void customerCreationAndEditing(Page page) {
         String email = "qa_scenario_cust02_" + UUID.randomUUID() + "@example.com";
+        boolean customerCreated = false;
 
         CustomersPage customers = loginToBackoffice(page).openCustomers().resetFilters();
         try {
             customers.checkStructure();
 
-            CustomerFormPage form = customers.openNewCustomer();
-            form.submitEmptyExpectingBlocked()
+            customers = customers
+                    .openNewCustomer()
+                    .submitEmptyExpectingBlocked()
                     .fillRequiredFields(FIRST_NAME, LAST_NAME, INVALID_EMAIL, PASSWORD)
                     .submitInvalidEmailExpectingBlocked()
                     .setEmail(email)
-                    .selectSocialTitle("Mrs.");
-
-            customers = form.save();
+                    .selectSocialTitle("Mrs.")
+                    .save();
+            customerCreated = true;
             customers.verifySuccessAlert("Successful creation")
                     .filterByEmail(email)
                     .verifyRowCount(1)
@@ -103,7 +122,8 @@ class CustomersTest extends BaseTest {
         } finally {
             CustomersPage cleanup = new CustomersPage(page, "en").openCustomers();
             try {
-                if (cleanup.deleteCustomerByEmail(email)) {
+                if (customerCreated) {
+                    Assertions.assertTrue(cleanup.deleteCustomerByEmail(email), "The created customer should be available for cleanup");
                     cleanup.verifySuccessAlert("Successful deletion").verifyCustomerDeleted(email);
                 }
             } finally {
@@ -111,4 +131,5 @@ class CustomersTest extends BaseTest {
             }
         }
     }
+
 }

@@ -14,7 +14,7 @@ Verify that the Customers list displays customers and supports filtering and nav
 
 1. Navigate to Sell > Customers.
 2. Inspect the Customers list and the summary widgets.
-3. Use the filter row (by ID, social title, first/last name, email, group, status, newsletter, opt-in, date).
+3. Apply each filter independently using the selected customer's value where that value is selectable, then use a value that does not match that customer and verify that the customer is excluded. For blank fields without a selectable filter option, verify exclusion using an available filter value.
 4. Click the edit icon on a customer row.
 
 **Expected result**
@@ -22,13 +22,13 @@ Verify that the Customers list displays customers and supports filtering and nav
 - The "Manage your Customers" page is displayed.
 - Summary widgets (customers, average age, orders per customer) are visible.
 - The table shows customer rows with name, email, group, last visit and status.
-- Filtering narrows the list.
+- Each filter returns the selected customer for a matching selectable value and excludes that customer for a non-matching value; the filters are exercised independently rather than after narrowing the list by ID. Blank fields without selectable options are checked with a non-matching available value.
 - Clicking edit opens the customer edit form.
 
 **Notes**
 
 - No application data is created or modified.
-- The test reads an existing customer row dynamically (preferring the default demo customer) so additional customers do not break it.
+- The test uses the default demo customers with IDs 1 and 2; these records are assumed to be present and unmodified in the test environment.
 - Saved grid filters are reset before and after filtering so repeated runs start from the full list.
 - Parallel execution: the test runs isolated because the back office grid keeps filter state per employee.
 
@@ -67,7 +67,7 @@ Verify that a back office user can create a new customer, validate the creation 
 - Saving valid data creates the customer and shows a success message.
 - Editing the created customer and saving updates the stored values.
 - The edited customer's changed field is restored to its original value.
-- The created customer is deleted and shows a success message.
+- The created customer is deleted, shows a success message, and is absent from the full list after filters are reset.
 
 **Notes**
 

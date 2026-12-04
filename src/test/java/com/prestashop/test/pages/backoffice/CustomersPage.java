@@ -16,7 +16,6 @@ import static com.microsoft.playwright.options.WaitForSelectorState.VISIBLE;
 
 public class CustomersPage extends BaseBackofficePage {
 
-    private static final String DEFAULT_CUSTOMER_EMAIL = "pub@prestashop.com";
     private static final String EMPTY_VALUE = "--"; // The back office grid uses this value to represent an empty field.
     private static final DateTimeFormatter GRID_DATE = DateTimeFormatter.ofPattern("M/d/yyyy");
     private static final DateTimeFormatter FILTER_DATE = DateTimeFormatter.ofPattern("yyyy-MM-dd");
@@ -94,11 +93,11 @@ public class CustomersPage extends BaseBackofficePage {
         return this;
     }
 
-    public CustomerSummary readCustomerForFiltering() {
-        AllureArtifacts.screenshot(page, "Reading a customer row for filtering");
-        Locator preferred = customerRows().filter(new Locator.FilterOptions().setHasText(DEFAULT_CUSTOMER_EMAIL));
-        Locator row = preferred.count() > 0 ? preferred.first() : customerRows().first();
-        return readRow(row);
+    public CustomerSummary readCustomerById(String id) {
+        AllureArtifacts.screenshot(page, "Reading customer with ID: " + id);
+        filterById(id);
+        assertThat(customerRows()).hasCount(1);
+        return readRow(customerRows());
     }
 
     public CustomersPage filterById(String id) {
@@ -179,7 +178,7 @@ public class CustomersPage extends BaseBackofficePage {
         if (!resetButton.isVisible()) {
             return this;
         }
-        page.waitForResponse(response -> isCustomersDocument(response),  () -> resetButton.click());
+        page.waitForResponse(this::isCustomersDocument, resetButton::click);
         table.waitFor(new Locator.WaitForOptions().setState(VISIBLE));
         return this;
     }
@@ -194,8 +193,14 @@ public class CustomersPage extends BaseBackofficePage {
         return this;
     }
 
-    public CustomersPage verifyCustomerDeleted(String email) {
+    public CustomersPage verifyCustomerNotVisible(String email) {
         assertThat(rowByEmail(email)).hasCount(0);
+        return this;
+    }
+
+    public CustomersPage verifyCustomerDeleted(String email) {
+        filterByEmail(email);
+        assertThat(customerRows()).hasCount(0);
         return this;
     }
 
@@ -223,6 +228,8 @@ public class CustomersPage extends BaseBackofficePage {
 
     public CustomerFormPage openEditForRow(String email) {
         AllureArtifacts.screenshot(page, "Opening customer for editing: " + email);
+        resetFilters();
+        filterByEmail(email);
         rowByEmail(email).locator(".grid-edit-row-link").click();
         return new CustomerFormPage(page, locale).verifyLoaded();
     }
@@ -246,7 +253,7 @@ public class CustomersPage extends BaseBackofficePage {
     }
 
     private CustomersPage applySearch() {
-        page.waitForResponse(response -> isCustomersDocument(response),  () -> searchButton.click());
+        page.waitForResponse(this::isCustomersDocument, searchButton::click);
         table.waitFor(new Locator.WaitForOptions().setState(VISIBLE));
         return this;
     }
