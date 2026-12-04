@@ -13,6 +13,8 @@ public class BackofficeMenu {
 
     private static final String SHOP_PARAMETERS_MENU = "subtab-ShopParameters";
     private static final String PREFERENCES_MENU_ITEM = "subtab-AdminParentPreferences";
+    private static final String CUSTOMERS_MENU = "subtab-AdminParentCustomer";
+    private static final String CUSTOMERS_ITEM = "subtab-AdminCustomers";
     private static final String CUSTOMER_SERVICE_MENU = "subtab-AdminParentCustomerThreads";
     private static final String CUSTOMER_SERVICE_ITEM = "subtab-AdminCustomerThreads";
     private static final String ORDER_MESSAGES_ITEM = "subtab-AdminOrderMessage";
@@ -46,6 +48,10 @@ public class BackofficeMenu {
 
     public void openShopPreferences() {
         openMenuItem(SHOP_PARAMETERS_MENU, PREFERENCES_MENU_ITEM);
+    }
+
+    public void openCustomers() {
+        openMenuItem(CUSTOMERS_MENU, CUSTOMERS_ITEM);
     }
 
     public void openCustomerService() {

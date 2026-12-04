@@ -33,6 +33,11 @@ public class BaseBackofficePage extends BasePage<BaseBackofficePage> {
         return new ShopPreferencesPage(page, locale).verifyLoaded();
     }
 
+    public CustomersPage openCustomers() {
+        menu.openCustomers();
+        return new CustomersPage(page, locale).verifyLoaded();
+    }
+
     public CustomerServicePage openCustomerService() {
         menu.openCustomerService();
         return new CustomerServicePage(page, locale).verifyLoaded();

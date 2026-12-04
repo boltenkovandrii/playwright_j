@@ -31,6 +31,10 @@ permissions:
     resource: ".tmp/*"
     effect: allow
 
+  - action: read
+    resource: "build/*"
+    effect: allow
+
   # Dependency and build changes require explicit approval.
   - action: edit
     resource: "build.gradle"
