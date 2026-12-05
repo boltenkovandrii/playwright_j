@@ -12,6 +12,8 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
 import static com.microsoft.playwright.options.AriaRole.BUTTON;
 import static com.microsoft.playwright.options.AriaRole.COLUMNHEADER;
 import static com.microsoft.playwright.options.AriaRole.HEADING;
+import static com.microsoft.playwright.options.AriaRole.LINK;
+import static com.microsoft.playwright.options.AriaRole.TEXTBOX;
 import static com.microsoft.playwright.options.WaitForSelectorState.VISIBLE;
 
 public class CustomersPage extends BaseBackofficePage {
@@ -189,12 +191,12 @@ public class CustomersPage extends BaseBackofficePage {
     }
 
     public CustomersPage verifyRowVisible(String email) {
-        assertThat(rowByEmail(email)).isVisible();
+        assertThat(findCustomerAcrossPages(email)).isVisible();
         return this;
     }
 
     public CustomersPage verifyCustomerNotVisible(String email) {
-        assertThat(rowByEmail(email)).hasCount(0);
+        assertThat(findCustomerAcrossPages(email)).hasCount(0);
         return this;
     }
 
@@ -273,6 +275,28 @@ public class CustomersPage extends BaseBackofficePage {
 
     private Locator rowByEmail(String email) {
         return customerRows().filter(new Locator.FilterOptions().setHasText(email));
+    }
+
+    // We don't expect a huge number of customers, so we can just navigate through the pages to find the customer with the given email.
+    private Locator findCustomerAcrossPages(String email) {
+        navigateToFirstPage();
+        Locator row = rowByEmail(email);
+        Locator nextPage = page.getByRole(LINK, new Page.GetByRoleOptions().setName("Next").setExact(true));
+        while (row.count() == 0 && nextPage.count() > 0) {
+            page.waitForResponse(this::isCustomersDocument, nextPage::click);
+            table.waitFor(new Locator.WaitForOptions().setState(VISIBLE));
+        }
+        return row;
+    }
+
+    private void navigateToFirstPage() {
+        Locator pageNumber = page.getByRole(TEXTBOX,
+                new Page.GetByRoleOptions().setName("Enter page number and press enter").setExact(true));
+        if (pageNumber.count() > 0 && !"1".equals(pageNumber.inputValue())) {
+            pageNumber.fill("1");
+            page.waitForResponse(this::isCustomersDocument, () -> pageNumber.press("Enter"));
+            table.waitFor(new Locator.WaitForOptions().setState(VISIBLE));
+        }
     }
 
     private void verifyColumn(String name) {
