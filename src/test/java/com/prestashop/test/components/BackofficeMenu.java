@@ -6,6 +6,7 @@ import com.prestashop.test.base.AllureArtifacts;
 import com.prestashop.test.data.Texts;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+import static com.microsoft.playwright.options.AriaRole.LINK;
 import static com.microsoft.playwright.options.WaitForSelectorState.HIDDEN;
 import static com.microsoft.playwright.options.WaitForSelectorState.VISIBLE;
 import static com.prestashop.test.pages.BasePage.TABLET;
@@ -86,16 +87,22 @@ public class BackofficeMenu {
     private final String locale;
     private final Locator mobileMenuButton;
     private final Locator desktopMenuButton;
+    private final Locator mobileSignOutLink;
 
     public BackofficeMenu(Page page, String locale) {
         this.page = page;
         this.locale = locale == null ? "en" : locale;
         this.mobileMenuButton = page.locator(".js-mobile-menu");
         this.desktopMenuButton = page.locator("nav.nav-bar .menu-collapse");
+        this.mobileSignOutLink = page.locator("nav.nav-bar.mobile-nav.expanded")
+                .getByRole(LINK, new Locator.GetByRoleOptions().setName(Texts.get(this.locale, "signOut")));
     }
 
     public void checkStructure() {
         setSidebarMenuExpanded(true);
+        if (isMobileViewport()) {
+            assertThat(mobileSignOutLink).isVisible();
+        }
         assertSidebarLink(DASHBOARD_ITEM, "dashboard");
         assertSidebarGroup(SELL_MENU, "sell");
         assertExpandableMenu(ORDERS_MENU, "orders",
@@ -247,7 +254,7 @@ public class BackofficeMenu {
     }
 
     public void setSidebarMenuExpanded(boolean expanded) {
-        if (page.viewportSize() != null && page.viewportSize().width < TABLET) {
+        if (isMobileViewport()) {
             Locator mobileSidebar = page.locator("nav.nav-bar.mobile-nav.expanded");
             if (mobileSidebar.isVisible() != expanded) {
                 AllureArtifacts.screenshot(page, expanded ? "Opening sidebar menu" : "Closing sidebar menu");
@@ -259,7 +266,12 @@ public class BackofficeMenu {
             if (sellLabel.isVisible() != expanded) {
                 desktopMenuButton.click();
             }
+            sellLabel.waitFor(new Locator.WaitForOptions().setState(expanded ? VISIBLE : HIDDEN));
         }
+    }
+
+    private boolean isMobileViewport() {
+        return page.viewportSize() != null && page.viewportSize().width < TABLET;
     }
 
     private Locator menuItem(String itemId) {

@@ -19,8 +19,8 @@ class DashboardTest extends BaseTest {
         DashboardPage dashboard = loginToBackoffice(page);
 
         dashboard.checkStructure()
-                .setSidebarMenuExpanded(true)
                 .setSidebarMenuExpanded(false)
+                .setSidebarMenuExpanded(true)
                 .asDashboardPage()
                 .openStorefrontInNewContext();
     }

@@ -7,7 +7,7 @@ import com.prestashop.test.data.Texts;
 import com.prestashop.test.pages.storefront.HomePage;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
-
+import static com.microsoft.playwright.options.AriaRole.HEADING;
 import static com.microsoft.playwright.options.AriaRole.LINK;
 import static com.microsoft.playwright.options.AriaRole.TEXTBOX;
 import static java.util.regex.Pattern.compile;
@@ -43,8 +43,7 @@ public class DashboardPage extends BaseBackofficePage {
 
     public DashboardPage checkStructure() {
         AllureArtifacts.screenshot(page, "Checking back office dashboard overview");
-        assertThat(page.getByRole(com.microsoft.playwright.options.AriaRole.HEADING,
-                new Page.GetByRoleOptions().setName("Dashboard").setLevel(1))).isVisible();
+        assertThat(page.getByRole(HEADING, new Page.GetByRoleOptions().setName("Dashboard").setLevel(1))).isVisible();
         assertThat(page.locator("#dashactivity")).isVisible();
         assertThat(page.locator("#dashtrends")).isVisible();
         menu.checkStructure();
