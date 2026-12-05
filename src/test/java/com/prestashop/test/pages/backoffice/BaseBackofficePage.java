@@ -23,6 +23,11 @@ public class BaseBackofficePage extends BasePage<BaseBackofficePage> {
         return this;
     }
 
+    public BaseBackofficePage setSidebarMenuExpanded(boolean expanded) {
+        menu.setSidebarMenuExpanded(expanded);
+        return this;
+    }
+
     public ProductListPage openProducts() {
         menu.openProducts();
         return new ProductListPage(page, locale).verifyLoaded();
@@ -61,5 +66,9 @@ public class BaseBackofficePage extends BasePage<BaseBackofficePage> {
     public AdvancedParametersEmailPage openAdvancedEmail() {
         menu.openAdvancedEmail();
         return new AdvancedParametersEmailPage(page, locale).verifyLoaded();
+    }
+
+    public DashboardPage asDashboardPage() {
+        return new DashboardPage(page, locale).verifyLoaded();
     }
 }

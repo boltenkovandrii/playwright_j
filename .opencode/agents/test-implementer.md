@@ -233,6 +233,14 @@ permissions:
     resource: "gradle *"
     effect: deny
 
+  - action: shell
+    resource: "gradlew *"
+    effect: allow
+
+  - action: shell
+    resource: "gradlew.bat *"
+    effect: allow
+
   # Deny Playwright tools by default.
   - action: playwright_*
     resource: "*"
