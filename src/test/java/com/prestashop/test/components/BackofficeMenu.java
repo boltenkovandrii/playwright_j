@@ -191,6 +191,18 @@ public class BackofficeMenu {
         openMenuItem(SHOP_PARAMETERS_MENU, GENERAL_ITEM);
     }
 
+    public void openLocalization() {
+        openMenuItem(INTERNATIONAL_MENU, LOCALIZATION_ITEM);
+    }
+
+    public void openLocations() {
+        openMenuItem(INTERNATIONAL_MENU, LOCATIONS_ITEM);
+    }
+
+    public void openTaxes() {
+        openMenuItem(INTERNATIONAL_MENU, TAXES_ITEM);
+    }
+
     public void openCustomers() {
         openMenuItem(CUSTOMERS_MENU, CUSTOMERS_ITEM);
     }

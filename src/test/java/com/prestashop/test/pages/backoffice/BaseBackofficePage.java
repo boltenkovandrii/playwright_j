@@ -1,10 +1,13 @@
 package com.prestashop.test.pages.backoffice;
 
+import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.prestashop.test.components.BackofficeMenu;
+import com.prestashop.test.data.Texts;
 import com.prestashop.test.pages.BasePage;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+import static com.microsoft.playwright.options.AriaRole.ALERT;
 
 public class BaseBackofficePage extends BasePage<BaseBackofficePage> {
 
@@ -66,6 +69,26 @@ public class BaseBackofficePage extends BasePage<BaseBackofficePage> {
     public AdvancedParametersEmailPage openAdvancedEmail() {
         menu.openAdvancedEmail();
         return new AdvancedParametersEmailPage(page, locale).verifyLoaded();
+    }
+
+    public LocalizationPage openLocalization() {
+        menu.openLocalization();
+        return new LocalizationPage(page, locale).verifyLoaded();
+    }
+
+    public ZonesPage openLocations() {
+        menu.openLocations();
+        return new ZonesPage(page, locale).verifyLoaded();
+    }
+
+    public TaxesPage openTaxes() {
+        menu.openTaxes();
+        return new TaxesPage(page, locale).verifyLoaded();
+    }
+
+    protected Locator updateSuccessAlert() {
+        return page.getByRole(ALERT).filter(new Locator.FilterOptions()
+                .setHasText(Texts.get(locale, "updateSuccessful")));
     }
 
     public DashboardPage asDashboardPage() {

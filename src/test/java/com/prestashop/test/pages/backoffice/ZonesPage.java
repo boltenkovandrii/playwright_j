@@ -1,0 +1,74 @@
+package com.prestashop.test.pages.backoffice;
+
+import com.microsoft.playwright.Locator;
+import com.microsoft.playwright.Page;
+import com.prestashop.test.base.AllureArtifacts;
+import com.prestashop.test.components.InternationalTabs;
+import com.prestashop.test.data.Texts;
+
+import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+import static com.microsoft.playwright.options.AriaRole.CELL;
+import static com.microsoft.playwright.options.AriaRole.HEADING;
+import static com.microsoft.playwright.options.AriaRole.LINK;
+import static com.microsoft.playwright.options.AriaRole.ROW;
+import static com.microsoft.playwright.options.AriaRole.TABLE;
+import static java.util.regex.Pattern.compile;
+
+public class ZonesPage extends BaseBackofficePage {
+
+    private static final String EUROPE_ZONE = "Europe";
+
+    private final Locator heading;
+    private final Locator table;
+    private final Locator europeZone;
+    private final InternationalTabs tabs;
+
+    public ZonesPage(Page page, String locale) {
+        super(page, locale);
+        heading = page.getByRole(HEADING, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "zones")).setLevel(1));
+        table = page.getByRole(TABLE);
+        europeZone = table.getByRole(CELL, new Locator.GetByRoleOptions().setName(EUROPE_ZONE).setExact(true));
+        tabs = new InternationalTabs(page, this.locale);
+    }
+
+    @Override
+    public ZonesPage verifyLoaded() {
+        super.verifyLoaded();
+        assertThat(page).hasURL(compile(".*/improve/international/zones/.*"));
+        assertThat(heading).isVisible();
+        return this;
+    }
+
+    public ZonesPage checkStructure() {
+        AllureArtifacts.screenshot(page, "Checking zones list structure");
+        assertThat(heading).isVisible();
+        assertThat(table).isVisible();
+        assertThat(europeZone).isVisible();
+        return this;
+    }
+
+    public ZoneFormPage openEditForZone(String zoneName) {
+        AllureArtifacts.screenshot(page, "Opening zone for editing: " + zoneName);
+        zoneRow(zoneName).getByRole(LINK, new Locator.GetByRoleOptions().setName("edit").setExact(true)).click();
+        return new ZoneFormPage(page, locale).verifyLoaded();
+    }
+
+    public ZonesPage verifyZoneVisible(String zoneName) {
+        assertThat(zoneRow(zoneName)).isVisible();
+        return this;
+    }
+
+    public ZonesPage verifySuccessConfirmation() {
+        assertThat(updateSuccessAlert()).isVisible();
+        return this;
+    }
+
+    public CountriesPage openCountries() {
+        tabs.openCountries();
+        return new CountriesPage(page, locale).verifyLoaded();
+    }
+
+    private Locator zoneRow(String zoneName) {
+        return table.getByRole(ROW).filter(new Locator.FilterOptions().setHasText(zoneName));
+    }
+}
