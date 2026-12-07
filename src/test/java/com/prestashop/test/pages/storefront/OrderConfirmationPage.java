@@ -5,12 +5,9 @@ import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.prestashop.test.data.Texts;
 
-import java.util.regex.Pattern;
-
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static com.microsoft.playwright.options.AriaRole.HEADING;
 import static java.util.regex.Pattern.compile;
-import static java.util.regex.Pattern.quote;
 
 // This page is almost not localized. Existing scenarios use English summary labels.
 public class OrderConfirmationPage extends BaseStorefrontPage {
@@ -59,7 +56,7 @@ public class OrderConfirmationPage extends BaseStorefrontPage {
     }
 
     public OrderConfirmationPage verifyOrderReferencePresent() {
-        assertThat(orderReference).containsText(new Pattern[] {compile(quote(Texts.get(locale, "orderReference")) + " [A-Z]{9}")});
+        assertThat(orderReference).containsText(compile(Texts.get(locale, "orderReference") + " [A-Z]{9}"));
         return this;
     }
 

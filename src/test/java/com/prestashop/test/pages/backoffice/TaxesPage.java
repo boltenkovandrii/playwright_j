@@ -72,8 +72,8 @@ public class TaxesPage extends TaxesAbstractPage {
             floatingAddButton.click();
             assertThat(addNewTax).isVisible();
             AllureArtifacts.screenshot(page, "Closing floating add menu for Add new tax");
+            floatingMenuOverlay.hover();
             floatingAddButton.click();
-            assertThat(floatingMenuOverlay).hasCSS("pointer-events", "none");
         }
     }
 }

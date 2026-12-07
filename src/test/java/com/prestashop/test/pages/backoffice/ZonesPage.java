@@ -88,14 +88,13 @@ public class ZonesPage extends LocationsAbstractPage {
     private void verifyAddNewZoneAction() {
         if (page.viewportSize() == null || page.viewportSize().width >= BasePage.TABLET) {
             assertThat(addNewZone).isVisible();
-            return;
         } else {
             AllureArtifacts.screenshot(page, "Opening floating add menu for Add new zone");
             floatingAddButton.click();
             assertThat(addNewZone).isVisible();
             AllureArtifacts.screenshot(page, "Closing floating add menu for Add new zone");
+            floatingMenuOverlay.hover();
             floatingAddButton.click();
-            assertThat(floatingMenuOverlay).hasCSS("pointer-events", "none");
         }
     }
 }

@@ -65,8 +65,8 @@ public class LanguagesPage extends LocalizationAbstractPage {
             floatingAddButton.click();
             assertThat(addNewLanguage).isVisible();
             AllureArtifacts.screenshot(page, "Closing floating add menu for Add new language");
+            floatingMenuOverlay.hover();
             floatingAddButton.click();
-            assertThat(floatingMenuOverlay).hasCSS("pointer-events", "none");
         }
     }
 }

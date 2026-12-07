@@ -19,8 +19,8 @@ public class TranslationsPage extends BaseBackofficePage {
     public TranslationsPage(Page page, String locale) {
         super(page, locale);
         heading = page.getByRole(HEADING, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "translations")).setLevel(1));
-        enabledLanguagesCard = page.getByText(compile(Texts.get(this.locale, "enabledLanguages")));
-        mainCountryCard = page.getByText(compile(Texts.get(this.locale, "mainCountry")));
+        enabledLanguagesCard = page.getByText(Texts.get(this.locale, "enabledLanguages"));
+        mainCountryCard = page.getByText(Texts.get(this.locale, "mainCountry"));
         frontOfficeTranslationsCard = page.getByTestId("box-translations");
     }
 

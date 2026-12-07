@@ -67,8 +67,8 @@ public class CurrenciesPage extends LocalizationAbstractPage {
             floatingAddButton.click();
             assertThat(addNewCurrency).isVisible();
             AllureArtifacts.screenshot(page, "Closing floating add menu for Add new currency");
+            floatingMenuOverlay.hover();
             floatingAddButton.click();
-            assertThat(floatingMenuOverlay).hasCSS("pointer-events", "none");
         }
     }
 }

@@ -45,18 +45,18 @@ public class LocalizationPage extends LocalizationAbstractPage {
         assertThat(sectionHeading(Texts.get(locale, "configurationSection"))).isVisible();
         assertThat(sectionHeading(Texts.get(locale, "localUnits"))).isVisible();
         assertThat(sectionHeading(Texts.get(locale, "advancedSettings"))).isVisible();
-        assertThat(page.getByText(compile(Texts.get(locale, "defaultLanguage")))).isVisible();
-        assertThat(page.getByText(compile(Texts.get(locale, "setLanguageFromBrowser")))).isVisible();
-        assertThat(page.getByText(compile(Texts.get(locale, "defaultCountry")))).isVisible();
-        assertThat(page.getByText(compile(Texts.get(locale, "setDefaultCountryFromBrowser")))).isVisible();
-        assertThat(page.getByText(compile(Texts.get(locale, "defaultCurrency")))).isVisible();
-        assertThat(page.getByText(compile(Texts.get(locale, "timeZone")))).isVisible();
-        assertThat(page.getByText(compile(Texts.get(locale, "weightUnit")))).isVisible();
-        assertThat(page.getByText(compile(Texts.get(locale, "distanceUnit")))).isVisible();
-        assertThat(page.getByText(compile(Texts.get(locale, "volumeUnit")))).isVisible();
-        assertThat(page.getByText(compile(Texts.get(locale, "dimensionUnit")))).isVisible();
+        assertThat(fieldLabel("defaultLanguage", "form_default_language")).isVisible();
+        assertThat(fieldLabel("setLanguageFromBrowser", "form_detect_language_from_browser")).isVisible();
+        assertThat(fieldLabel("defaultCountry", "form_default_country")).isVisible();
+        assertThat(fieldLabel("setDefaultCountryFromBrowser", "form_detect_country_from_browser")).isVisible();
+        assertThat(fieldLabel("defaultCurrency", "form_default_currency")).isVisible();
+        assertThat(fieldLabel("timeZone", "form_timezone")).isVisible();
+        assertThat(fieldLabel("weightUnit", "form_weight_unit")).isVisible();
+        assertThat(fieldLabel("distanceUnit", "form_distance_unit")).isVisible();
+        assertThat(fieldLabel("volumeUnit", "form_volume_unit")).isVisible();
+        assertThat(fieldLabel("dimensionUnit", "form_dimension_unit")).isVisible();
         assertThat(languageIdentifier).isVisible();
-        assertThat(page.getByText(compile(Texts.get(locale, "countryIdentifier")))).isVisible();
+        assertThat(fieldLabel("countryIdentifier", "form_country_identifier")).isVisible();
         assertThat(saveButtons).hasCount(SAVE_ACTIONS);
         return this;
     }
@@ -95,4 +95,10 @@ public class LocalizationPage extends LocalizationAbstractPage {
     private Locator sectionHeading(String name) {
         return page.getByRole(HEADING, new Page.GetByRoleOptions().setName(name).setLevel(3));
     }
+
+    private Locator fieldLabel(String key, String fieldId) {
+        return page.locator("label[for='" + fieldId + "']")
+                .filter(new Locator.FilterOptions().setHasText(Texts.get(locale, key)));
+    }
+
 }
