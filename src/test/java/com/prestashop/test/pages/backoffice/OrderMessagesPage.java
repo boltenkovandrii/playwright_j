@@ -20,9 +20,8 @@ public class OrderMessagesPage extends BaseBackofficePage {
 
     public OrderMessagesPage(Page page, String locale) {
         super(page, locale);
-        heading = page.getByRole(HEADING,
-                new Page.GetByRoleOptions().setName(Texts.get(this.locale, "orderMessages")).setLevel(1));
-        listHeading = page.getByRole(HEADING, new Page.GetByRoleOptions().setName(compile(Texts.get(this.locale, "orderMessagesHeading") + ".*")).setLevel(3));
+        heading = page.getByRole(HEADING, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "orderMessages")).setLevel(1));
+        listHeading = page.getByRole(HEADING, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "orderMessagesHeading")).setLevel(3));
         addNewLink = page.getByRole(LINK, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "addNewOrderMessage")));
         floatingMenuButton = page.locator(".btn-floating").getByRole(BUTTON);
     }
