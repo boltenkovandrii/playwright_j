@@ -513,6 +513,7 @@ Code style and conventions:
 - Avoid usage of fully qualified class names in the test code. Use imports instead.
 - Do not use `.first()`, `.last()` or `.nth()` merely to silence strict-mode errors.
 - Do not use page.navigate() to bypass the UI. Use the UI to navigate to the expected page.
+- Do not try to bypass the UI by using JS calls like dispatchEvent() or evaluate(). Use the UI to perform the action instead.
 - If some element is not visible, check if it is hidden or covered by another element. If it is hidden, use the UI to make it visible. 
 If it is covered, wait for the covering element to disappear or use a different selector. If nothing works, report the issue and ask for guidance. 
 - Some elements could be hidden and unreachable in mobile viewports for back office, and thus corresponding scenarios should be disabled using `@DisabledOnProfiles`. 
