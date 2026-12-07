@@ -71,7 +71,8 @@ public class ProductListPage extends BaseBackofficePage {
 
     public void clickEditFirstProduct() {
         AllureArtifacts.screenshot(page, "Opening first product for editing");
-        page.getByTestId("product_grid_table").locator("tbody tr").first().getByRole(LINK, new Locator.GetByRoleOptions().setName("edit")).click();
+        page.getByTestId("product_grid_table").locator("tbody tr").first()
+                .getByRole(LINK, new Locator.GetByRoleOptions().setName(Texts.get(locale, "edit"))).click();
     }
 
     public void clickNewProduct() {

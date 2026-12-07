@@ -5,6 +5,7 @@ import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Response;
 import com.microsoft.playwright.options.SelectOption;
 import com.prestashop.test.base.AllureArtifacts;
+import com.prestashop.test.data.Texts;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 
@@ -43,7 +44,8 @@ public class CustomersPage extends BaseBackofficePage {
 
     public CustomersPage(Page page, String locale) {
         super(page, locale);
-        heading = page.getByRole(HEADING, new Page.GetByRoleOptions().setName("Manage your Customers").setLevel(1));
+        heading = page.getByRole(HEADING,
+                new Page.GetByRoleOptions().setName(Texts.get(this.locale, "manageCustomers")).setLevel(1));
         table = page.getByTestId("customer_grid_table");
         customersWidget = page.locator("#box-gender");
         averageAgeWidget = page.locator("#box-age");
@@ -59,8 +61,10 @@ public class CustomersPage extends BaseBackofficePage {
         optInFilter = page.locator("#customer_optin");
         registrationFromFilter = page.locator("#customer_date_add_from");
         registrationToFilter = page.locator("#customer_date_add_to");
-        searchButton = table.getByRole(BUTTON, new Locator.GetByRoleOptions().setName("Search"));
-        resetButton = table.getByRole(BUTTON, new Locator.GetByRoleOptions().setName("Reset"));
+        searchButton = table.getByRole(BUTTON,
+                new Locator.GetByRoleOptions().setName(Texts.get(this.locale, "backofficeSearch")));
+        resetButton = table.getByRole(BUTTON,
+                new Locator.GetByRoleOptions().setName(Texts.get(this.locale, "reset")));
     }
 
     @Override
@@ -74,22 +78,22 @@ public class CustomersPage extends BaseBackofficePage {
     public CustomersPage checkStructure() {
         AllureArtifacts.screenshot(page, "Checking customers list structure");
         assertThat(heading).isVisible();
-        assertThat(customersWidget).containsText("Customers");
-        assertThat(averageAgeWidget).containsText("Average Age");
-        assertThat(ordersWidget).containsText("Orders per Customer");
+        assertThat(customersWidget).containsText(Texts.get(locale, "customers"));
+        assertThat(averageAgeWidget).containsText(Texts.get(locale, "averageAge"));
+        assertThat(ordersWidget).containsText(Texts.get(locale, "ordersPerCustomer"));
         assertThat(table).isVisible();
-        verifyColumn("ID");
-        verifyColumn("Social title");
-        verifyColumn("First name");
-        verifyColumn("Last name");
-        verifyColumn("Email address");
-        verifyColumn("Group");
-        verifyColumn("Enabled");
-        verifyColumn("Newsletter");
-        verifyColumn("Partner offers");
-        verifyColumn("Registration");
-        verifyColumn("Last visit");
-        verifyColumn("Actions");
+        verifyColumn(Texts.get(locale, "id"));
+        verifyColumn(Texts.get(locale, "socialTitle"));
+        verifyColumn(Texts.get(locale, "firstName"));
+        verifyColumn(Texts.get(locale, "lastName"));
+        verifyColumn(Texts.get(locale, "emailAddress"));
+        verifyColumn(Texts.get(locale, "group"));
+        verifyColumn(Texts.get(locale, "enabled"));
+        verifyColumn(Texts.get(locale, "newsletter"));
+        verifyColumn(Texts.get(locale, "partnerOffers"));
+        verifyColumn(Texts.get(locale, "registrationDate"));
+        verifyColumn(Texts.get(locale, "lastVisit"));
+        verifyColumn(Texts.get(locale, "actions"));
         assertThat(table.locator("td.column-id_customer").first()).isVisible();
         verifyFirstRowCells();
         return this;
@@ -281,7 +285,7 @@ public class CustomersPage extends BaseBackofficePage {
     private Locator findCustomerAcrossPages(String email) {
         navigateToFirstPage();
         Locator row = rowByEmail(email);
-        Locator nextPage = page.getByRole(LINK, new Page.GetByRoleOptions().setName("Next").setExact(true));
+        Locator nextPage = page.getByRole(LINK, new Page.GetByRoleOptions().setName(Texts.get(locale, "next")).setExact(true));
         while (row.count() == 0 && nextPage.count() > 0) {
             page.waitForResponse(this::isCustomersDocument, nextPage::click);
             table.waitFor(new Locator.WaitForOptions().setState(VISIBLE));
@@ -290,8 +294,7 @@ public class CustomersPage extends BaseBackofficePage {
     }
 
     private void navigateToFirstPage() {
-        Locator pageNumber = page.getByRole(TEXTBOX,
-                new Page.GetByRoleOptions().setName("Enter page number and press enter").setExact(true));
+        Locator pageNumber = page.getByRole(TEXTBOX, new Page.GetByRoleOptions().setName(Texts.get(locale, "enterPageNumber")).setExact(true));
         if (pageNumber.count() > 0 && !"1".equals(pageNumber.inputValue())) {
             pageNumber.fill("1");
             page.waitForResponse(this::isCustomersDocument, () -> pageNumber.press("Enter"));

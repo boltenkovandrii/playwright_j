@@ -27,10 +27,10 @@ public class TaxRulesGroupsPage extends TaxesAbstractPage {
         super(page, locale);
         heading = page.getByRole(HEADING, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "taxRules")).setLevel(1));
         table = page.getByRole(TABLE);
-        idColumn = table.getByRole(COLUMNHEADER, new Locator.GetByRoleOptions().setName("ID"));
-        nameColumn = table.getByRole(COLUMNHEADER, new Locator.GetByRoleOptions().setName("Name"));
-        enabledColumn = table.getByRole(COLUMNHEADER, new Locator.GetByRoleOptions().setName("Enabled"));
-        searchButton = table.getByRole(BUTTON, new Locator.GetByRoleOptions().setName("Search"));
+        idColumn = table.getByRole(COLUMNHEADER, new Locator.GetByRoleOptions().setName(Texts.get(this.locale, "id")));
+        nameColumn = table.getByRole(COLUMNHEADER, new Locator.GetByRoleOptions().setName(Texts.get(this.locale, "name")));
+        enabledColumn = table.getByRole(COLUMNHEADER, new Locator.GetByRoleOptions().setName(Texts.get(this.locale, "enabled")));
+        searchButton = table.getByRole(BUTTON, new Locator.GetByRoleOptions().setName(Texts.get(this.locale, "backofficeSearch")));
     }
 
     @Override
@@ -60,7 +60,7 @@ public class TaxRulesGroupsPage extends TaxesAbstractPage {
             // The legacy AUT page does not render this action below the tablet breakpoint.
             AllureArtifacts.screenshot(page, "Add action not rendered on narrow viewport: Add new tax rules group");
         } else {
-            assertThat(page.getByRole(LINK, new Page.GetByRoleOptions().setName("Add new tax rules group"))).isVisible();
+            assertThat(page.getByRole(LINK, new Page.GetByRoleOptions().setName(Texts.get(locale, "addNewTaxRulesGroup")))).isVisible();
         }
     }
 }

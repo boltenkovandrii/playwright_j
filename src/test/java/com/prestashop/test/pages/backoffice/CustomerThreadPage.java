@@ -3,6 +3,7 @@ package com.prestashop.test.pages.backoffice;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.prestashop.test.base.AllureArtifacts;
+import com.prestashop.test.data.Texts;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static com.microsoft.playwright.options.AriaRole.HEADING;
@@ -18,7 +19,7 @@ public class CustomerThreadPage extends BaseBackofficePage {
 
     public CustomerThreadPage(Page page, String locale) {
         super(page, locale);
-        heading = page.getByRole(HEADING, new Page.GetByRoleOptions().setName("View").setLevel(1));
+        heading = page.getByRole(HEADING, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "view")).setLevel(1));
         emailHeading = page.getByRole(HEADING, new Page.GetByRoleOptions().setLevel(2));
         replyMessage = page.getByTestId("reply_message");
         sendButton = page.locator("button[name='submitReply']");

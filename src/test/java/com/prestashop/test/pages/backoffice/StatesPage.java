@@ -46,7 +46,7 @@ public class StatesPage extends LocationsAbstractPage {
             // The legacy AUT page does not render this action below the tablet breakpoint.
             AllureArtifacts.screenshot(page, "Add action not rendered on narrow viewport: Add new state");
         } else {
-            assertThat(page.getByRole(LINK, new Page.GetByRoleOptions().setName("Add new state"))).isVisible();
+            assertThat(page.getByRole(LINK, new Page.GetByRoleOptions().setName(Texts.get(locale, "addNewState")))).isVisible();
         }
     }
 }

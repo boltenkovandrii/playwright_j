@@ -8,6 +8,7 @@ import com.prestashop.test.data.Texts;
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static com.microsoft.playwright.options.AriaRole.HEADING;
 import static java.util.regex.Pattern.compile;
+import static java.util.regex.Pattern.quote;
 
 public class AdvancedParametersInformationPage extends BaseBackofficePage {
 
@@ -51,7 +52,7 @@ public class AdvancedParametersInformationPage extends BaseBackofficePage {
         assertThat(phpVersion).hasCount(1);
         assertThat(phpVersion).containsText(compile("\\d+\\.\\d+"));
         assertThat(serverSoftwareVersion).hasCount(1);
-        assertThat(serverSoftwareVersion).containsText(compile("Server software version:\\s*\\S+"));
+        assertThat(serverSoftwareVersion).containsText(compile(quote(Texts.get(locale, "serverSoftwareVersion")) + "\\s*\\S+"));
         return this;
     }
 }

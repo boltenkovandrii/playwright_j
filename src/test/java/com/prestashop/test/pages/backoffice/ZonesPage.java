@@ -21,16 +21,17 @@ public class ZonesPage extends LocationsAbstractPage {
     private final Locator heading;
     private final Locator addNewZone;
     private final Locator floatingAddButton;
-    private final Locator openedFloatingMenu;
+    private final Locator floatingMenuOverlay;
     private final Locator table;
     private final Locator europeZone;
 
     public ZonesPage(Page page, String locale) {
         super(page, locale);
         heading = page.getByRole(HEADING, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "zones")).setLevel(1));
-        addNewZone = page.getByRole(LINK, new Page.GetByRoleOptions().setName("Add new zone"));
+        addNewZone = page.getByRole(LINK,
+                new Page.GetByRoleOptions().setName(Texts.get(this.locale, "addNewZone")));
         floatingAddButton = page.locator("div.btn-floating button");
-        openedFloatingMenu = page.locator("div.btn-floating-container.collapse.show");
+        floatingMenuOverlay = page.locator("div.btn-floating-menu");
         table = page.getByRole(TABLE);
         europeZone = table.getByRole(CELL, new Locator.GetByRoleOptions().setName(EUROPE_ZONE).setExact(true));
     }
@@ -94,7 +95,7 @@ public class ZonesPage extends LocationsAbstractPage {
             assertThat(addNewZone).isVisible();
             AllureArtifacts.screenshot(page, "Closing floating add menu for Add new zone");
             floatingAddButton.click();
-            assertThat(openedFloatingMenu).hasCount(0); // Wait till the floating menu is closed after clicking the button again
+            assertThat(floatingMenuOverlay).hasCSS("pointer-events", "none");
         }
     }
 }

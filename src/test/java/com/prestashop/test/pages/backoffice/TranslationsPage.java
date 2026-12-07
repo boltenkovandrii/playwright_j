@@ -19,8 +19,8 @@ public class TranslationsPage extends BaseBackofficePage {
     public TranslationsPage(Page page, String locale) {
         super(page, locale);
         heading = page.getByRole(HEADING, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "translations")).setLevel(1));
-        enabledLanguagesCard = page.getByText(compile("Enabled Languages"));
-        mainCountryCard = page.getByText(compile("Main Country"));
+        enabledLanguagesCard = page.getByText(compile(Texts.get(this.locale, "enabledLanguages")));
+        mainCountryCard = page.getByText(compile(Texts.get(this.locale, "mainCountry")));
         frontOfficeTranslationsCard = page.getByTestId("box-translations");
     }
 
@@ -38,10 +38,11 @@ public class TranslationsPage extends BaseBackofficePage {
         assertThat(enabledLanguagesCard).isVisible();
         assertThat(mainCountryCard).isVisible();
         assertThat(frontOfficeTranslationsCard).isVisible();
-        assertThat(sectionHeading("Modify translations")).isVisible();
-        assertThat(sectionHeading("Add / Update a language")).isVisible();
-        assertThat(sectionHeading("Export a language")).isVisible();
-        assertThat(sectionHeading("Copy")).isVisible();
+        assertThat(frontOfficeTranslationsCard).containsText(Texts.get(locale, "frontOfficeTranslations"));
+        assertThat(sectionHeading(Texts.get(locale, "modifyTranslations"))).isVisible();
+        assertThat(sectionHeading(Texts.get(locale, "addUpdateLanguage"))).isVisible();
+        assertThat(sectionHeading(Texts.get(locale, "exportLanguage"))).isVisible();
+        assertThat(sectionHeading(Texts.get(locale, "copy"))).isVisible();
         return this;
     }
 

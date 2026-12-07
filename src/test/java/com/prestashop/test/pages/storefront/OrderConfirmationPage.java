@@ -9,6 +9,8 @@ import java.util.regex.Pattern;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static com.microsoft.playwright.options.AriaRole.HEADING;
+import static java.util.regex.Pattern.compile;
+import static java.util.regex.Pattern.quote;
 
 // This page is almost not localized. Existing scenarios use English summary labels.
 public class OrderConfirmationPage extends BaseStorefrontPage {
@@ -26,8 +28,7 @@ public class OrderConfirmationPage extends BaseStorefrontPage {
     public OrderConfirmationPage(Page page, String locale) {
         super(page, locale);
         confirmationBlock = page.getByTestId("content-hook_order_confirmation");
-        confirmationHeading = confirmationBlock.getByRole(HEADING,
-                new Locator.GetByRoleOptions().setName(Texts.get(locale, "confirmation")));
+        confirmationHeading = confirmationBlock.getByRole(HEADING, new Locator.GetByRoleOptions().setName(Texts.get(locale, "confirmation")));
         orderItems = page.getByTestId("order-items");
         orderLines = orderItems.locator(".order-line");
         orderSummaryTable = page.locator(".order-confirmation-table table");
@@ -58,7 +59,7 @@ public class OrderConfirmationPage extends BaseStorefrontPage {
     }
 
     public OrderConfirmationPage verifyOrderReferencePresent() {
-        assertThat(orderReference).containsText(new Pattern[] {Pattern.compile("Order reference: [A-Z]{9}")});
+        assertThat(orderReference).containsText(new Pattern[] {compile(quote(Texts.get(locale, "orderReference")) + " [A-Z]{9}")});
         return this;
     }
 
@@ -86,15 +87,15 @@ public class OrderConfirmationPage extends BaseStorefrontPage {
     }
 
     public OrderConfirmationPage verifyTotal(double amount) {
-        return verifySummary("Total (tax incl.)", amount);
+        return verifySummary(Texts.get(locale, "totalTaxIncl"), amount);
     }
 
     public OrderConfirmationPage verifySubtotal(double amount) {
-        return verifySummary("Subtotal", amount);
+        return verifySummary(Texts.get(locale, "subtotal"), amount);
     }
 
     public OrderConfirmationPage verifyShipping(double amount) {
-        return verifySummary("Shipping and handling", amount);
+        return verifySummary(Texts.get(locale, "shippingAndHandling"), amount);
     }
 
     private OrderConfirmationPage verifySummary(String label, double amount) {

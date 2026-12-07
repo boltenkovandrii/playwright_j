@@ -29,11 +29,11 @@ public class GeolocationPage extends LocalizationAbstractPage {
     public GeolocationPage(Page page, String locale) {
         super(page, locale);
         heading = page.getByRole(HEADING, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "geolocation")).setLevel(1));
-        geolocationToggle = page.getByRole(RADIO, new Page.GetByRoleOptions().setName("Yes").setExact(true));
-        restrictedCountriesBehavior = page.getByRole(COMBOBOX, new Page.GetByRoleOptions().setName("Geolocation behavior for restricted countries"));
-        otherCountriesBehavior = page.getByRole(COMBOBOX, new Page.GetByRoleOptions().setName("Geolocation behavior for other countries"));
+        geolocationToggle = page.getByRole(RADIO, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "yes")).setExact(true));
+        restrictedCountriesBehavior = page.getByRole(COMBOBOX, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "geolocationRestrictedCountries")));
+        otherCountriesBehavior = page.getByRole(COMBOBOX, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "geolocationOtherCountries")));
         countriesTable = page.getByRole(TABLE);
-        whitelist = page.getByRole(TEXTBOX, new Page.GetByRoleOptions().setName("Whitelisted IP addresses").setExact(true));
+        whitelist = page.getByRole(TEXTBOX, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "whitelistedIpAddresses")).setExact(true));
         saveButtons = page.getByRole(BUTTON, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "save")).setExact(true));
     }
 
@@ -50,9 +50,9 @@ public class GeolocationPage extends LocalizationAbstractPage {
         AllureArtifacts.screenshot(page, "Checking geolocation structure");
         super.checkStructure();
         assertThat(heading).isVisible();
-        assertThat(sectionHeading("Geolocation by IP address")).isVisible();
-        assertThat(sectionHeading("Options")).isVisible();
-        assertThat(sectionHeading("IP address whitelist")).isVisible();
+        assertThat(sectionHeading(Texts.get(locale, "geolocationByIp"))).isVisible();
+        assertThat(sectionHeading(Texts.get(locale, "options"))).isVisible();
+        assertThat(sectionHeading(Texts.get(locale, "ipAddressWhitelist"))).isVisible();
         assertThat(geolocationToggle).isVisible();
         assertThat(restrictedCountriesBehavior).isVisible();
         assertThat(otherCountriesBehavior).isVisible();

@@ -32,7 +32,7 @@ public class AdvancedParametersPerformancePage extends BaseBackofficePage {
         debugModeHeading = page.getByRole(HEADING, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "debugMode")).setLevel(3));
         cachingHeading = page.getByRole(HEADING, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "caching")).setLevel(3));
         smartyCache = page.getByTestId("smarty_cache");
-        templateCompilation = page.getByRole(COMBOBOX, new Page.GetByRoleOptions().setName("Template compilation"));
+        templateCompilation = page.getByRole(COMBOBOX, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "templateCompilation")));
         useCache = page.getByTestId("caching_use_cache");
         saveButtons = page.getByRole(BUTTON, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "save")));
     }

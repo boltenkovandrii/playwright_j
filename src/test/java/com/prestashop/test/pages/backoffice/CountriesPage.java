@@ -51,7 +51,7 @@ public class CountriesPage extends LocationsAbstractPage {
             // The legacy AUT page does not render this action below the tablet breakpoint.
             AllureArtifacts.screenshot(page, "Add action not rendered on narrow viewport: Add new country");
         } else {
-            assertThat(page.getByRole(LINK,  new Page.GetByRoleOptions().setName("Add new country"))).isVisible();
+            assertThat(page.getByRole(LINK, new Page.GetByRoleOptions().setName(Texts.get(locale, "addNewCountry")))).isVisible();
         }
     }
 }

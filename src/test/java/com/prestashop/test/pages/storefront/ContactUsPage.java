@@ -4,15 +4,13 @@ import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.SelectOption;
 import com.prestashop.test.base.AllureArtifacts;
+import com.prestashop.test.data.Texts;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static com.microsoft.playwright.options.AriaRole.BUTTON;
 import static com.microsoft.playwright.options.AriaRole.HEADING;
 
 public class ContactUsPage extends BaseStorefrontPage {
-
-    private static final String CUSTOMER_SERVICE_SUBJECT = "Customer service";
-    private static final String SUCCESS_MESSAGE = "Your message has been successfully sent to our team.";
 
     private final Locator heading;
     private final Locator subject;
@@ -23,12 +21,12 @@ public class ContactUsPage extends BaseStorefrontPage {
 
     public ContactUsPage(Page page, String locale) {
         super(page, locale);
-        heading = page.getByRole(HEADING, new Page.GetByRoleOptions().setName("Contact us").setLevel(3));
+        heading = page.getByRole(HEADING, new Page.GetByRoleOptions().setName(Texts.get(locale, "contactUs")).setLevel(3));
         subject = page.getByTestId("id_contact");
         email = page.getByTestId("email");
         message = page.getByTestId("contactform-message");
-        sendButton = page.getByRole(BUTTON, new Page.GetByRoleOptions().setName("Send"));
-        successAlert = page.locator(".alert-success").filter(new Locator.FilterOptions().setHasText(SUCCESS_MESSAGE));
+        sendButton = page.getByRole(BUTTON, new Page.GetByRoleOptions().setName(Texts.get(locale, "send")));
+        successAlert = page.locator(".alert-success").filter(new Locator.FilterOptions().setHasText(Texts.get(locale, "messageSent")));
     }
 
     @Override
@@ -45,7 +43,7 @@ public class ContactUsPage extends BaseStorefrontPage {
 
     public ContactUsPage submitCustomerServiceMessage(String emailAddress, String text) {
         AllureArtifacts.screenshot(page, "Submitting contact form");
-        subject.selectOption(new SelectOption().setLabel(CUSTOMER_SERVICE_SUBJECT));
+        subject.selectOption(new SelectOption().setLabel(Texts.get(locale, "customerServiceSubject")));
         email.fill(emailAddress);
         message.fill(text);
         sendButton.click();
@@ -54,7 +52,7 @@ public class ContactUsPage extends BaseStorefrontPage {
 
     public ContactUsPage verifySuccessMessage() {
         assertThat(successAlert).isVisible();
-        assertThat(successAlert).containsText(SUCCESS_MESSAGE);
+        assertThat(successAlert).containsText(Texts.get(locale, "messageSent"));
         return this;
     }
 }

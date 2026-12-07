@@ -19,16 +19,16 @@ public class LanguagesPage extends LocalizationAbstractPage {
     private final Locator heading;
     private final Locator addNewLanguage;
     private final Locator floatingAddButton;
-    private final Locator openedFloatingMenu;
+    private final Locator floatingMenuOverlay;
     private final Locator table;
     private final Locator englishLanguage;
 
     public LanguagesPage(Page page, String locale) {
         super(page, locale);
         heading = page.getByRole(HEADING, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "languages")).setLevel(1));
-        addNewLanguage = page.getByRole(LINK, new Page.GetByRoleOptions().setName("Add new language"));
+        addNewLanguage = page.getByRole(LINK, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "addNewLanguage")));
         floatingAddButton = page.locator("div.btn-floating button");
-        openedFloatingMenu = page.locator("div.btn-floating-container.collapse.show");
+        floatingMenuOverlay = page.locator("div.btn-floating-menu");
         table = page.getByRole(TABLE);
         englishLanguage = table.getByRole(LINK, new Locator.GetByRoleOptions().setName(ENGLISH_LANGUAGE).setExact(true));
     }
@@ -66,8 +66,7 @@ public class LanguagesPage extends LocalizationAbstractPage {
             assertThat(addNewLanguage).isVisible();
             AllureArtifacts.screenshot(page, "Closing floating add menu for Add new language");
             floatingAddButton.click();
-            assertThat(openedFloatingMenu).hasCount(0); // Wait till the floating menu is closed after clicking the button again
-
+            assertThat(floatingMenuOverlay).hasCSS("pointer-events", "none");
         }
     }
 }

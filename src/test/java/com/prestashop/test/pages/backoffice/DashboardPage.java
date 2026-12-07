@@ -27,13 +27,13 @@ public class DashboardPage extends BaseBackofficePage {
     public DashboardPage(Page page, String locale) {
         super(page, locale);
         this.locale = locale == null ? "en" : locale;
-        profileMenuToggle = page.getByRole(LINK, new Page.GetByRoleOptions().setName("account_circle").setExact(true));
+        profileMenuToggle = page.getByRole(LINK, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "accountCircle")).setExact(true));
         signOutLink = page.getByTestId("employee_links").getByRole(LINK, new Locator.GetByRoleOptions().setName(Texts.get(this.locale, "signOut")));
         mobileMenuButton = page.locator(".js-mobile-menu");
         viewStoreLink = page.locator("a[href='" + baseUrl() + "/']");
         shopVersion = page.getByTestId("shop_version");
         quickAccessButton = page.getByTestId("quick_select");
-        searchInput = page.getByRole(TEXTBOX, new Page.GetByRoleOptions().setName("Search"));
+        searchInput = page.getByRole(TEXTBOX, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "backofficeSearch")));
         notifications = page.getByTestId("notification");
     }
 
@@ -43,7 +43,7 @@ public class DashboardPage extends BaseBackofficePage {
 
     public DashboardPage checkStructure() {
         AllureArtifacts.screenshot(page, "Checking back office dashboard overview");
-        assertThat(page.getByRole(HEADING, new Page.GetByRoleOptions().setName("Dashboard").setLevel(1))).isVisible();
+        assertThat(page.getByRole(HEADING, new Page.GetByRoleOptions().setName(Texts.get(locale, "dashboard")).setLevel(1))).isVisible();
         assertThat(page.locator("#dashactivity")).isVisible();
         assertThat(page.locator("#dashtrends")).isVisible();
         menu.checkStructure();

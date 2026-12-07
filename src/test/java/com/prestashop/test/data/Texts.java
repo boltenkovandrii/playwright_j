@@ -1,193 +1,57 @@
 package com.prestashop.test.data;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
 import java.util.Map;
-
+import java.util.Properties;
+import java.util.concurrent.ConcurrentHashMap;
 public final class Texts {
 
-    private static final Map<String, Map<String, String>> VALUES = Map.of(
-            "en", Map.ofEntries(
-                    Map.entry("language", "English"), Map.entry("search", "Search our catalog"),
-                    Map.entry("signIn", "Sign in"), Map.entry("signOut", "Sign out"),
-                    Map.entry("continue", "Continue shopping"), Map.entry("checkout", "Proceed to checkout"),
-                    Map.entry("register", "No account? Create one here"), Map.entry("login", "Log in to your account"),
-                    Map.entry("registration", "Create an account"), Map.entry("save", "Save"),
-                    Map.entry("account", "Your account"), Map.entry("description", "Description"),
-                    Map.entry("details", "Product Details"), Map.entry("size", "Size"),
-                    Map.entry("cartEmpty", "There are no more items in your cart"),
-                    Map.entry("noMatches", "No matches were found for your search"),
-                    Map.entry("searchResults", "Search Results"), Map.entry("brands", "Brands"),
-                    Map.entry("continueCheckout", "Continue"), Map.entry("placeOrder", "Place order"),
-                    Map.entry("checkoutPersonalInformation", "1 PERSONAL INFORMATION"),
-                    Map.entry("checkoutAddresses", "2 ADDRESSES"),
-                    Map.entry("checkoutShipping", "3 SHIPPING METHOD"),
-                    Map.entry("checkoutPayment", "4 PAYMENT"),
-                    Map.entry("productAdded", "Product successfully added to your shopping cart"),
-                    Map.entry("cartItemsOne", "There is 1 item in your cart."),
-                    Map.entry("cartItemsMany", "There are {count} items in your cart."),
-                    Map.entry("confirmation", "Your order is confirmed"),
-                    Map.entry("dashboard", "Dashboard"), Map.entry("sell", "Sell"),
-                    Map.entry("orders", "Orders"), Map.entry("catalog", "Catalog"),
-                    Map.entry("products", "Products"), Map.entry("customers", "Customers"),
-                    Map.entry("customerService", "Customer Service"), Map.entry("stats", "Stats"),
-                    Map.entry("improve", "Improve"), Map.entry("modules", "Modules"),
-                    Map.entry("design", "Design"), Map.entry("shipping", "Shipping"),
-                    Map.entry("payment", "Payment"), Map.entry("international", "International"),
-                    Map.entry("configure", "Configure"), Map.entry("shopParameters", "Shop Parameters"),
-                    Map.entry("advancedParameters", "Advanced Parameters"),
-                    Map.entry("community", "Community"), Map.entry("wallOfFame", "Wall of Fame"),
-                    Map.entry("invoices", "Invoices"), Map.entry("creditSlips", "Credit Slips"),
-                    Map.entry("deliverySlips", "Delivery Slips"), Map.entry("shoppingCarts", "Shopping Carts"),
-                    Map.entry("categories", "Categories"), Map.entry("monitoring", "Monitoring"),
-                    Map.entry("attributesFeatures", "Attributes & Features"),
-                    Map.entry("brandsSuppliers", "Brands & Suppliers"), Map.entry("files", "Files"),
-                    Map.entry("discounts", "Discounts"), Map.entry("stock", "Stock"),
-                    Map.entry("addresses", "Addresses"), Map.entry("orderMessages", "Order Messages"),
-                    Map.entry("merchandiseReturns", "Merchandise Returns"),
-                    Map.entry("moduleManager", "Module Manager"), Map.entry("themeLogo", "Theme & Logo"),
-                    Map.entry("emailTheme", "Email Theme"), Map.entry("pages", "Pages"),
-                    Map.entry("positions", "Positions"), Map.entry("imageSettings", "Image Settings"),
-                    Map.entry("linkList", "Link List"), Map.entry("carriers", "Carriers"),
-                    Map.entry("paymentMethods", "Payment Methods"), Map.entry("localization", "Localization"),
-                    Map.entry("locations", "Locations"), Map.entry("taxes", "Taxes"),
-                    Map.entry("translations", "Translations"), Map.entry("general", "General"),
-                    Map.entry("orderSettings", "Order Settings"), Map.entry("productSettings", "Product Settings"),
-                    Map.entry("customerSettings", "Customer Settings"), Map.entry("contact", "Contact"),
-                    Map.entry("trafficSeo", "Traffic & SEO"), Map.entry("searchMenu", "Search"),
-                    Map.entry("administration", "Administration"), Map.entry("import", "Import"),
-                    Map.entry("team", "Team"),
-                    Map.entry("database", "Database"), Map.entry("logs", "Logs"),
-                    Map.entry("webservice", "Webservice"),
-                    Map.entry("experimentalFeatures", "New & Experimental Features"),
-                    Map.entry("security", "Security"),
-                    Map.entry("searchName", "Search name"),
-                    Map.entry("pricing", "Pricing"), Map.entry("stocks", "Stocks"),
-                    Map.entry("retailPriceExcl", "Retail price (tax excl.)"),
-                    Map.entry("quantityAdd", "Add or subtract items"),
-                    Map.entry("addNewProduct", "Add new product"),
-                    Map.entry("delete", "Delete"),
-                    Map.entry("preferences", "Preferences"),
-                    Map.entry("maintenance", "Maintenance"),
-                    Map.entry("information", "Information"),
-                    Map.entry("performance", "Performance"),
-                    Map.entry("email", "E-mail"),
-                    Map.entry("successfulUpdate", "Successful update"),
-                    Map.entry("mainShopActivity", "Main Shop Activity"),
-                    Map.entry("smarty", "Smarty"),
-                    Map.entry("debugMode", "Debug mode"),
-                    Map.entry("caching", "Caching"),
-                    Map.entry("sendEmailsTo", "Send emails to"),
-                    Map.entry("mailMethodSendmail", "Use /usr/sbin/sendmail"),
-                    Map.entry("logEmails", "Log Emails"),
-                    Map.entry("testEmailConfiguration", "Test your email configuration"),
-                    Map.entry("sendTestEmailTo", "Send a test email to"),
-                    Map.entry("sendTestEmail", "Send a test email"),
-                    Map.entry("configurationInformation", "Configuration information"),
-                    Map.entry("serverInformation", "Server information"),
-                    Map.entry("databaseInformation", "Database information"),
-                    Map.entry("prestaShopVersion", "PrestaShop version:"),
-                    Map.entry("phpVersion", "PHP version:"),
-                    Map.entry("serverSoftwareVersion", "Server software version:"),
-                    Map.entry("updateSuccessful", "Update successful"),
-                    Map.entry("languages", "Languages"), Map.entry("currencies", "Currencies"),
-                    Map.entry("zones", "Zones"), Map.entry("countries", "Countries"),
-                    Map.entry("states", "States"),
-                    Map.entry("defaultLanguage", "Default language"),
-                    Map.entry("defaultCountry", "Default country"),
-                    Map.entry("defaultCurrency", "Default currency"),
-                    Map.entry("timeZone", "Time zone"),
-                    Map.entry("geolocation", "Geolocation"),
-                    Map.entry("taxRules", "Tax Rules")),
-            "nl", Map.ofEntries(
-                    Map.entry("language", "Nederlands"), Map.entry("search", "Doorzoek onze catalogus"),
-                    Map.entry("signIn", "Inloggen"), Map.entry("signOut", "Uitloggen"),
-                    Map.entry("continue", "Ga door met winkelen"), Map.entry("checkout", "Doorgaan naar betalen"),
-                    Map.entry("register", "Geen account? Maak er één aan"), Map.entry("login", "Aanmelden op je account"),
-                    Map.entry("registration", "Account aanmaken"), Map.entry("save", "Opslaan"),
-                    Map.entry("account", "Uw account"), Map.entry("description", "Omschrijving"),
-                    Map.entry("details", "Productdetails"), Map.entry("size", "Grootte"),
-                    Map.entry("cartEmpty", "Er zijn geen producten meer in uw wagen"),
-                    Map.entry("noMatches", "Geen resultaten gevonden voor uw zoekopdracht"),
-                    Map.entry("searchResults", "Zoekresultaten"), Map.entry("brands", "Merken"),
-                    Map.entry("continueCheckout", "Doorgaan"), Map.entry("placeOrder", "Plaats bestelling"),
-                    Map.entry("checkoutPersonalInformation", "1 Persoonlijke gegevens"),
-                    Map.entry("checkoutAddresses", "2 Adressen"),
-                    Map.entry("checkoutShipping", "3 Verzendmethode"),
-                    Map.entry("checkoutPayment", "4 Betaling"),
-                    Map.entry("productAdded", "Het product is succesvol aan uw winkelwagen toegevoegd"),
-                    Map.entry("cartItemsOne", "Er is 1 item in uw wagen."),
-                    Map.entry("cartItemsMany", "Er zijn {count} items in uw wagen."),
-                    Map.entry("confirmation", "Uw bestelling is bevestigd"),
-                    Map.entry("dashboard", "Dashboard"), Map.entry("sell", "Verkopen"),
-                    Map.entry("orders", "Bestellingen"), Map.entry("catalog", "Catalogus"),
-                    Map.entry("products", "Producten"), Map.entry("customers", "Klanten"),
-                    Map.entry("customerService", "Klantenservice"), Map.entry("stats", "Statistieken"),
-                    Map.entry("improve", "Verbeteren"), Map.entry("modules", "Modules"),
-                    Map.entry("design", "Design"), Map.entry("shipping", "Verzending"),
-                    Map.entry("payment", "Betaling"), Map.entry("international", "Internationaal"),
-                    Map.entry("configure", "Configureren"), Map.entry("shopParameters", "Winkelinstellingen"),
-                    Map.entry("advancedParameters", "Geavanceerde parameters"),
-                    Map.entry("community", "Community"), Map.entry("wallOfFame", "Wall of Fame"),
-                    Map.entry("invoices", "Facturen"), Map.entry("creditSlips", "Creditnota's"),
-                    Map.entry("deliverySlips", "Pakbonnen"), Map.entry("shoppingCarts", "Winkelwagens"),
-                    Map.entry("categories", "Categorieën"), Map.entry("monitoring", "Monitoring"),
-                    Map.entry("attributesFeatures", "Attributen & kenmerken"),
-                    Map.entry("brandsSuppliers", "Merken & leveranciers"), Map.entry("files", "Bestanden"),
-                    Map.entry("discounts", "Kortingen"), Map.entry("stock", "Voorraad"),
-                    Map.entry("addresses", "Adressen"), Map.entry("orderMessages", "Bestelberichten"),
-                    Map.entry("merchandiseReturns", "Retourzendingen"),
-                    Map.entry("moduleManager", "Modulebeheer"), Map.entry("themeLogo", "Thema & logo"),
-                    Map.entry("emailTheme", "E-mailthema"), Map.entry("pages", "Pagina's"),
-                    Map.entry("positions", "Posities"), Map.entry("imageSettings", "Afbeeldingsinstellingen"),
-                    Map.entry("linkList", "Linklijst"), Map.entry("carriers", "Vervoerders"),
-                    Map.entry("paymentMethods", "Betaalmethoden"), Map.entry("localization", "Lokalisatie"),
-                    Map.entry("locations", "Locaties"), Map.entry("taxes", "Belastingen"),
-                    Map.entry("translations", "Vertalingen"), Map.entry("general", "Algemeen"),
-                    Map.entry("orderSettings", "Bestelinstellingen"), Map.entry("productSettings", "Productinstellingen"),
-                    Map.entry("customerSettings", "Klantinstellingen"), Map.entry("contact", "Contact"),
-                    Map.entry("trafficSeo", "Verkeer & SEO"), Map.entry("searchMenu", "Zoeken"),
-                    Map.entry("administration", "Administratie"), Map.entry("import", "Import"),
-                    Map.entry("team", "Team"),
-                    Map.entry("database", "Database"), Map.entry("logs", "Logboeken"),
-                    Map.entry("webservice", "Webservice"),
-                    Map.entry("experimentalFeatures", "Nieuwe en experimentele functies"),
-                    Map.entry("security", "Beveiliging"),
-                    Map.entry("searchName", "Zoek naam"),
-                    Map.entry("pricing", "Prijzen"), Map.entry("stocks", "Voorraad"),
-                    Map.entry("retailPriceExcl", "Verkoopprijs (excl. btw)"),
-                    Map.entry("quantityAdd", "Toevoegen of verwijderen"),
-                    Map.entry("addNewProduct", "Nieuw product toevoegen"),
-                    Map.entry("delete", "Verwijderen"),
-                    Map.entry("preferences", "Voorkeuren"),
-                    Map.entry("maintenance", "Onderhoud"),
-                    Map.entry("information", "Informatie"),
-                    Map.entry("performance", "Prestaties"),
-                    Map.entry("email", "E-mail"),
-                    Map.entry("successfulUpdate", "Succesvolle update"),
-                    Map.entry("mainShopActivity", "Hoofdactiviteit van de winkel"),
-                    Map.entry("smarty", "Smarty"),
-                    Map.entry("debugMode", "Foutopsporingsmodus"),
-                    Map.entry("caching", "Caching"),
-                    Map.entry("sendEmailsTo", "E-mails verzenden naar"),
-                    Map.entry("mailMethodSendmail", "Gebruik /usr/sbin/sendmail"),
-                    Map.entry("logEmails", "E-mails loggen"),
-                    Map.entry("testEmailConfiguration", "Test uw e-mailconfiguratie"),
-                    Map.entry("sendTestEmailTo", "Stuur een test-e-mail naar"),
-                    Map.entry("sendTestEmail", "Stuur een test-e-mail"),
-                    Map.entry("configurationInformation", "Configuratie-informatie"),
-                    Map.entry("serverInformation", "Serverinformatie"),
-                    Map.entry("databaseInformation", "Database-informatie"),
-                    Map.entry("prestaShopVersion", "PrestaShop-versie:"),
-                    Map.entry("phpVersion", "PHP-versie:"),
-                    Map.entry("serverSoftwareVersion", "Server softwareversie:")));
+    private static final String RESOURCE_PATTERN = "texts/%s.properties";
+    private static final Map<String, Map<String, String>> CACHE = new ConcurrentHashMap<>();
 
     private Texts() {
     }
 
     public static String get(String locale, String key) {
-        Map<String, String> translations = VALUES.get(locale);
-        if (translations == null || !translations.containsKey(key)) {
-            throw new IllegalArgumentException("Missing translation for " + locale + ": " + key);
+        String normalizedLocale = locale == null ? "en" : locale;
+        Map<String, String> translations = CACHE.computeIfAbsent(normalizedLocale, Texts::load);
+
+        String value = translations.get(key);
+        if (value == null) {
+            throw new IllegalArgumentException("Missing translation for " + normalizedLocale + ": " + key);
         }
-        return translations.get(key);
+
+        return value;
+    }
+
+    private static Map<String, String> load(String locale) {
+        String resourceName = RESOURCE_PATTERN.formatted(locale);
+        ClassLoader classLoader = Thread.currentThread().getContextClassLoader();
+
+//        if (classLoader == null) {
+//            classLoader = Texts.class.getClassLoader();
+//        }
+
+        try (InputStream stream = classLoader.getResourceAsStream(resourceName)) {
+            if (stream == null) {
+                throw new IllegalArgumentException("Missing translation resource for " + locale);
+            }
+
+            Properties properties = new Properties();
+            properties.load(new InputStreamReader(stream, StandardCharsets.UTF_8));
+
+            Map<String, String> translations = new HashMap<>();
+            properties.forEach((key, value) -> translations.put(key.toString(), value.toString()));
+
+            return Map.copyOf(translations);
+
+        } catch (IOException exception) {
+            throw new UncheckedIOException("Unable to load translations for " + locale, exception);
+        }
     }
 }

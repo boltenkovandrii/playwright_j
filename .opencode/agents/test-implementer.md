@@ -163,10 +163,6 @@ permissions:
     effect: deny
 
   - action: shell
-    resource: "git rm*"
-    effect: deny
-
-  - action: shell
     resource: "git merge*"
     effect: deny
 
@@ -192,10 +188,6 @@ permissions:
     effect: deny
 
   - action: shell
-    resource: "Remove-Item*"
-    effect: deny
-
-  - action: shell
     resource: "del*"
     effect: deny
 
@@ -206,6 +198,16 @@ permissions:
   - action: shell
     resource: "rm*"
     effect: deny
+    
+  # Temporary investigation files.
+  # The agent may clean the dedicated .tmp directory.
+  - action: shell
+    resource: "Remove-Item .tmp/*"
+    effect: allow
+
+  - action: shell
+    resource: "Remove-Item .tmp"
+    effect: allow
 
   # Do not install unrelated tooling.
   - action: shell
