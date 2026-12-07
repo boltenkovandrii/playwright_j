@@ -31,8 +31,10 @@ public class StatesPage extends LocationsAbstractPage {
         return this;
     }
 
+    @Override
     public StatesPage checkStructure() {
         AllureArtifacts.screenshot(page, "Checking states list structure");
+        super.checkStructure();
         assertThat(heading).isVisible();
         verifyLegacyAddNewStateAction();
         assertThat(table).isVisible();
@@ -43,8 +45,8 @@ public class StatesPage extends LocationsAbstractPage {
         if (page.viewportSize() != null && page.viewportSize().width < BasePage.TABLET) {
             // The legacy AUT page does not render this action below the tablet breakpoint.
             AllureArtifacts.screenshot(page, "Add action not rendered on narrow viewport: Add new state");
-            return;
+        } else {
+            assertThat(page.getByRole(LINK, new Page.GetByRoleOptions().setName("Add new state"))).isVisible();
         }
-        assertThat(page.getByRole(LINK, new Page.GetByRoleOptions().setName("Add new state"))).isVisible();
     }
 }

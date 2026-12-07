@@ -45,8 +45,10 @@ public class GeolocationPage extends LocalizationAbstractPage {
         return this;
     }
 
+    @Override
     public GeolocationPage checkStructure() {
         AllureArtifacts.screenshot(page, "Checking geolocation structure");
+        super.checkStructure();
         assertThat(heading).isVisible();
         assertThat(sectionHeading("Geolocation by IP address")).isVisible();
         assertThat(sectionHeading("Options")).isVisible();

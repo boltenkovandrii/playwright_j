@@ -11,4 +11,9 @@ public abstract class LocationsAbstractPage extends BaseBackofficePage {
         super(page, locale);
         tabs = new LocationsTabs(page, this.locale);
     }
+
+    public LocationsAbstractPage checkStructure() {
+        tabs.checkStructure();
+        return this;
+    }
 }

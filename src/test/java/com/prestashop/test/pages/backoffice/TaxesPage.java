@@ -4,9 +4,9 @@ import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.prestashop.test.base.AllureArtifacts;
 import com.prestashop.test.data.Texts;
+import com.prestashop.test.pages.BasePage;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
-import static com.microsoft.playwright.options.AriaRole.BUTTON;
 import static com.microsoft.playwright.options.AriaRole.CELL;
 import static com.microsoft.playwright.options.AriaRole.HEADING;
 import static com.microsoft.playwright.options.AriaRole.LINK;
@@ -20,6 +20,7 @@ public class TaxesPage extends TaxesAbstractPage {
     private final Locator heading;
     private final Locator addNewTax;
     private final Locator floatingAddButton;
+    private final Locator openedFloatingMenu;
     private final Locator table;
     private final Locator frenchVat20;
 
@@ -27,7 +28,8 @@ public class TaxesPage extends TaxesAbstractPage {
         super(page, locale);
         heading = page.getByRole(HEADING, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "taxes")).setLevel(1));
         addNewTax = page.getByRole(LINK, new Page.GetByRoleOptions().setName("Add new tax"));
-        floatingAddButton = page.getByRole(BUTTON, new Page.GetByRoleOptions().setName("add").setExact(true));
+        floatingAddButton = page.locator("div.btn-floating button");
+        openedFloatingMenu = page.locator("div.btn-floating-container.collapse.show");
         table = page.getByRole(TABLE);
         frenchVat20 = table.getByRole(CELL, new Locator.GetByRoleOptions().setName(FRENCH_VAT_20).setExact(true));
     }
@@ -40,8 +42,10 @@ public class TaxesPage extends TaxesAbstractPage {
         return this;
     }
 
+    @Override
     public TaxesPage checkStructure() {
         AllureArtifacts.screenshot(page, "Checking taxes list structure");
+        super.checkStructure();
         assertThat(heading).isVisible();
         verifyAddNewTaxAction();
         assertThat(table).isVisible();
@@ -60,13 +64,15 @@ public class TaxesPage extends TaxesAbstractPage {
     }
 
     private void verifyAddNewTaxAction() {
-        if (addNewTax.isVisible()) {
-            return;
+        if (page.viewportSize() == null || page.viewportSize().width >= BasePage.TABLET) {
+            assertThat(addNewTax).isVisible();
+        } else {
+            AllureArtifacts.screenshot(page, "Opening floating add menu for Add new tax");
+            floatingAddButton.click();
+            assertThat(addNewTax).isVisible();
+            AllureArtifacts.screenshot(page, "Closing floating add menu for Add new tax");
+            floatingAddButton.click();
+            assertThat(openedFloatingMenu).hasCount(0); // Wait till the floating menu is closed after clicking the button again
         }
-        AllureArtifacts.screenshot(page, "Opening floating add menu for Add new tax");
-        floatingAddButton.dispatchEvent("click");
-        assertThat(addNewTax).isVisible();
-        // The AUT's floating-menu button is the close action; the menu overlay remains in the DOM after it closes.
-        floatingAddButton.click();
     }
 }

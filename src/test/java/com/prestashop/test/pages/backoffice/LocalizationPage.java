@@ -36,8 +36,10 @@ public class LocalizationPage extends LocalizationAbstractPage {
         return this;
     }
 
+    @Override
     public LocalizationPage checkStructure() {
         AllureArtifacts.screenshot(page, "Checking localization settings structure");
+        super.checkStructure();
         assertThat(heading).isVisible();
         assertThat(sectionHeading("Import a localization pack")).isVisible();
         assertThat(sectionHeading("Configuration")).isVisible();

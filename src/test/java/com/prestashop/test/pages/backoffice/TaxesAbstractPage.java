@@ -11,4 +11,9 @@ public abstract class TaxesAbstractPage extends BaseBackofficePage {
         super(page, locale);
         tabs = new TaxesTabs(page, this.locale);
     }
+
+    public TaxesAbstractPage checkStructure() {
+        tabs.checkStructure();
+        return this;
+    }
 }

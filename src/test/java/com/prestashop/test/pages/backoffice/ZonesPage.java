@@ -4,9 +4,9 @@ import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.prestashop.test.base.AllureArtifacts;
 import com.prestashop.test.data.Texts;
+import com.prestashop.test.pages.BasePage;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
-import static com.microsoft.playwright.options.AriaRole.BUTTON;
 import static com.microsoft.playwright.options.AriaRole.CELL;
 import static com.microsoft.playwright.options.AriaRole.HEADING;
 import static com.microsoft.playwright.options.AriaRole.LINK;
@@ -21,6 +21,7 @@ public class ZonesPage extends LocationsAbstractPage {
     private final Locator heading;
     private final Locator addNewZone;
     private final Locator floatingAddButton;
+    private final Locator openedFloatingMenu;
     private final Locator table;
     private final Locator europeZone;
 
@@ -28,7 +29,8 @@ public class ZonesPage extends LocationsAbstractPage {
         super(page, locale);
         heading = page.getByRole(HEADING, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "zones")).setLevel(1));
         addNewZone = page.getByRole(LINK, new Page.GetByRoleOptions().setName("Add new zone"));
-        floatingAddButton = page.getByRole(BUTTON, new Page.GetByRoleOptions().setName("add").setExact(true));
+        floatingAddButton = page.locator("div.btn-floating button");
+        openedFloatingMenu = page.locator("div.btn-floating-container.collapse.show");
         table = page.getByRole(TABLE);
         europeZone = table.getByRole(CELL, new Locator.GetByRoleOptions().setName(EUROPE_ZONE).setExact(true));
     }
@@ -41,8 +43,10 @@ public class ZonesPage extends LocationsAbstractPage {
         return this;
     }
 
+    @Override
     public ZonesPage checkStructure() {
         AllureArtifacts.screenshot(page, "Checking zones list structure");
+        super.checkStructure();
         assertThat(heading).isVisible();
         verifyAddNewZoneAction();
         assertThat(table).isVisible();
@@ -81,13 +85,16 @@ public class ZonesPage extends LocationsAbstractPage {
     }
 
     private void verifyAddNewZoneAction() {
-        if (addNewZone.isVisible()) {
+        if (page.viewportSize() == null || page.viewportSize().width >= BasePage.TABLET) {
+            assertThat(addNewZone).isVisible();
             return;
+        } else {
+            AllureArtifacts.screenshot(page, "Opening floating add menu for Add new zone");
+            floatingAddButton.click();
+            assertThat(addNewZone).isVisible();
+            AllureArtifacts.screenshot(page, "Closing floating add menu for Add new zone");
+            floatingAddButton.click();
+            assertThat(openedFloatingMenu).hasCount(0); // Wait till the floating menu is closed after clicking the button again
         }
-        AllureArtifacts.screenshot(page, "Opening floating add menu for Add new zone");
-        floatingAddButton.dispatchEvent("click");
-        assertThat(addNewZone).isVisible();
-        // The AUT's floating-menu button is the close action; the menu overlay remains in the DOM after it closes.
-        floatingAddButton.click();
     }
 }

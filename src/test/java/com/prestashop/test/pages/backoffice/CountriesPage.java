@@ -31,8 +31,10 @@ public class CountriesPage extends LocationsAbstractPage {
         return this;
     }
 
+    @Override
     public CountriesPage checkStructure() {
         AllureArtifacts.screenshot(page, "Checking countries list structure");
+        super.checkStructure();
         assertThat(heading).isVisible();
         verifyLegacyAddNewCountryAction();
         assertThat(table).isVisible();
@@ -48,8 +50,8 @@ public class CountriesPage extends LocationsAbstractPage {
         if (page.viewportSize() != null && page.viewportSize().width < BasePage.TABLET) {
             // The legacy AUT page does not render this action below the tablet breakpoint.
             AllureArtifacts.screenshot(page, "Add action not rendered on narrow viewport: Add new country");
-            return;
+        } else {
+            assertThat(page.getByRole(LINK,  new Page.GetByRoleOptions().setName("Add new country"))).isVisible();
         }
-        assertThat(page.getByRole(LINK,  new Page.GetByRoleOptions().setName("Add new country"))).isVisible();
     }
 }

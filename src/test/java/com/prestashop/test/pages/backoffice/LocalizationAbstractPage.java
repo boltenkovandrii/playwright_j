@@ -11,4 +11,9 @@ public abstract class LocalizationAbstractPage extends BaseBackofficePage {
         super(page, locale);
         tabs = new LocalizationTabs(page, this.locale);
     }
+
+    public LocalizationAbstractPage checkStructure() {
+        tabs.checkStructure();
+        return this;
+    }
 }

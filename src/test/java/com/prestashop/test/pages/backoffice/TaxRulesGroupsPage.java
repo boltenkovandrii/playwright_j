@@ -41,8 +41,10 @@ public class TaxRulesGroupsPage extends TaxesAbstractPage {
         return this;
     }
 
+    @Override
     public TaxRulesGroupsPage checkStructure() {
         AllureArtifacts.screenshot(page, "Checking tax rules structure");
+        super.checkStructure();
         assertThat(heading).isVisible();
         verifyLegacyAddNewTaxRulesGroupAction();
         assertThat(table).isVisible();
@@ -57,9 +59,8 @@ public class TaxRulesGroupsPage extends TaxesAbstractPage {
         if (page.viewportSize() != null && page.viewportSize().width < BasePage.TABLET) {
             // The legacy AUT page does not render this action below the tablet breakpoint.
             AllureArtifacts.screenshot(page, "Add action not rendered on narrow viewport: Add new tax rules group");
-            return;
+        } else {
+            assertThat(page.getByRole(LINK, new Page.GetByRoleOptions().setName("Add new tax rules group"))).isVisible();
         }
-        assertThat(page.getByRole(LINK,
-                new Page.GetByRoleOptions().setName("Add new tax rules group"))).isVisible();
     }
 }
