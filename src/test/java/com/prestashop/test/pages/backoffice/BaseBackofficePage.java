@@ -2,15 +2,12 @@ package com.prestashop.test.pages.backoffice;
 
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
-import com.prestashop.test.base.AllureArtifacts;
 import com.prestashop.test.components.BackofficeMenu;
 import com.prestashop.test.data.Texts;
 import com.prestashop.test.pages.BasePage;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static com.microsoft.playwright.options.AriaRole.ALERT;
-import static com.microsoft.playwright.options.AriaRole.BUTTON;
-import static com.microsoft.playwright.options.AriaRole.LINK;
 
 public class BaseBackofficePage extends BasePage<BaseBackofficePage> {
 
@@ -92,36 +89,6 @@ public class BaseBackofficePage extends BasePage<BaseBackofficePage> {
     public TranslationsPage openTranslations() {
         menu.openTranslations();
         return new TranslationsPage(page, locale).verifyLoaded();
-    }
-
-    /**
-     * Verifies a page-level "Add new ..." action. On narrow viewports the header action is replaced by a floating
-     * add button whose menu contains the same action. The menu is not expanded, because an open menu covers the
-     * page tabs; the floating button and the action in its menu are checked instead.
-     */
-    protected void verifyAddNewAction(String label) {
-        Locator action = page.getByRole(LINK, new Page.GetByRoleOptions().setName(label));
-        if (action.isVisible()) {
-            assertThat(action).isVisible();
-            return;
-        }
-        AllureArtifacts.screenshot(page, "Checking floating add menu for " + label);
-        assertThat(page.getByRole(BUTTON, new Page.GetByRoleOptions().setName("add").setExact(true))).isVisible();
-        // Role queries skip collapsed menu items, so the text is matched instead (the header copy is also present).
-        assertThat(page.getByText(label)).not().hasCount(0);
-    }
-
-    /**
-     * Verifies an "Add new ..." action on a legacy (non-Symfony) back office page. Legacy pages render this action only
-     * on tablet-wide viewports: below {@link BasePage#TABLET} the header is replaced by the "Menu" button and the action
-     * is absent from the DOM. The check is therefore skipped on narrow profiles and an Allure step records the skip.
-     */
-    protected void verifyLegacyAddNewAction(String label) {
-        if (page.viewportSize() != null && page.viewportSize().width < BasePage.TABLET) {
-            AllureArtifacts.screenshot(page, "Add action not rendered on narrow viewport: " + label);
-            return;
-        }
-        assertThat(page.getByRole(LINK, new Page.GetByRoleOptions().setName(label))).isVisible();
     }
 
     protected Locator updateSuccessAlert() {

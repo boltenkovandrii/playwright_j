@@ -14,7 +14,7 @@ import static com.microsoft.playwright.options.AriaRole.TABLE;
 import static com.microsoft.playwright.options.AriaRole.TEXTBOX;
 import static java.util.regex.Pattern.compile;
 
-public class GeolocationPage extends BaseBackofficePage {
+public class GeolocationPage extends LocalizationAbstractPage {
 
     private static final int SAVE_ACTIONS = 3;
 

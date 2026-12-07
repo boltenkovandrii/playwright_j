@@ -3,7 +3,6 @@ package com.prestashop.test.pages.backoffice;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.prestashop.test.base.AllureArtifacts;
-import com.prestashop.test.components.BackofficeTabs;
 import com.prestashop.test.data.Texts;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
@@ -12,7 +11,7 @@ import static com.microsoft.playwright.options.AriaRole.HEADING;
 import static com.microsoft.playwright.options.AriaRole.TEXTBOX;
 import static java.util.regex.Pattern.compile;
 
-public class LocalizationPage extends BaseBackofficePage {
+public class LocalizationPage extends LocalizationAbstractPage {
 
     private static final int SAVE_ACTIONS = 3;
 
@@ -20,7 +19,6 @@ public class LocalizationPage extends BaseBackofficePage {
     private final Locator languageIdentifier;
     private final Locator advancedForm;
     private final Locator saveButtons;
-    private final BackofficeTabs tabs;
 
     public LocalizationPage(Page page, String locale) {
         super(page, locale);
@@ -28,7 +26,6 @@ public class LocalizationPage extends BaseBackofficePage {
         languageIdentifier = page.getByRole(TEXTBOX, new Page.GetByRoleOptions().setName("form_language_identifier input").setExact(true));
         advancedForm = page.locator("form").filter(new Locator.FilterOptions().setHas(languageIdentifier));
         saveButtons = page.getByRole(BUTTON, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "save")).setExact(true));
-        tabs = new BackofficeTabs(page, this.locale);
     }
 
     @Override

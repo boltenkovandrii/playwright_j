@@ -3,10 +3,10 @@ package com.prestashop.test.pages.backoffice;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.prestashop.test.base.AllureArtifacts;
-import com.prestashop.test.components.BackofficeTabs;
 import com.prestashop.test.data.Texts;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+import static com.microsoft.playwright.options.AriaRole.BUTTON;
 import static com.microsoft.playwright.options.AriaRole.CELL;
 import static com.microsoft.playwright.options.AriaRole.HEADING;
 import static com.microsoft.playwright.options.AriaRole.LINK;
@@ -14,21 +14,23 @@ import static com.microsoft.playwright.options.AriaRole.ROW;
 import static com.microsoft.playwright.options.AriaRole.TABLE;
 import static java.util.regex.Pattern.compile;
 
-public class ZonesPage extends BaseBackofficePage {
+public class ZonesPage extends LocationsAbstractPage {
 
     private static final String EUROPE_ZONE = "Europe";
 
     private final Locator heading;
+    private final Locator addNewZone;
+    private final Locator floatingAddButton;
     private final Locator table;
     private final Locator europeZone;
-    private final BackofficeTabs tabs;
 
     public ZonesPage(Page page, String locale) {
         super(page, locale);
         heading = page.getByRole(HEADING, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "zones")).setLevel(1));
+        addNewZone = page.getByRole(LINK, new Page.GetByRoleOptions().setName("Add new zone"));
+        floatingAddButton = page.getByRole(BUTTON, new Page.GetByRoleOptions().setName("add").setExact(true));
         table = page.getByRole(TABLE);
         europeZone = table.getByRole(CELL, new Locator.GetByRoleOptions().setName(EUROPE_ZONE).setExact(true));
-        tabs = new BackofficeTabs(page, this.locale);
     }
 
     @Override
@@ -42,7 +44,7 @@ public class ZonesPage extends BaseBackofficePage {
     public ZonesPage checkStructure() {
         AllureArtifacts.screenshot(page, "Checking zones list structure");
         assertThat(heading).isVisible();
-        verifyAddNewAction("Add new zone");
+        verifyAddNewZoneAction();
         assertThat(table).isVisible();
         assertThat(europeZone).isVisible();
         return this;
@@ -76,5 +78,16 @@ public class ZonesPage extends BaseBackofficePage {
 
     private Locator zoneRow(String zoneName) {
         return table.getByRole(ROW).filter(new Locator.FilterOptions().setHasText(zoneName));
+    }
+
+    private void verifyAddNewZoneAction() {
+        if (addNewZone.isVisible()) {
+            return;
+        }
+        AllureArtifacts.screenshot(page, "Opening floating add menu for Add new zone");
+        floatingAddButton.dispatchEvent("click");
+        assertThat(addNewZone).isVisible();
+        // The AUT's floating-menu button is the close action; the menu overlay remains in the DOM after it closes.
+        floatingAddButton.click();
     }
 }
