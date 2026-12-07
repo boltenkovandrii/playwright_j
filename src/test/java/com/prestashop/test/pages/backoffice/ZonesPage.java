@@ -3,7 +3,7 @@ package com.prestashop.test.pages.backoffice;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.prestashop.test.base.AllureArtifacts;
-import com.prestashop.test.components.InternationalTabs;
+import com.prestashop.test.components.BackofficeTabs;
 import com.prestashop.test.data.Texts;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
@@ -21,14 +21,14 @@ public class ZonesPage extends BaseBackofficePage {
     private final Locator heading;
     private final Locator table;
     private final Locator europeZone;
-    private final InternationalTabs tabs;
+    private final BackofficeTabs tabs;
 
     public ZonesPage(Page page, String locale) {
         super(page, locale);
         heading = page.getByRole(HEADING, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "zones")).setLevel(1));
         table = page.getByRole(TABLE);
         europeZone = table.getByRole(CELL, new Locator.GetByRoleOptions().setName(EUROPE_ZONE).setExact(true));
-        tabs = new InternationalTabs(page, this.locale);
+        tabs = new BackofficeTabs(page, this.locale);
     }
 
     @Override
@@ -42,6 +42,7 @@ public class ZonesPage extends BaseBackofficePage {
     public ZonesPage checkStructure() {
         AllureArtifacts.screenshot(page, "Checking zones list structure");
         assertThat(heading).isVisible();
+        verifyAddNewAction("Add new zone");
         assertThat(table).isVisible();
         assertThat(europeZone).isVisible();
         return this;
@@ -63,8 +64,13 @@ public class ZonesPage extends BaseBackofficePage {
         return this;
     }
 
+    public ZonesPage openZonesTab() {
+        tabs.openTab("zones");
+        return verifyLoaded();
+    }
+
     public CountriesPage openCountries() {
-        tabs.openCountries();
+        tabs.openTab("countries");
         return new CountriesPage(page, locale).verifyLoaded();
     }
 

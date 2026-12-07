@@ -32,6 +32,8 @@ public class StatesPage extends BaseBackofficePage {
     public StatesPage checkStructure() {
         AllureArtifacts.screenshot(page, "Checking states list structure");
         assertThat(heading).isVisible();
+        // Legacy page: the add action is only rendered on tablet-wide viewports (see verifyLegacyAddNewAction).
+        verifyLegacyAddNewAction("Add new state");
         assertThat(table).isVisible();
         return this;
     }

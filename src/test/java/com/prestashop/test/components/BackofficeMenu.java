@@ -203,6 +203,10 @@ public class BackofficeMenu {
         openMenuItem(INTERNATIONAL_MENU, TAXES_ITEM);
     }
 
+    public void openTranslations() {
+        openMenuItem(INTERNATIONAL_MENU, TRANSLATIONS_ITEM);
+    }
+
     public void openCustomers() {
         openMenuItem(CUSTOMERS_MENU, CUSTOMERS_ITEM);
     }

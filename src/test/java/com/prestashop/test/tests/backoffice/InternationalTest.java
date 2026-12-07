@@ -16,7 +16,7 @@ import static com.prestashop.test.helpers.BackofficeSession.loginToBackoffice;
 
 @Isolated("Mutates global localization settings and a zone that is shared with the storefront")
 @Tag("regression")
-@DisplayName("PrestaShop back office - International")
+@DisplayName("PrestaShop back office - International settings")
 class InternationalTest extends BaseTest {
 
     private static final String DEMO_ZONE = "Central America/Antilla";
@@ -24,43 +24,27 @@ class InternationalTest extends BaseTest {
     private static final int UNIQUE_SUFFIX_LENGTH = 8;
 
     @Test
-    @DisplayName("BO-INT-01 - International localization settings.")
-    void localizationSettingsAndSubSections(Page page) {
+    @DisplayName("BO-INT-01 - Change and restore the language identifier.")
+    void changeAndRestoreLanguageIdentifier(Page page) {
         LocalizationPage localization = loginToBackoffice(page).openLocalization();
-        localization.checkStructure();
-        changeAndRestoreLanguageIdentifier(localization);
-
-        ZonesPage zones = localization.openLanguages()
-                .checkStructure()
-                .openCurrencies()
-                .checkStructure()
-                .openTaxes()
-                .checkStructure()
-                .openLocations()
-                .checkStructure();
-        changeAndRestoreZoneName(zones);
-
-        zones.openCountries()
-                .checkStructure()
-                .openStates()
-                .checkStructure();
-    }
-
-    private void changeAndRestoreLanguageIdentifier(LocalizationPage localization) {
         String originalIdentifier = localization.getLanguageIdentifier();
         String changedIdentifier = "nl".equals(originalIdentifier) ? "en" : "nl";
         try {
             localization.setLanguageIdentifier(changedIdentifier).saveAdvancedSettings().verifySuccessConfirmation();
-            Assertions.assertEquals(changedIdentifier, localization.getLanguageIdentifier(), "Language identifier should change after saving");
+            Assertions.assertEquals(changedIdentifier, localization.getLanguageIdentifier(),
+                    "Language identifier should change after saving");
         } finally {
             if (!originalIdentifier.equals(localization.getLanguageIdentifier())) {
                 localization.setLanguageIdentifier(originalIdentifier).saveAdvancedSettings().verifySuccessConfirmation();
             }
-            Assertions.assertEquals(originalIdentifier, localization.getLanguageIdentifier(),  "Language identifier should be restored");
+            Assertions.assertEquals(originalIdentifier, localization.getLanguageIdentifier(), "Language identifier should be restored");
         }
     }
 
-    private void changeAndRestoreZoneName(ZonesPage zones) {
+    @Test
+    @DisplayName("BO-INT-02 - Change and restore a location setting.")
+    void changeAndRestoreZoneName(Page page) {
+        ZonesPage zones = loginToBackoffice(page).openLocations();
         ZoneFormPage editor = zones.openEditForZone(DEMO_ZONE);
         String originalName = editor.getName();
         String changedName = QA_ZONE_PREFIX + UUID.randomUUID().toString().substring(0, UNIQUE_SUFFIX_LENGTH);

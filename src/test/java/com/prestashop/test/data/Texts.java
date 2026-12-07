@@ -94,7 +94,9 @@ public final class Texts {
                     Map.entry("defaultLanguage", "Default language"),
                     Map.entry("defaultCountry", "Default country"),
                     Map.entry("defaultCurrency", "Default currency"),
-                    Map.entry("timeZone", "Time zone")),
+                    Map.entry("timeZone", "Time zone"),
+                    Map.entry("geolocation", "Geolocation"),
+                    Map.entry("taxRules", "Tax Rules")),
             "nl", Map.ofEntries(
                     Map.entry("language", "Nederlands"), Map.entry("search", "Doorzoek onze catalogus"),
                     Map.entry("signIn", "Inloggen"), Map.entry("signOut", "Uitloggen"),
