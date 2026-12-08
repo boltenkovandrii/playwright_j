@@ -97,8 +97,7 @@ public class LocalizationPage extends LocalizationAbstractPage {
     }
 
     private Locator fieldLabel(String key, String fieldId) {
-        return page.locator("label[for='" + fieldId + "']")
-                .filter(new Locator.FilterOptions().setHasText(Texts.get(locale, key)));
+        return page.locator("label[for='" + fieldId + "']").filter(new Locator.FilterOptions().setHasText(Texts.get(locale, key)));
     }
 
 }

@@ -69,6 +69,7 @@ public class CustomerServicePage extends BaseBackofficePage {
     }
 
     public CustomerServicePage verifyNewMessages(String groupName) {
+        // Kind of ugly way to handle the pluralization of "message". But works for en and nl. So leave it as is so far.
         assertThat(group(groupName).getByRole(LINK, new Locator.GetByRoleOptions()
                 .setName(compile("\\d+\\s*" + Texts.get(locale, "newMessages") + "s?")))).isVisible();
         return this;
