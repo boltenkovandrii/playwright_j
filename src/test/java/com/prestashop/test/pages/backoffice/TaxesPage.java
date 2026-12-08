@@ -27,8 +27,7 @@ public class TaxesPage extends TaxesAbstractPage {
     public TaxesPage(Page page, String locale) {
         super(page, locale);
         heading = page.getByRole(HEADING, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "taxes")).setLevel(1));
-        addNewTax = page.getByRole(LINK,
-                new Page.GetByRoleOptions().setName(Texts.get(this.locale, "addNewTax")));
+        addNewTax = page.getByRole(LINK, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "addNewTax")));
         floatingAddButton = page.locator("div.btn-floating button");
         floatingMenuOverlay = page.locator("div.btn-floating-menu");
         table = page.getByRole(TABLE);
@@ -70,9 +69,9 @@ public class TaxesPage extends TaxesAbstractPage {
         } else {
             AllureArtifacts.screenshot(page, "Opening floating add menu for Add new tax");
             floatingAddButton.click();
+            floatingMenuOverlay.hover(); //to wait till menu is opened
             assertThat(addNewTax).isVisible();
             AllureArtifacts.screenshot(page, "Closing floating add menu for Add new tax");
-            floatingMenuOverlay.hover();
             floatingAddButton.click();
         }
     }

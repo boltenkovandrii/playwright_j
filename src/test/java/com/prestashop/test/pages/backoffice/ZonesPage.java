@@ -28,8 +28,7 @@ public class ZonesPage extends LocationsAbstractPage {
     public ZonesPage(Page page, String locale) {
         super(page, locale);
         heading = page.getByRole(HEADING, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "zones")).setLevel(1));
-        addNewZone = page.getByRole(LINK,
-                new Page.GetByRoleOptions().setName(Texts.get(this.locale, "addNewZone")));
+        addNewZone = page.getByRole(LINK, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "addNewZone")));
         floatingAddButton = page.locator("div.btn-floating button");
         floatingMenuOverlay = page.locator("div.btn-floating-menu");
         table = page.getByRole(TABLE);
@@ -91,9 +90,9 @@ public class ZonesPage extends LocationsAbstractPage {
         } else {
             AllureArtifacts.screenshot(page, "Opening floating add menu for Add new zone");
             floatingAddButton.click();
+            floatingMenuOverlay.hover(); //to wait till menu is opened
             assertThat(addNewZone).isVisible();
             AllureArtifacts.screenshot(page, "Closing floating add menu for Add new zone");
-            floatingMenuOverlay.hover();
             floatingAddButton.click();
         }
     }

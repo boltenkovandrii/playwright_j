@@ -27,8 +27,7 @@ public class CurrenciesPage extends LocalizationAbstractPage {
     public CurrenciesPage(Page page, String locale) {
         super(page, locale);
         heading = page.getByRole(HEADING, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "currencies")).setLevel(1));
-        addNewCurrency = page.getByRole(LINK,
-                new Page.GetByRoleOptions().setName(Texts.get(this.locale, "addNewCurrency")));
+        addNewCurrency = page.getByRole(LINK, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "addNewCurrency")));
         floatingAddButton = page.locator("div.btn-floating button");
         floatingMenuOverlay = page.locator("div.btn-floating-menu");
         table = page.getByRole(TABLE);
@@ -65,9 +64,9 @@ public class CurrenciesPage extends LocalizationAbstractPage {
         } else {
             AllureArtifacts.screenshot(page, "Opening floating add menu for Add new currency");
             floatingAddButton.click();
+            floatingMenuOverlay.hover(); //to wait till menu is opened
             assertThat(addNewCurrency).isVisible();
             AllureArtifacts.screenshot(page, "Closing floating add menu for Add new currency");
-            floatingMenuOverlay.hover();
             floatingAddButton.click();
         }
     }
