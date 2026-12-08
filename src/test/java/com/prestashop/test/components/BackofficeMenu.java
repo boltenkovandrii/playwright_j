@@ -231,6 +231,14 @@ public class BackofficeMenu {
         openMenuItem(ADVANCED_PARAMETERS_MENU, ADVANCED_EMAIL_ITEM);
     }
 
+    public void openModuleManager() {
+        openMenuItem(MODULES_MENU, MODULE_MANAGER_ITEM);
+    }
+
+    public void openThemeLogo() {
+        openMenuItem(DESIGN_MENU, THEME_LOGO_ITEM);
+    }
+
     private void openMenuItem(String groupId, String itemId) {
         setSidebarMenuExpanded(true);
         expandMenuIfNeeded(groupId, itemId);

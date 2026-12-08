@@ -498,17 +498,17 @@ Keep changes focused and consistent with the surrounding code.
 - Put Page Objects in `src/test/java/com/prestashop/test/pages`.
 - Put reusable UI fragments in `src/test/java/com/prestashop/test/components`.
 - Put shared test data in `src/test/java/com/prestashop/test/data`.
-- Put shared configuration and parallel execution in
-  `src/test/java/com/prestashop/test/base`.
-- Put Playwright profile options, retry tracking, and artifact diagnostics
-  in `src/test/java/com/prestashop/test/runner`.
+- Put shared configuration and parallel execution in `src/test/java/com/prestashop/test/base`.
+- Put Playwright profile options, retry tracking, and artifact diagnostics in `src/test/java/com/prestashop/test/runner`.
 - Put runtime defaults in `src/test/resources/config.properties`.
+- Put language-specific text constants in `src/test/java/resources/texts/*.properties` and use the `Texts` helper class to access them.
 
 Code style and conventions:
 - Avoid usage of deprecated Playwright APIs. 
 - Follow the existing naming, formatting, and Page Object patterns.
 - Prefer usage of `getByTestId()` and `getByRole()` over CSS selectors when possible.
 - Keep selectors and assertions localized to the appropriate page or component.
+- When locating elements by text, mind that application is multilingual and text may change. Try to avoid it, but if you must use it consider defining corresponding constant in src/test/java/resources/texts/*.properties files and use it in the test with the Texts.get().
 - Express user journeys in tests rather than duplicating low-level UI details.
 - Avoid direct URL navigation in tests - only use it when necessary. In most cases navigation should be performed through the UI.
 - Never use `Thread.sleep()` or `waitForTimeout()`. Verify that the test waits for the expected UI state using Playwright's built-in waiting mechanisms.

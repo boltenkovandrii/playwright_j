@@ -71,6 +71,16 @@ public class BaseBackofficePage extends BasePage<BaseBackofficePage> {
         return new AdvancedParametersEmailPage(page, locale).verifyLoaded();
     }
 
+    public ModuleManagerPage openModuleManager() {
+        menu.openModuleManager();
+        return new ModuleManagerPage(page, locale).verifyLoaded();
+    }
+
+    public ThemeLogoPage openThemeLogo() {
+        menu.openThemeLogo();
+        return new ThemeLogoPage(page, locale).verifyLoaded();
+    }
+
     public LocalizationPage openLocalization() {
         menu.openLocalization();
         return new LocalizationPage(page, locale).verifyLoaded();
