@@ -27,7 +27,7 @@ Verify that the Module Manager lists modules and supports enabling/disabling and
 - Search filters the module list.
 - A module can be enabled or disabled.
 - The module's enabled/disabled state is restored to its original value.
-- A configurable module opens its configuration form.
+- A configurable module opens its configuration form (different modules have different configuration pages).
 
 **Notes**
 
@@ -68,6 +68,7 @@ Verify that theme and logo settings can be viewed and updated.
 
 **Notes**
 
-- State change: updates the shop logo (global, visible on storefront).
+- State change: updates the shop logo (global, visible on storefront). 
+- Logo restoration is basically treated as an update, and 'restored' logo is treated as new file. So restoration is also a state change and corresponding step just checks that logo is changed again.
 - Cleanup: restore the original shop logo.
 - Parallel execution: theme/logo settings are global shared state; run with exclusive access.
