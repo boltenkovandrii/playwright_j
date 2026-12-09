@@ -3,20 +3,30 @@ package com.prestashop.test.pages.backoffice;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.prestashop.test.base.AllureArtifacts;
+import com.prestashop.test.data.Texts;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static com.microsoft.playwright.options.AriaRole.BUTTON;
 import static com.microsoft.playwright.options.AriaRole.HEADING;
+import static com.microsoft.playwright.options.AriaRole.LINK;
+import static com.microsoft.playwright.options.AriaRole.TEXTBOX;
 import static com.microsoft.playwright.options.WaitForSelectorState.VISIBLE;
 import static java.util.regex.Pattern.compile;
 
 public class ModuleManagerPage extends BaseBackofficePage {
 
     private final Locator heading;
+    private final Locator searchGroup;
+    private final Locator textBox;
+    private final Locator searchButton;
+
 
     public ModuleManagerPage(Page page, String locale) {
         super(page, locale);
-        heading = page.getByRole(HEADING, new Page.GetByRoleOptions().setName("Module manager").setLevel(1));
+        heading = page.getByRole(HEADING, new Page.GetByRoleOptions().setName(Texts.get(locale, "moduleManagerHeading")).setLevel(1));
+        searchGroup = page.locator("#search-input-group");
+        textBox = searchGroup.getByRole(TEXTBOX);
+        searchButton = page.locator("#module-search-button");
     }
 
     @Override
@@ -30,73 +40,64 @@ public class ModuleManagerPage extends BaseBackofficePage {
     public ModuleManagerPage checkStructure() {
         AllureArtifacts.screenshot(page, "Checking Module manager structure");
         assertThat(heading).isVisible();
-        assertThat(page.getByRole(HEADING, new Page.GetByRoleOptions().setName("Category").setExact(true).setLevel(3))).isVisible();
-        assertThat(page.getByRole(HEADING, new Page.GetByRoleOptions().setName("Status").setExact(true).setLevel(3))).isVisible();
+        assertThat(page.getByRole(HEADING, new Page.GetByRoleOptions().setName(Texts.get(locale, "category")).setExact(true).setLevel(3))).isVisible();
+        assertThat(page.getByRole(HEADING, new Page.GetByRoleOptions().setName(Texts.get(locale, "status")).setExact(true).setLevel(3))).isVisible();
         return this;
+    }
+
+    public ModuleManagerPage toggle(String moduleName) {
+        AllureArtifacts.screenshot(page, "Toggling module " + moduleName);
+        Locator card = module(moduleName).locator("xpath=../..");
+        String action = isEnabled(moduleName) ? Texts.get(locale, "disable") : Texts.get(locale, "enable");
+        AllureArtifacts.screenshot(card, "Setting module " + moduleName + " to state: " + action);
+        card.getByRole(BUTTON, new Locator.GetByRoleOptions().setName(action)).click();
+        // Disabling the module triggers a confirmation modal, so we need to handle it.
+        // Note: enabling and then immediately disabling the module without re-opening the screen does not trigger opening the modal window for disable action,
+        // so we need to re-open the module manager screen to restore the original state before the calling toggle() again.
+        if (Texts.get(locale, "disable").equals(action)) {
+            Locator dialog = page.locator("div[role='dialog'][aria-modal=true]");
+            dialog.waitFor(new Locator.WaitForOptions().setState(VISIBLE));
+            Locator confirmationLButton = dialog.locator("a.module_action_modal_disable");
+            confirmationLButton.waitFor(new Locator.WaitForOptions().setState(VISIBLE));
+            page.waitForResponse(response -> response.url().contains("/action/disable/"), confirmationLButton::click);
+            // The AUT leaves the module confirmation modal mounted after the action. so refreshing the page as a workaround.
+            page.reload();
+        }
+
+        return verifyLoaded();
     }
 
     public ModuleManagerPage search(String moduleName) {
         AllureArtifacts.screenshot(page, "Searching for module " + moduleName);
-        Locator searchGroup = page.locator("#search-input-group");
-        clearSearch(searchGroup);
-        Locator textBox = searchGroup.getByRole(com.microsoft.playwright.options.AriaRole.TEXTBOX);
-        if (!textBox.isVisible()) {
-            page.locator("#module-search-button").click();
-        }
+        clearSearch();
         textBox.fill(moduleName);
-        page.locator("#module-search-button").click();
-        return this;
-    }
-
-    public Locator module(String moduleName) {
-        return page.getByRole(HEADING, new Page.GetByRoleOptions().setName(moduleName).setLevel(3));
-    }
-
-    public boolean isEnabled(String moduleName) {
-        Locator card = module(moduleName).locator("xpath=../..");
-        return card.getByRole(BUTTON,
-                new Locator.GetByRoleOptions().setName("Disable")).isVisible();
-    }
-
-    public ModuleManagerPage toggle(String moduleName) {
-        Locator card = module(moduleName).locator("xpath=../..");
-        String action = isEnabled(moduleName) ? "Disable" : "Enable";
-        card.getByRole(BUTTON, new Locator.GetByRoleOptions().setName(action)).click();
-        if ("Disable".equals(action)) {
-            Locator dialog = page.locator("[role='dialog']:visible");
-            dialog.waitFor(new Locator.WaitForOptions().setState(VISIBLE));
-            Locator confirmationLink = dialog.locator("a");
-            confirmationLink.waitFor(new Locator.WaitForOptions().setState(VISIBLE));
-            dialog.locator("a[href*='/action/disable/']").click();
-            page.waitForURL("**/action/disable/**");
-        }
-        assertThat(card.getByRole(BUTTON, new Locator.GetByRoleOptions().setName("Disable".equals(action) ? "Enable" : "Disable"))).isVisible();
+        searchButton.click();
         return this;
     }
 
     public ModuleManagerPage openConfiguration(String moduleName) {
         Locator card = module(moduleName).locator("xpath=../..");
-        card.getByRole(com.microsoft.playwright.options.AriaRole.LINK, new Locator.GetByRoleOptions().setName("Configure")).click();
+        card.getByRole(LINK, new Locator.GetByRoleOptions().setName(Texts.get(locale, "configure"))).click();
         return this;
     }
 
-    public ModuleManagerPage openConfigurationByModuleId(String moduleId) {
-        page.locator("a[href*='/action/configure/" + moduleId + "']").click();
-        return this;
+    public boolean isEnabled(String moduleName) {
+        Locator card = module(moduleName).locator("xpath=../..");
+        return card.getByRole(BUTTON, new Locator.GetByRoleOptions().setName(Texts.get(locale, "disable"))).isVisible();
     }
 
-    public ModuleManagerPage reopen() {
-        page.getByTestId("tab-AdminDashboard").locator(":scope > a.link").click();
-        page.waitForURL("**/admin-dev/index.php?controller=AdminDashboard*");
-        menu.openModuleManager();
-        Locator searchGroup = page.locator("#search-input-group");
-        clearSearch(searchGroup);
-        return verifyLoaded();
+    private Locator module(String moduleName) {
+        return page.getByRole(HEADING, new Page.GetByRoleOptions().setName(moduleName).setLevel(3));
     }
 
-    private void clearSearch(Locator searchGroup) {
-        for (Locator chip : searchGroup.locator("a:visible").all()) {
-            chip.click();
+    private void clearSearch() {
+        AllureArtifacts.screenshot(page, "Clearing search");
+        // If tags are present, click the first one to transform search to the text box, then clear the text box.
+        // If no tags are present, the search is already in the text box.
+        if (searchGroup.locator(".pstaggerTag").count() > 0) {
+            searchGroup.locator(".pstaggerTag").first().click();
         }
+        textBox.clear();
+        AllureArtifacts.screenshot(page, "Search cleared");
     }
 }

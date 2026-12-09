@@ -3,6 +3,7 @@ package com.prestashop.test.pages.backoffice;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.prestashop.test.base.AllureArtifacts;
+import com.prestashop.test.data.Texts;
 
 import java.nio.file.Path;
 
@@ -24,11 +25,11 @@ public class ThemeLogoPage extends BaseBackofficePage {
 
     public ThemeLogoPage(Page page, String locale) {
         super(page, locale);
-        heading = page.getByRole(HEADING, new Page.GetByRoleOptions().setName("Theme & Logo > Theme").setLevel(1));
-        headerLogo = page.getByRole(IMG, new Page.GetByRoleOptions().setName("Header logo"));
+        heading = page.getByRole(HEADING, new Page.GetByRoleOptions().setName(Texts.get(locale, "themeLogoHeading")).setLevel(1));
+        headerLogo = page.getByRole(IMG, new Page.GetByRoleOptions().setName(Texts.get(locale, "headerLogo")));
         logoFileInput = page.locator("input[type='file']").first();
-        saveButton = page.getByRole(BUTTON, new Page.GetByRoleOptions().setName("Save")).nth(1);
-        successAlert = page.getByRole(ALERT).filter(new Locator.FilterOptions().setHasText("successful"));
+        saveButton = page.getByRole(BUTTON, new Page.GetByRoleOptions().setName(Texts.get(locale, "save"))).nth(1);
+        successAlert = page.getByRole(ALERT).filter(new Locator.FilterOptions().setHasText(Texts.get(locale, "successful")));
     }
 
     @Override
@@ -42,8 +43,8 @@ public class ThemeLogoPage extends BaseBackofficePage {
     public ThemeLogoPage checkStructure() {
         AllureArtifacts.screenshot(page, "Checking Theme and Logo structure");
         assertThat(headerLogo).isVisible();
-        assertThat(page.getByText("My theme for PrestaShop shop", new Page.GetByTextOptions().setExact(true))).isVisible();
-        assertThat(page.getByRole(LINK, new Page.GetByRoleOptions().setName("Choose layouts"))).isVisible();
+        assertThat(page.getByText(Texts.get(locale, "myTheme"), new Page.GetByTextOptions().setExact(true))).isVisible();
+        assertThat(page.getByRole(LINK, new Page.GetByRoleOptions().setName(Texts.get(locale, "chooseLayouts")))).isVisible();
         return this;
     }
 
@@ -64,7 +65,7 @@ public class ThemeLogoPage extends BaseBackofficePage {
     }
 
     public ThemeLogoPage verifyLayoutConfiguration() {
-        assertThat(page.getByRole(LINK, new Page.GetByRoleOptions().setName("Choose layouts"))).isVisible();
+        assertThat(page.getByRole(LINK, new Page.GetByRoleOptions().setName(Texts.get(locale, "chooseLayouts")))).isVisible();
         return this;
     }
 }
