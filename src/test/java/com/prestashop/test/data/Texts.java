@@ -33,10 +33,6 @@ public final class Texts {
         String resourceName = RESOURCE_PATTERN.formatted(locale);
         ClassLoader classLoader = Thread.currentThread().getContextClassLoader();
 
-//        if (classLoader == null) {
-//            classLoader = Texts.class.getClassLoader();
-//        }
-
         try (InputStream stream = classLoader.getResourceAsStream(resourceName)) {
             if (stream == null) {
                 throw new IllegalArgumentException("Missing translation resource for " + locale);

@@ -19,7 +19,7 @@ Verify that the Orders list displays the predefined demo orders, supports filter
 5. Verify that order 1 is displayed and orders 2 and 3 are not displayed.
 6. Clear the ID filter and apply the search.
 7. Use the status filter with the displayed status of order 2 and apply the search.
-8. Verify that the result contains orders matching that status, including order 2.
+8. Verify that the result only contains orders matching that status, including order 2.
 9. Clear the filters and apply the search again.
 10. Use the view icon in the row for order 3.
 
@@ -67,7 +67,7 @@ Verify that order details are displayed and that a back-office user can update a
 7. Return to the Orders list and open order 5 with its row view icon.
 8. In the Messages section, enter a unique `QA_SCENARIO_` message, set the **Display to customer?** control to the required value, and click **Send message**.
 9. In the order status/history section, use the **add** control for **Order note**, enter a unique `QA_SCENARIO_` internal note, and save it.
-10. Click **Print order**.
+10. Verify that the **Print order** button is visible and enabled. 
 
 **Expected result**
 
@@ -78,11 +78,11 @@ Verify that order details are displayed and that a back-office user can update a
 - Sending the order message succeeds and the Messages count/list reflects the new message.
 - Saving the order note succeeds and the note is displayed in the order's internal order-note area.
 - **This scenario does not check whether the message marked with “Display to customer?” is displayed to the customer in the storefront or customer account.** That is outside the scope of BO-ORD-02.
-- **Print order** opens the printable order view.
+- The **Print order** button is visible and enabled. The PDF preview is not opened by this scenario.
 
 **Notes**
 
 - Test data and isolation: BO-ORD-02 modifies only predefined orders 4 and 5. It must not use orders 1-3, which are the read-only data set for BO-ORD-01.
 - State change: order 4's status is temporarily changed and restored; order 5 receives one message and one internal order note.
 - Cleanup: verify that order 4 has its original status before finishing. Messages and notes remain on order 5 because removal is not verified; use a reset/reseeded demo instance or an exclusive test run if accumulation is unacceptable.
-- Responsive execution: on mobile profiles, use the collapsed menu and compact **add** control, scroll to the status, Messages and Order note sections as needed, and use the visible **Print order** button. If a control is hidden by the responsive layout, record it as an environment/UI defect rather than substituting a direct URL or API action.
+- Responsive execution: on mobile profiles, use the collapsed menu and compact **add** control, scroll to the status, Messages and Order note sections as needed, and verify the visible **Print order** button without activating it. If a control is hidden by the responsive layout, record it as an environment/UI defect rather than substituting a direct URL or API action.

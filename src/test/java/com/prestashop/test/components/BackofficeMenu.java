@@ -187,6 +187,10 @@ public class BackofficeMenu {
         openMenuItem(CATALOG_MENU, PRODUCTS_ITEM);
     }
 
+    public void openOrders() {
+        openMenuItem(ORDERS_MENU, ORDERS_ITEM);
+    }
+
     public void openShopPreferences() {
         openMenuItem(SHOP_PARAMETERS_MENU, GENERAL_ITEM);
     }

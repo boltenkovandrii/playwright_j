@@ -508,7 +508,7 @@ Code style and conventions:
 - Follow the existing naming, formatting, and Page Object patterns.
 - Prefer usage of `getByTestId()` and `getByRole()` over CSS selectors when possible.
 - Keep selectors and assertions localized to the appropriate page or component.
-- When locating elements by text, mind that application is multilingual and text may change. Try to avoid it, but if you must use it consider defining corresponding constant in src/test/java/resources/texts/*.properties files and use it in the test with the Texts.get().
+- When locating elements by text, mind that application is multilingual and text may change. Try to avoid it, but if you must use it consider defining corresponding constant in src/test/java/resources/texts/*.properties files and use it in the test with the Texts.get(). Avoid adding duplicated values to the *.properties files.
 - Express user journeys in tests rather than duplicating low-level UI details.
 - Avoid direct URL navigation in tests - only use it when necessary. In most cases navigation should be performed through the UI.
 - Never use `Thread.sleep()` or `waitForTimeout()`. Verify that the test waits for the expected UI state using Playwright's built-in waiting mechanisms.

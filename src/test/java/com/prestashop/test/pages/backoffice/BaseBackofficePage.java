@@ -36,6 +36,11 @@ public class BaseBackofficePage extends BasePage<BaseBackofficePage> {
         return new ProductListPage(page, locale).verifyLoaded();
     }
 
+    public OrdersPage openOrders() {
+        menu.openOrders();
+        return new OrdersPage(page, locale).verifyLoaded();
+    }
+
     public ShopPreferencesPage openShopPreferences() {
         menu.openShopPreferences();
         return new ShopPreferencesPage(page, locale).verifyLoaded();
