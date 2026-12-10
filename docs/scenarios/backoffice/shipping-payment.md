@@ -49,40 +49,42 @@ Verify that carriers can be listed, created, validated and edited in the back of
 
 **Purpose**
 
-Verify that a preconfigured payment module can be enabled or disabled and that payment restrictions can be configured.
+Verify that the preconfigured payment module can be disabled and enabled again, and that payment restrictions can be configured.
 
 **Preconditions**
 
 - Back office is available.
 - The user is logged in.
-- The preconfigured "Cash on delivery (COD)" module is installed and available in the Payment category of Module Manager.
+- The preconfigured "Cash on delivery (COD)" module is installed, available in the Payment category of Module Manager, and expected to be enabled.
 - The preconfigured "Bank transfer" module is installed and available for configuration.
-- No other test is changing global module or payment restrictions.
+- No other test is changing global payment restrictions or Bank transfer configuration.
+- No other tests are using the same payment modules at the moment (including tests which create orders with this payment module).
 
 **Scenario**
 
-1. Use the back-office menu to navigate to Improve > Modules. 
+1. Use the back-office menu to navigate to Improve > Modules.
 2. On the Module Manager page, locate the Payment category and the preconfigured "Cash on delivery (COD)" card.
-3. Record whether the card currently shows "Enable" or "Disable".
-4. Change the COD state using that card's "Enable" or "Disable" control. If disabling, confirm the displayed confirmation dialog.
-5. Observe the success notification and verify that the card shows the opposite state.
-6. Refresh the Module Manager before the next state change if the confirmation dialog remains mounted after the action.
-7. Restore the original COD state, confirm the dialog if shown, observe the success notification, and verify the original control ("Enable" or "Disable") is displayed.
-8. Navigate to Improve > Payment > Preferences. 
-9. Verify that the Preferences page contains separate "Currency restrictions", "Group restrictions", "Country restrictions" and "Carrier restrictions" sections. The rows are the available currencies, customer groups, countries and carriers; the columns are the installed payment modules.
-10. In "Currency restrictions", locate the "Bank transfer" column and the "Euro (EUR)" row. Record whether that cell is checked.
-11. Toggle only that Bank transfer/Euro (EUR) restriction and click the Save button for the Currency restrictions section.
-12. Observe the success notification, reload the page, and verify that the changed checked/unchecked state persists.
-13. Restore the original Bank transfer/Euro (EUR) state and save. Reload the page and verify that the original state is restored.
-14. Navigate to Improve > Modules, locate "Bank transfer" in the Payment category, and click "Configure".
-15. Record the original values of the required fields "Account owner", "Account details" and "Bank address".
-16. Replace those three values with unique `QA_SCENARIO_` values, click the form's "Save", and observe the success notification.
-17. Reload the configuration page and verify that the three changed values are displayed.
-18. Restore the recorded values in "Account owner", "Account details" and "Bank address", save, and verify after reloading that the original values are displayed.
+3. Verify that the card displays the "Disable" control. This is the initial enabled state.
+4. Click "Disable" on the COD card and confirm the displayed confirmation dialog.
+5. Observe the success notification and verify that the card now displays "Enable".
+6. Refresh the Module Manager if the confirmation dialog remains mounted after the action.
+7. Click "Enable" on the COD card.
+8. Observe the success notification and verify that the card again displays "Disable", confirming that the original enabled state has been restored.
+9. Navigate to Improve > Payment > Preferences. Payment restrictions are configured here, not on Improve > Payment > Payment Methods.
+10. Verify that the Preferences page contains separate "Currency restrictions", "Group restrictions", "Country restrictions" and "Carrier restrictions" sections. The rows are the available currencies, customer groups, countries and carriers; the columns are the installed payment modules.
+11. In "Currency restrictions", locate the "Bank transfer" column and the "Euro (EUR)" row. Record whether that cell is checked.
+12. Toggle only that Bank transfer/Euro (EUR) restriction and click the Save button for the Currency restrictions section.
+13. Observe the success notification, reload the page, and verify that the changed checked/unchecked state persists.
+14. Restore the original Bank transfer/Euro (EUR) state and save. Reload the page and verify that the original state is restored.
+15. Navigate to Improve > Modules, locate "Bank transfer" in the Payment category, and click "Configure".
+16. Record the original values of the required fields "Account owner", "Account details" and "Bank address".
+17. Replace those three values with unique `QA_SCENARIO_` values, click the form's "Save", and observe the success notification.
+18. Reload the configuration page and verify that the three changed values are displayed.
+19. Restore the recorded values in "Account owner", "Account details" and "Bank address", save, and verify after reloading that the original values are displayed.
 
 **Expected result**
 
-- The Module Manager lists the preconfigured Payment modules and the COD state can be changed and restored from the module card.
+- The Module Manager lists the preconfigured Payment modules. The COD card changes from "Disable" to "Enable" and back to "Disable", proving that the module can be disabled and enabled while ending in its initial enabled state.
 - The Payment Methods page lists active payment modules; it is not the page used for enabling or disabling modules in this scenario.
 - Payment restrictions are available under Improve > Payment > Preferences in separate currency, group, country and carrier sections.
 - The Bank transfer/Euro (EUR) restriction can be changed, saved, observed after reload and restored.
@@ -90,8 +92,8 @@ Verify that a preconfigured payment module can be enabled or disabled and that p
 
 **Notes**
 
-- State change: changes global module state, payment restrictions and Bank transfer account details; these settings affect checkout and payment instructions.
-- Cleanup: restore the COD state, the Bank transfer/Euro (EUR) restriction and all three Bank transfer account fields to their recorded values.
+- State change: temporarily changes global COD module state, payment restrictions and Bank transfer account details; these settings affect checkout and payment instructions.
+- Cleanup: leave COD enabled, and restore the Bank transfer/Euro (EUR) restriction and all three Bank transfer account fields to their recorded values.
 - Parallel execution: payment configuration is global shared state and affects checkout; run with exclusive access.
-- Mobile: open the back-office navigation with the hamburger control, expand Improve, then select Modules or Payment and the required submenu. The Preferences sections are stacked vertically on a narrow viewport; scroll to each section and use its own Save button. Module-card actions may be inside the card's dropdown, so use the visible card control rather than a desktop hover action.
+- Mobile: open the back-office navigation with the hamburger control, expand Improve, then select Modules or Payment and the required submenu. The Preferences sections are stacked vertically on a narrow viewport; scroll to each section and use its own Save button. Use the visible COD card controls to disable and then enable the module; do not rely on desktop-only hover actions.
 - Observed AUT behaviour: the Module Manager is the screen containing module enable/disable controls; Payment Methods shows active modules and configuration links. Currency, group, country and carrier restrictions are on Payment > Preferences.
