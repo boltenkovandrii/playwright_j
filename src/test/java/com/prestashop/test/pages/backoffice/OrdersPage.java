@@ -11,6 +11,7 @@ import java.util.List;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static com.microsoft.playwright.options.AriaRole.BUTTON;
+import static com.microsoft.playwright.options.AriaRole.COLUMNHEADER;
 import static com.microsoft.playwright.options.AriaRole.HEADING;
 import static com.microsoft.playwright.options.AriaRole.LINK;
 import static com.microsoft.playwright.options.WaitForSelectorState.VISIBLE;
@@ -25,6 +26,9 @@ public class OrdersPage extends BaseBackofficePage {
     private final Locator statusFilter;
     private final Locator searchButton;
     private final Locator resetButton;
+    private final Locator addNewOrder;
+    private final Locator floatingAddButton;
+    private final Locator floatingMenuOverlay;
 
     public OrdersPage(Page page, String locale) {
         super(page, locale);
@@ -35,6 +39,9 @@ public class OrdersPage extends BaseBackofficePage {
         statusFilter = page.locator("#order_osname");
         searchButton = table.getByRole(BUTTON, new Locator.GetByRoleOptions().setName(Texts.get(this.locale, "backofficeSearch")));
         resetButton = table.getByRole(BUTTON, new Locator.GetByRoleOptions().setName(Texts.get(this.locale, "reset")));
+        addNewOrder = page.getByRole(LINK, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "addNewOrder")));
+        floatingAddButton = page.locator("div.btn-floating button");
+        floatingMenuOverlay = page.locator("div.btn-floating-menu");
     }
 
     @Override
@@ -49,11 +56,15 @@ public class OrdersPage extends BaseBackofficePage {
     public OrdersPage checkStructure() {
         AllureArtifacts.screenshot(page, "Checking orders list structure");
         assertThat(heading).isVisible();
-        Locator addNewOrder = page.getByRole(LINK, new Page.GetByRoleOptions().setName(Texts.get(locale, "addNewOrder")));
-        if (addNewOrder.isVisible()) {
+        if (page.viewportSize() == null || page.viewportSize().width >= TABLET) {
             assertThat(addNewOrder).isVisible();
         } else {
-            assertThat(page.getByRole(BUTTON, new Page.GetByRoleOptions().setName("add").setExact(true))).isVisible();
+            AllureArtifacts.screenshot(page, "Opening floating add menu for Add new order");
+            floatingAddButton.click();
+            floatingMenuOverlay.hover();
+            assertThat(addNewOrder).isVisible();
+            AllureArtifacts.screenshot(page, "Closing floating add menu for Add new order");
+            floatingAddButton.click();
         }
         assertThat(ordersHeading).isVisible();
         assertThat(table).containsText(Texts.get(locale, "id"));
@@ -62,10 +73,6 @@ public class OrdersPage extends BaseBackofficePage {
         assertThat(table).containsText(Texts.get(locale, "total"));
         assertThat(table).containsText(Texts.get(locale, "status"));
         return this;
-    }
-
-    public List<OrderSummary> readOrdersById(String... ids) {
-        return List.of(ids).stream().map(this::readOrderById).toList();
     }
 
     public OrderSummary readOrderById(String id) {
@@ -110,9 +117,22 @@ public class OrdersPage extends BaseBackofficePage {
         return this;
     }
 
+    public OrdersPage verifyAllVisibleOrdersHaveStatus(String status) {
+        for (OrderSummary order : visibleOrders()) {
+            if (!status.equals(order.status())) {
+                throw new AssertionError("Visible order " + order.id() + " has status " + order.status() + " instead of " + status);
+            }
+        }
+        return this;
+    }
+
     public OrdersPage verifyOrderVisible(String id) {
         assertThat(rowById(id)).isVisible();
         return this;
+    }
+
+    public List<OrderSummary> visibleOrders() {
+        return orderRows().all().stream().map(this::readRow).toList();
     }
 
     public OrderDetailsPage openOrderById(String id) {
@@ -123,8 +143,10 @@ public class OrdersPage extends BaseBackofficePage {
         return new OrderDetailsPage(page, locale).verifyLoaded();
     }
 
-    public OrdersPage verifyDemoOrderCount(int expectedCount) {
-        assertThat(orderRows()).hasCount(expectedCount);
+    public OrdersPage sortByIdDescending() {
+        Locator idHeader = table.getByRole(COLUMNHEADER, new Locator.GetByRoleOptions().setName("ID Sort by").setExact(true));
+        page.waitForResponse(this::isOrdersDocument, idHeader::click);
+        table.waitFor(new Locator.WaitForOptions().setState(VISIBLE));
         return this;
     }
 
@@ -136,7 +158,6 @@ public class OrdersPage extends BaseBackofficePage {
     private boolean isOrdersDocument(Response response) {
         return "document".equals(response.request().resourceType()) && response.url().matches(".*/sell/orders/.*");
     }
-
 
     private Locator orderRows() {
         return table.locator("tbody tr:not(.empty_row)");
@@ -153,6 +174,15 @@ public class OrdersPage extends BaseBackofficePage {
 
     private String cellText(Locator row, String columnClass) {
         return row.locator("td." + columnClass).innerText().trim();
+    }
+
+    private OrderSummary readRow(Locator row) {
+        return new OrderSummary(
+                cellText(row, "column-id_order"),
+                cellText(row, "column-reference"),
+                cellText(row, "column-customer"),
+                cellText(row, "column-total_paid_tax_incl"),
+                cellText(row, "column-osname"));
     }
 
     public record OrderSummary(String id, String reference, String customer, String total, String status) {

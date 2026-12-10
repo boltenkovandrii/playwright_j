@@ -5,23 +5,29 @@ import com.prestashop.test.base.BaseTest;
 import com.prestashop.test.pages.backoffice.DashboardPage;
 import com.prestashop.test.pages.backoffice.OrderDetailsPage;
 import com.prestashop.test.pages.backoffice.OrdersPage;
+import com.prestashop.test.pages.backoffice.OrdersPage.OrderSummary;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.parallel.Isolated;
 
 import java.util.List;
 import java.util.UUID;
 
 import static com.prestashop.test.helpers.BackofficeSession.loginToBackoffice;
 
-@Isolated("BO-ORD-02 mutates predefined demo orders 4 and 5")
 @Tag("regression")
 @DisplayName("PrestaShop back office - Orders")
 class OrdersTest extends BaseTest {
 
-    private static final int DEMO_ORDER_COUNT = 5;
+    private static final String ORDER_TWO_STATUS = "Awaiting check payment";
+    private static final String ORDER_FOUR_ORIGINAL_STATUS = "Awaiting check payment";
+    private static final String ORDER_FOUR_UPDATED_STATUS = "Awaiting bank wire payment";
+
+    private static final OrderSummary ORDER_SUMMARY_1 = new OrderSummary("1", "XKBKNABJK", "J. DOE", "€68.20", "Canceled");
+    private static final OrderSummary ORDER_SUMMARY_2 = new OrderSummary("2", "OHSATSERP", "J. DOE", "€169.90", ORDER_TWO_STATUS);
+    private static final OrderSummary ORDER_SUMMARY_3 = new OrderSummary("3", "UOYEVOLI", "J. DOE", "€21.30", "Payment error");
+
 
     @Test
     @DisplayName("BO-ORD-01 - Orders list structure and filtering.")
@@ -30,53 +36,80 @@ class OrdersTest extends BaseTest {
                 .openOrders()
                 .clearFilters()
                 .checkStructure();
-        try {
-            orders.verifyDemoOrderCount(DEMO_ORDER_COUNT);
-            List<OrdersPage.OrderSummary> summaries = orders.readOrdersById("1", "2", "3");
-            String orderTwoStatus = summaries.get(1).status();
-            Assertions.assertEquals("1", summaries.get(0).id(), "First predefined order should have ID 1");
-            Assertions.assertEquals("2", summaries.get(1).id(), "Second predefined order should have ID 2");
-            Assertions.assertEquals("3", summaries.get(2).id(), "Third predefined order should have ID 3");
 
-            orders.filterById("1").verifyOnlyOrderVisible("1");
-            orders.clearFilters().filterByStatus(orderTwoStatus).verifyOrderVisible("2");
-            orders.clearFilters().openOrderById("3").verifyLoaded();
-        } finally {
-            new DashboardPage(page, "en").openOrders().clearFilters();
-        }
+        orders.sortByIdDescending(); // ensure that predefined orders are shown on the screen
+        // verify that the predefined demo orders are present and have the expected summary data
+        List<OrdersPage.OrderSummary> summaries = List.of(
+                orders.readOrderById("1"),
+                orders.readOrderById("2"),
+                orders.readOrderById("3"));
+        Assertions.assertEquals(ORDER_SUMMARY_1, summaries.get(0), "Order 1 summary should match the predefined demo data");
+        Assertions.assertEquals(ORDER_SUMMARY_2, summaries.get(1), "Order 2 summary should match the predefined demo data");
+        Assertions.assertEquals(ORDER_SUMMARY_3, summaries.get(2), "Order 3 summary should match the predefined demo data");
+
+        // verify that filtering by order ID and status works as expected
+        orders.filterById("1").verifyOnlyOrderVisible("1");
+
+        // verify that filtering by status works as expected
+        orders.clearFilters()
+                .sortByIdDescending()
+                .filterByStatus(ORDER_TWO_STATUS)
+                .verifyAllVisibleOrdersHaveStatus(ORDER_TWO_STATUS)
+                .verifyOrderVisible("2");
+
+        // verify that opening an order from the list works as expected
+        orders.clearFilters()
+                .sortByIdDescending()
+                .openOrderById("3")
+                .verifyLoaded()
+                .checkStructure();
+//        new DashboardPage(page, "en").openOrders().clearFilters();
     }
 
     @Test
     @DisplayName("BO-ORD-02 - Order detail, status update and order notes.")
     void orderDetailStatusUpdateAndNotes(Page page) {
+        //login, open emo order and check that it has the predefined original status.
         OrdersPage orders = loginToBackoffice(page).openOrders().clearFilters();
         OrderDetailsPage orderFour = orders.openOrderById("4");
-        String originalStatus = orderFour.currentStatus();
-        String changedStatus = orderFour.availableStatuses().stream()
-                .filter(status -> !status.equals(originalStatus))
-                .findFirst()
-                .orElseThrow(() -> new AssertionError("Order 4 has no alternative status"));
+        Assertions.assertEquals(ORDER_FOUR_ORIGINAL_STATUS, orderFour.currentStatus(), "Order 4 should have its predefined original status");
+
         boolean statusCleanupRequired = false;
         try {
+            //check order details structure
             orderFour.checkStructure();
-            orderFour.updateStatus(changedStatus);
-            statusCleanupRequired = true;
-            orderFour.verifyStatusHistoryContains(changedStatus);
-            orderFour.updateStatus(originalStatus);
-            statusCleanupRequired = false;
-            orderFour.verifyStatusHistoryContains(originalStatus);
 
-            orders = new OrdersPage(page, "en").openOrders();
-            OrderDetailsPage orderFive = orders.openOrderById("5");
-            String suffix = UUID.randomUUID().toString();
-            orderFive.sendMessage("QA_SCENARIO_BO_ORD_02_MESSAGE_" + suffix, true)
-                    .addInternalNote("QA_SCENARIO_BO_ORD_02_NOTE_" + suffix)
-                    .verifyPrintButton();
+            //update order status and verify that the status history is updated accordingly
+            int initialHistoryCount = orderFour.statusHistoryEntryCount();
+            orderFour.updateStatus(ORDER_FOUR_UPDATED_STATUS);
+            statusCleanupRequired = true;
+            Assertions.assertEquals(ORDER_FOUR_UPDATED_STATUS, orderFour.currentStatus(), "Order 4 status should change after the update");
+            orderFour.verifyStatusHistoryEntryAdded(ORDER_FOUR_UPDATED_STATUS, initialHistoryCount);
+
+            // restore the original status
+            orderFour.updateStatus(ORDER_FOUR_ORIGINAL_STATUS);
+            statusCleanupRequired = false;
+            Assertions.assertEquals(ORDER_FOUR_ORIGINAL_STATUS, orderFour.currentStatus(), "Order 4 status should be restored");
         } finally {
-            if (statusCleanupRequired && !originalStatus.equals(orderFour.currentStatus())) {
-                orderFour.updateStatus(originalStatus);
+            if (statusCleanupRequired && !ORDER_FOUR_ORIGINAL_STATUS.equals(orderFour.currentStatus())) {
+                orderFour.updateStatus(ORDER_FOUR_ORIGINAL_STATUS);
             }
             new DashboardPage(page, "en").openOrders();
         }
+
+        // open another predefined order
+        orders = new OrdersPage(page, "en").openOrders();
+        OrderDetailsPage orderFive = orders.openOrderById("5");
+
+        // check that sending a message and adding an internal note works as expected
+        String suffix = UUID.randomUUID().toString();
+        String message = "QA_SCENARIO_BO_ORD_02_MESSAGE_" + suffix;
+        String note = "QA_SCENARIO_BO_ORD_02_NOTE_" + suffix;
+        int previousMessageCount = orderFive.messageCount();
+        orderFive.sendMessage(message)
+                .verifyMessageSent(message, previousMessageCount + 1)
+                .addInternalNote(note)
+                .verifyInternalNote(note)
+                .verifyPrintButton();
     }
 }
