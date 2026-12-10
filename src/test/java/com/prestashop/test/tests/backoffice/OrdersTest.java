@@ -84,7 +84,8 @@ class OrdersTest extends BaseTest {
             orderFour.updateStatus(ORDER_FOUR_UPDATED_STATUS);
             statusCleanupRequired = true;
             Assertions.assertEquals(ORDER_FOUR_UPDATED_STATUS, orderFour.currentStatus(), "Order 4 status should change after the update");
-            orderFour.verifyStatusHistoryEntryAdded(ORDER_FOUR_UPDATED_STATUS, initialHistoryCount);
+            Assertions.assertEquals(initialHistoryCount + 1, orderFour.statusHistoryEntryCount(),
+                    "Order 4 status history should have one more entry after the update");
 
             // restore the original status
             orderFour.updateStatus(ORDER_FOUR_ORIGINAL_STATUS);

@@ -5,7 +5,6 @@ import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.SelectOption;
 import com.prestashop.test.base.AllureArtifacts;
 import com.prestashop.test.data.Texts;
-import org.assertj.core.api.Assertions;
 
 import java.util.regex.Pattern;
 
@@ -32,6 +31,7 @@ public class OrderDetailsPage extends BaseBackofficePage {
     private final Locator displayToCustomerControl;
     private final Locator sendMessageButton;
     private final Locator allMessagesList;
+    private final Locator orderNoteAddButton;
     private final Locator orderNoteInput;
     private final Locator orderNoteSaveButton;
     private final Locator printButton;
@@ -49,6 +49,7 @@ public class OrderDetailsPage extends BaseBackofficePage {
         displayToCustomerControl = page.locator(".form-group.row.type-checkbox");
         sendMessageButton = page.getByRole(BUTTON, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "sendMessage")));
         allMessagesList = page.getByTestId("all-messages-list");
+        orderNoteAddButton = page.locator("a.js-order-notes-toggle-btn");
         orderNoteInput = page.getByRole(TEXTBOX, new Page.GetByRoleOptions().setName(Texts.get(locale, "orderNoteInput")));
         orderNoteSaveButton = orderNoteInput
                 .locator("..").getByRole(BUTTON, new Locator.GetByRoleOptions().setName(Texts.get(locale, "save")).setExact(true));
@@ -85,18 +86,11 @@ public class OrderDetailsPage extends BaseBackofficePage {
         AllureArtifacts.screenshot(page, "Updating order status to: " + status);
         statusSelect.selectOption(new SelectOption().setLabel(status));
         historyUpdateButton.click();
-        Assertions.assertThat(currentStatus()).isEqualTo(status);
         return this;
     }
 
     public int statusHistoryEntryCount() {
         return statusHistoryRows.count();
-    }
-
-    public OrderDetailsPage verifyStatusHistoryEntryAdded(String status, int previousCount) {
-        Assertions.assertThat(statusHistoryRows.count()).isGreaterThan(previousCount);
-        Assertions.assertThat(statusHistoryRows.filter(new Locator.FilterOptions().setHasText(status)).count()).isGreaterThan(0);
-        return this;
     }
 
     public int messageCount() {
@@ -121,6 +115,9 @@ public class OrderDetailsPage extends BaseBackofficePage {
 
     public OrderDetailsPage addInternalNote(String note) {
         AllureArtifacts.screenshot(page, "Adding internal order note");
+        if (!orderNoteInput.isVisible()) {
+            orderNoteAddButton.click();
+        }
         orderNoteInput.fill(note);
         orderNoteSaveButton.click();
         return this;
