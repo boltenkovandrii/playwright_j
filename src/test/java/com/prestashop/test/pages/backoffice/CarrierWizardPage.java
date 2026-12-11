@@ -12,19 +12,22 @@ import static java.util.regex.Pattern.compile;
 
 public class CarrierWizardPage extends BaseBackofficePage {
 
-    private static final String GENERAL_SETTINGS_STEP = "#step-1";
-    private static final String SHIPPING_LOCATIONS_STEP = "#step-2";
-    private static final String SIZE_AND_GROUPS_STEP = "#step-3";
-    private static final String SUMMARY_STEP = "#step-4";
-    private static final String ZONES_TABLE = "#zones_table";
-
     private final Locator wizard;
     private final Locator pageTitle;
     private final Locator name;
     private final Locator delay;
+    private final Locator speedGradeField;
     private final Locator nextLink;
     private final Locator finishLink;
+    private final Locator generalSettingsStep;
+    private final Locator shippingLocationsStep;
+    private final Locator sizeAndGroupsStep;
+    private final Locator summaryStep;
     private final Locator requiredErrors;
+    private final Locator upperRange;
+    private final Locator summaryName;
+    private final Locator summaryZones;
+    private final Locator zonesTable;
 
     public CarrierWizardPage(Page page, String locale) {
         super(page, locale);
@@ -32,9 +35,18 @@ public class CarrierWizardPage extends BaseBackofficePage {
         pageTitle = page.locator("h1.page-title");
         name = page.locator("#name");
         delay = page.locator("#step_carrier_general input[id^='delay_']:visible");
+        speedGradeField = page.locator("#grade");
         nextLink = page.locator("#carrier_wizard .actionBar a.buttonNext");
         finishLink = page.locator("#carrier_wizard .actionBar a.buttonFinish");
-        requiredErrors = page.locator(GENERAL_SETTINGS_STEP + " .wizard_error");
+        generalSettingsStep = page.locator("#step-1");
+        shippingLocationsStep = page.locator("#step-2");
+        sizeAndGroupsStep = page.locator("#step-3");
+        summaryStep = page.locator("#step-4");
+        requiredErrors = page.locator("#step-1 .wizard_error");
+        upperRange = page.locator("#step_carrier_ranges input[name='range_sup[0]']");
+        summaryName = page.locator("#summary_name");
+        summaryZones = page.locator("#summary_zones");
+        zonesTable = page.locator("#zones_table");
     }
 
     @Override
@@ -53,8 +65,8 @@ public class CarrierWizardPage extends BaseBackofficePage {
         requiredErrors.waitFor(new Locator.WaitForOptions().setState(VISIBLE));
         assertThat(requiredErrors).containsText(Texts.get(locale, "carrierNameRequired"));
         assertThat(requiredErrors).containsText(Texts.get(locale, "carrierDelayRequired"));
-        assertThat(page.locator(GENERAL_SETTINGS_STEP)).isVisible();
-        assertThat(page.locator(SHIPPING_LOCATIONS_STEP)).isHidden();
+        assertThat(generalSettingsStep).isVisible();
+        assertThat(shippingLocationsStep).isHidden();
         return this;
     }
 
@@ -67,13 +79,13 @@ public class CarrierWizardPage extends BaseBackofficePage {
 
     public CarrierWizardPage nextToShippingLocations() {
         nextLink.click();
-        page.locator(SHIPPING_LOCATIONS_STEP).waitFor(new Locator.WaitForOptions().setState(VISIBLE));
+        shippingLocationsStep.waitFor(new Locator.WaitForOptions().setState(VISIBLE));
         return this;
     }
 
-    public CarrierWizardPage fillShippingLocations(String upperRange, String zone, String fee) {
+    public CarrierWizardPage fillShippingLocations(String upperRangeValue, String zone, String fee) {
         AllureArtifacts.screenshot(page, "Filling carrier shipping locations and costs");
-        page.locator("#step_carrier_ranges input[name='range_sup[0]']").fill(upperRange);
+        upperRange.fill(upperRangeValue);
         Locator zoneRow = zoneRow(zone);
         zoneRow.locator("input.input_zone").check();
         zoneRow.locator("input[name^='fees[']").fill(fee);
@@ -82,30 +94,30 @@ public class CarrierWizardPage extends BaseBackofficePage {
 
     public CarrierWizardPage nextToSizeAndGroups() {
         nextLink.click();
-        page.locator(SIZE_AND_GROUPS_STEP).waitFor(new Locator.WaitForOptions().setState(VISIBLE));
+        sizeAndGroupsStep.waitFor(new Locator.WaitForOptions().setState(VISIBLE));
         return this;
     }
 
     public CarrierWizardPage nextToSummary() {
         nextLink.click();
-        page.locator(SUMMARY_STEP).waitFor(new Locator.WaitForOptions().setState(VISIBLE));
+        summaryStep.waitFor(new Locator.WaitForOptions().setState(VISIBLE));
         return this;
     }
 
     public CarrierWizardPage verifySummary(String carrierName, String zone) {
         AllureArtifacts.screenshot(page, "Checking carrier summary");
-        assertThat(page.locator("#summary_name")).hasText(carrierName);
-        assertThat(page.locator("#summary_zones")).containsText(zone);
+        assertThat(summaryName).hasText(carrierName);
+        assertThat(summaryZones).containsText(zone);
         return this;
     }
 
     public String speedGrade() {
-        return page.locator("#grade").inputValue();
+        return speedGradeField.inputValue();
     }
 
     public CarrierWizardPage setSpeedGrade(String grade) {
         AllureArtifacts.screenshot(page, "Setting carrier speed grade: " + grade);
-        page.locator("#grade").fill(grade);
+        speedGradeField.fill(grade);
         return this;
     }
 
@@ -116,7 +128,7 @@ public class CarrierWizardPage extends BaseBackofficePage {
     }
 
     private Locator zoneRow(String zone) {
-        return page.locator(ZONES_TABLE + " tr.fees").filter(new Locator.FilterOptions()
+        return zonesTable.locator("tr.fees").filter(new Locator.FilterOptions()
                 .setHas(page.getByText(zone, new Page.GetByTextOptions().setExact(true))));
     }
 

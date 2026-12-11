@@ -18,6 +18,11 @@ public class CarriersPage extends BaseBackofficePage {
     private final Locator table;
     private final Locator addButton;
     private final Locator toolbarToggle;
+    private final Locator successAlerts;
+    private final Locator deleteDialog;
+    private final Locator deleteMessage;
+    private final Locator deleteConfirmButton;
+    private final Locator deleteCancelButton;
 
     public CarriersPage(Page page, String locale) {
         super(page, locale);
@@ -25,6 +30,11 @@ public class CarriersPage extends BaseBackofficePage {
         table = page.locator("#table-carrier");
         addButton = page.locator("#page-header-desc-carrier-new_carrier");
         toolbarToggle = page.locator("a.dropdown-toolbar[data-target='#toolbar-nav']");
+        successAlerts = page.locator("div.alert.alert-success");
+        deleteDialog = page.locator("#popup_container");
+        deleteMessage = page.locator("#popup_message");
+        deleteConfirmButton = page.locator("#popup_ok");
+        deleteCancelButton = page.locator("#popup_cancel");
     }
 
     @Override
@@ -63,10 +73,6 @@ public class CarriersPage extends BaseBackofficePage {
         return new CarrierWizardPage(page, locale).verifyLoaded();
     }
 
-    public boolean isCarrierVisible(String carrierName) {
-        return carrierRow(carrierName).count() > 0;
-    }
-
     public CarriersPage verifyCarrierVisible(String carrierName) {
         assertThat(carrierRow(carrierName)).isVisible();
         return this;
@@ -77,31 +83,53 @@ public class CarriersPage extends BaseBackofficePage {
         return this;
     }
 
-    public boolean deleteCarrier(String carrierName) {
-        Locator row = carrierRow(carrierName);
-        if (row.count() == 0) {
-            return false;
-        }
+    public CarriersPage verifySuccessAlert(String message) {
+        Locator alert = successAlerts.filter(new Locator.FilterOptions().setHasText(message));
+        assertThat(alert).isVisible();
+        assertThat(alert).containsText(message);
+        return this;
+    }
+
+    /**
+     * Deletes the carrier through the row's delete action and the confirmation dialog, then verifies the
+     * success message and that the carrier is no longer listed.
+     */
+    public CarriersPage deleteCarrier(String carrierName) {
         AllureArtifacts.screenshot(page, "Deleting carrier: " + carrierName);
+        Locator row = carrierRow(carrierName);
+        assertThat(row).isVisible();
         Locator dropdownToggle = row.locator("button.dropdown-toggle");
         // The responsive grid hides the dropdown toggle on narrow viewports and shows the delete link directly.
         if (dropdownToggle.isVisible()) {
             dropdownToggle.click();
         }
         row.locator("a.delete").click();
-        Locator dialog = page.locator("#popup_container");
-        dialog.waitFor(new Locator.WaitForOptions().setState(VISIBLE));
-        assertThat(page.locator("#popup_message")).containsText(Texts.get(locale, "deleteSelectedItem"));
-        assertThat(page.locator("#popup_message")).containsText(carrierName);
-        page.waitForResponse(this::isCarriersDocument, () -> page.locator("#popup_ok").click());
+        deleteDialog.waitFor(new Locator.WaitForOptions().setState(VISIBLE));
+        assertThat(deleteMessage).containsText(Texts.get(locale, "deleteSelectedItem"));
+        assertThat(deleteMessage).containsText(carrierName);
+        page.waitForResponse(this::isCarriersDocument, deleteConfirmButton::click);
         table.waitFor(new Locator.WaitForOptions().setState(VISIBLE));
-        return true;
+        return verifySuccessAlert(Texts.get(locale, "successfulDeletion")).verifyCarrierNotVisible(carrierName);
     }
 
-    public CarriersPage verifySuccessAlert(String message) {
-        Locator alert = page.locator("div.alert.alert-success").filter(new Locator.FilterOptions().setHasText(message));
-        assertThat(alert).isVisible();
-        assertThat(alert).containsText(message);
+    /**
+     * Cleanup helper: deletes the carrier only when it is still listed, using the same verified delete flow.
+     */
+    public CarriersPage deleteCarrierIfPresent(String carrierName) {
+        if (carrierRow(carrierName).count() > 0) {
+            deleteCarrier(carrierName);
+        }
+        return this;
+    }
+
+    /**
+     * Cleanup helper: dismisses a delete confirmation left open by a failed step.
+     */
+    public CarriersPage cancelDeleteDialogIfVisible() {
+        if (deleteDialog.isVisible()) {
+            AllureArtifacts.screenshot(page, "Cancelling open delete confirmation");
+            deleteCancelButton.click();
+        }
         return this;
     }
 

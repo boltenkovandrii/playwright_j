@@ -1,6 +1,5 @@
 package com.prestashop.test.tests.backoffice;
 
-import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.prestashop.test.base.BaseTest;
 import com.prestashop.test.data.Texts;
@@ -31,8 +30,9 @@ class ShippingPaymentTest extends BaseTest {
     private static final String FEE = "5";
     private static final String SPEED_GRADE = "5";
     private static final String ALTERNATIVE_SPEED_GRADE = "3";
-    private static final String COD_MODULE = "Cash on delivery (COD)";
-    private static final String CURRENCY = "Euro (EUR)";
+    private static final String COD_MODULE = Texts.get(LOCALE, "cashOnDelivery");
+    private static final String COD_TECHNICAL_NAME = "ps_cashondelivery";
+    private static final String CURRENCY = Texts.get(LOCALE, "euroCurrency");
     private static final String BANK_TRANSFER_TECHNICAL_NAME = "ps_wirepayment";
     private static final int UNIQUE_SUFFIX_LENGTH = 8;
 
@@ -69,12 +69,10 @@ class ShippingPaymentTest extends BaseTest {
 
             CarrierWizardPage reopened = carriers.openCarrierForEdit(carrierName);
             Assertions.assertEquals(updatedGrade, reopened.speedGrade(), "Updated speed grade should be displayed after reopening the carrier");
-            carriers = reopened.openCarriers();
 
-            Assertions.assertTrue(carriers.deleteCarrier(carrierName), "The created carrier should be available for deletion");
-            carriers.verifySuccessAlert(Texts.get(LOCALE, "successfulDeletion")).verifyCarrierNotVisible(carrierName);
+            reopened.openCarriers().deleteCarrier(carrierName);
         } finally {
-            removeCarrierIfPresent(page, carrierName);
+            new CarriersPage(page, LOCALE).cancelDeleteDialogIfVisible().openCarriers().deleteCarrierIfPresent(carrierName);
         }
     }
 
@@ -86,15 +84,19 @@ class ShippingPaymentTest extends BaseTest {
         Assertions.assertTrue(modules.isEnabled(COD_MODULE), "Cash on delivery module should be enabled before the test");
 
         try {
-            modules.toggle(COD_MODULE, actionNotification(Texts.get(LOCALE, "disable")));
+            modules.toggleAndVerifyNotification(COD_MODULE, COD_TECHNICAL_NAME);
             modules.search(COD_MODULE);
             Assertions.assertFalse(modules.isEnabled(COD_MODULE), "Cash on delivery module should be disabled");
 
-            modules.toggle(COD_MODULE, actionNotification(Texts.get(LOCALE, "enable")));
+            modules.toggleAndVerifyNotification(COD_MODULE, COD_TECHNICAL_NAME);
             modules.search(COD_MODULE);
             Assertions.assertTrue(modules.isEnabled(COD_MODULE), "Cash on delivery module should be enabled again");
         } finally {
-            ensureModuleEnabled(page, COD_MODULE);
+            ModuleManagerPage restored = new ModuleManagerPage(page, LOCALE)
+                    .refreshIfConfirmationRemains()
+                    .openModuleManager()
+                    .ensureEnabled(COD_MODULE);
+            Assertions.assertTrue(restored.isEnabled(COD_MODULE), "Cash on delivery module should be enabled after cleanup");
         }
 
         PaymentPreferencesPage preferences = new PaymentPreferencesPage(page, LOCALE).openPaymentPreferences();
@@ -111,94 +113,36 @@ class ShippingPaymentTest extends BaseTest {
             Assertions.assertNotEquals(originalRestriction, preferences.currencyRestrictionChecked(CURRENCY, BANK_TRANSFER_TECHNICAL_NAME),
                     "Changed Bank transfer currency restriction should persist after reload");
         } finally {
-            restoreCurrencyRestriction(page, originalRestriction);
+            PaymentPreferencesPage restored = new PaymentPreferencesPage(page, LOCALE)
+                    .openPaymentPreferences()
+                    .ensureCurrencyRestriction(CURRENCY, BANK_TRANSFER_TECHNICAL_NAME, originalRestriction);
+            Assertions.assertEquals(originalRestriction, restored.currencyRestrictionChecked(CURRENCY, BANK_TRANSFER_TECHNICAL_NAME),
+                    "Bank transfer currency restriction should be restored to its original state");
         }
 
         BankTransferConfigPage bankTransfer = new BankTransferConfigPage(page, LOCALE).openBankTransferConfiguration();
         String originalOwner = bankTransfer.accountOwner();
         String originalDetails = bankTransfer.accountDetails();
         String originalAddress = bankTransfer.bankAddress();
-        assertBankTransferPrecondition(bankTransfer);
+        bankTransfer.verifyAccountFieldsNotEmpty();
         try {
             String suffix = uniqueSuffix();
             String owner = "QA_SCENARIO_Owner_" + suffix;
             String details = "QA_SCENARIO_Details_" + suffix;
             String address = "QA_SCENARIO_Address_" + suffix;
 
-            bankTransfer.setAccountFields(owner, details, address)
-                    .save()
-                    .verifySettingsUpdated();
-            bankTransfer.reload();
+            bankTransfer.setAccountFields(owner, details, address).save().verifySettingsUpdated().reload();
             Assertions.assertEquals(owner, bankTransfer.accountOwner(), "Changed account owner should be displayed after reload");
             Assertions.assertEquals(details, bankTransfer.accountDetails(), "Changed account details should be displayed after reload");
             Assertions.assertEquals(address, bankTransfer.bankAddress(), "Changed bank address should be displayed after reload");
         } finally {
-            restoreBankTransferFields(page, originalOwner, originalDetails, originalAddress);
+            BankTransferConfigPage restored = new BankTransferConfigPage(page, LOCALE)
+                    .openBankTransferConfiguration()
+                    .restoreAccountFields(originalOwner, originalDetails, originalAddress);
+            Assertions.assertEquals(originalOwner, restored.accountOwner(), "Bank transfer account owner should be restored");
+            Assertions.assertEquals(originalDetails, restored.accountDetails(), "Bank transfer account details should be restored");
+            Assertions.assertEquals(originalAddress, restored.bankAddress(), "Bank transfer bank address should be restored");
         }
-    }
-
-    private void assertBankTransferPrecondition(BankTransferConfigPage bankTransfer) {
-        // The AUT rejects empty values for these required Bank transfer fields, so the recorded
-        // baseline must be non-empty for the test to restore it. A previous investigation run on
-        // the local demo filled these fields with QA_SCENARIO_ values.
-        Assertions.assertFalse(bankTransfer.accountOwner().isBlank(), "Bank transfer account owner precondition should be non-empty");
-        Assertions.assertFalse(bankTransfer.accountDetails().isBlank(), "Bank transfer account details precondition should be non-empty");
-        Assertions.assertFalse(bankTransfer.bankAddress().isBlank(), "Bank transfer bank address precondition should be non-empty");
-    }
-
-    private void removeCarrierIfPresent(Page page, String carrierName) {
-        Locator dialog = page.locator("#popup_container");
-        if (dialog.isVisible()) {
-            page.locator("#popup_cancel").click();
-        }
-        CarriersPage carriers = new CarriersPage(page, LOCALE).openCarriers();
-        if (carriers.isCarrierVisible(carrierName) && carriers.deleteCarrier(carrierName)) {
-            carriers.verifySuccessAlert(Texts.get(LOCALE, "successfulDeletion")).verifyCarrierNotVisible(carrierName);
-        }
-    }
-
-    private void ensureModuleEnabled(Page page, String moduleName) {
-        Locator dialog = page.locator("div[role='dialog'][aria-modal=true]");
-        if (dialog.isVisible()) {
-            page.reload();
-        }
-        ModuleManagerPage modules = new ModuleManagerPage(page, LOCALE).openModuleManager();
-        modules.search(moduleName);
-        if (!modules.isEnabled(moduleName)) {
-            modules.toggle(moduleName);
-            modules.search(moduleName);
-        }
-        Assertions.assertTrue(modules.isEnabled(moduleName), moduleName + " should be enabled after cleanup");
-    }
-
-    private void restoreCurrencyRestriction(Page page, boolean originalRestriction) {
-        PaymentPreferencesPage preferences = new PaymentPreferencesPage(page, LOCALE).openPaymentPreferences();
-        if (preferences.currencyRestrictionChecked(CURRENCY, BANK_TRANSFER_TECHNICAL_NAME) != originalRestriction) {
-            preferences.toggleCurrencyRestriction(CURRENCY, BANK_TRANSFER_TECHNICAL_NAME)
-                    .saveCurrencyRestrictions()
-                    .verifySuccessAlert();
-        }
-        preferences.reload();
-        Assertions.assertEquals(originalRestriction,
-                preferences.currencyRestrictionChecked(CURRENCY, BANK_TRANSFER_TECHNICAL_NAME),
-                "Bank transfer currency restriction should be restored to its original state");
-    }
-
-    private void restoreBankTransferFields(Page page, String owner, String details, String address) {
-        BankTransferConfigPage bankTransfer = new BankTransferConfigPage(page, LOCALE).openBankTransferConfiguration();
-        if (!bankTransfer.hasAccountFields(owner, details, address)) {
-            bankTransfer.setAccountFields(owner, details, address)
-                    .save()
-                    .verifySettingsUpdated();
-        }
-        bankTransfer.reload();
-        Assertions.assertEquals(owner, bankTransfer.accountOwner(), "Bank transfer account owner should be restored");
-        Assertions.assertEquals(details, bankTransfer.accountDetails(), "Bank transfer account details should be restored");
-        Assertions.assertEquals(address, bankTransfer.bankAddress(), "Bank transfer bank address should be restored");
-    }
-
-    private String actionNotification(String action) {
-        return Texts.get(LOCALE, "moduleActionSucceeded").formatted(action, Texts.get(LOCALE, "codModuleTechnicalName"));
     }
 
     private String uniqueSuffix() {

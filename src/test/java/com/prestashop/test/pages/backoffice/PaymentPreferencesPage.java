@@ -14,11 +14,29 @@ import static java.util.regex.Pattern.compile;
 public class PaymentPreferencesPage extends BaseBackofficePage {
 
     private final Locator heading;
+    private final Locator currencySection;
+    private final Locator groupSection;
+    private final Locator countrySection;
+    private final Locator carrierSection;
+    private final Locator currencySaveButton;
+    private final Locator groupSaveButton;
+    private final Locator countrySaveButton;
+    private final Locator carrierSaveButton;
+    private final Locator successNotification;
 
     public PaymentPreferencesPage(Page page, String locale) {
         super(page, locale);
-        heading = page.getByRole(HEADING, new Page.GetByRoleOptions()
-                .setName(Texts.get(this.locale, "preferences")).setLevel(1));
+        heading = page.getByRole(HEADING, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "preferences")).setLevel(1));
+        currencySection = restrictionSection(Texts.get(this.locale, "currencyRestrictions"));
+        groupSection = restrictionSection(Texts.get(this.locale, "groupRestrictions"));
+        countrySection = restrictionSection(Texts.get(this.locale, "countryRestrictions"));
+        carrierSection = restrictionSection(Texts.get(this.locale, "carrierRestrictions"));
+        currencySaveButton = page.locator("#form-currency-restrictions-save-button");
+        groupSaveButton = page.locator("#form-group-restrictions-save-button");
+        countrySaveButton = page.locator("#form-country-restrictions-save-button");
+        carrierSaveButton = page.locator("#form-carrier-restrictions-save-button");
+        successNotification = page.locator("div[role='alert'].alert-success")
+                .filter(new Locator.FilterOptions().setHasText(Texts.get(this.locale, "successfulUpdate")));
     }
 
     @Override
@@ -26,17 +44,17 @@ public class PaymentPreferencesPage extends BaseBackofficePage {
         super.verifyLoaded();
         assertThat(page).hasURL(compile(".*/improve/payment/preferences.*"));
         assertThat(heading).isVisible();
-        assertThat(restrictionSection(Texts.get(locale, "currencyRestrictions"))).isVisible();
+        assertThat(currencySection).isVisible();
         return this;
     }
 
     public PaymentPreferencesPage checkStructure() {
         AllureArtifacts.screenshot(page, "Checking payment preferences structure");
         assertThat(heading).isVisible();
-        verifyRestrictionSection("currencyRestrictions", "form-currency-restrictions-save-button");
-        verifyRestrictionSection("groupRestrictions", "form-group-restrictions-save-button");
-        verifyRestrictionSection("countryRestrictions", "form-country-restrictions-save-button");
-        verifyRestrictionSection("carrierRestrictions", "form-carrier-restrictions-save-button");
+        verifyRestrictionSection(currencySection, currencySaveButton);
+        verifyRestrictionSection(groupSection, groupSaveButton);
+        verifyRestrictionSection(countrySection, countrySaveButton);
+        verifyRestrictionSection(carrierSection, carrierSaveButton);
         return this;
     }
 
@@ -54,15 +72,14 @@ public class PaymentPreferencesPage extends BaseBackofficePage {
 
     public PaymentPreferencesPage saveCurrencyRestrictions() {
         AllureArtifacts.screenshot(page, "Saving currency restrictions");
-        page.waitForResponse(this::isPreferencesDocument, () -> page.locator("#form-currency-restrictions-save-button").click());
+        page.waitForResponse(this::isPreferencesDocument, currencySaveButton::click);
         page.waitForLoadState();
         return verifyLoaded();
     }
 
     public PaymentPreferencesPage verifySuccessAlert() {
-        Locator alert = page.locator("div[role='alert'].alert-success").filter(new Locator.FilterOptions().setHasText(Texts.get(locale, "successfulUpdate")));
-        assertThat(alert).isVisible();
-        assertThat(alert).containsText(Texts.get(locale, "successfulUpdate"));
+        assertThat(successNotification).isVisible();
+        assertThat(successNotification).containsText(Texts.get(locale, "successfulUpdate"));
         return this;
     }
 
@@ -71,11 +88,23 @@ public class PaymentPreferencesPage extends BaseBackofficePage {
         return verifyLoaded();
     }
 
-    private void verifyRestrictionSection(String textKey, String saveButtonId) {
-        Locator section = restrictionSection(Texts.get(locale, textKey));
+    /**
+     * Cleanup helper: sets the restriction to the given state, saves only when it differs, and reloads the page.
+     */
+    public PaymentPreferencesPage ensureCurrencyRestriction(String currency, String moduleTechnicalName, boolean checked) {
+        if (currencyRestrictionChecked(currency, moduleTechnicalName) != checked) {
+            toggleCurrencyRestriction(currency, moduleTechnicalName)
+                    .saveCurrencyRestrictions()
+                    .verifySuccessAlert();
+        }
+        return reload();
+    }
+
+    private void verifyRestrictionSection(Locator section, Locator saveButton) {
         assertThat(section).isVisible();
-        assertThat(section.getByRole(COLUMNHEADER, new Locator.GetByRoleOptions().setName(Texts.get(locale, "bankTransfer")).setExact(true))).isVisible();
-        assertThat(page.locator("#" + saveButtonId)).isVisible();
+        assertThat(section.getByRole(COLUMNHEADER, new Locator.GetByRoleOptions().setName(Texts.get(locale, "bankTransfer")).setExact(true)))
+                .isVisible();
+        assertThat(saveButton).isVisible();
     }
 
     private Locator restrictionSection(String headingText) {
@@ -84,8 +113,7 @@ public class PaymentPreferencesPage extends BaseBackofficePage {
     }
 
     private Locator currencyRestriction(String currency, String moduleTechnicalName) {
-        Locator row = restrictionSection(Texts.get(locale, "currencyRestrictions")).locator("tbody tr")
-                .filter(new Locator.FilterOptions().setHasText(currency));
+        Locator row = currencySection.locator("tbody tr").filter(new Locator.FilterOptions().setHasText(currency));
         return row.locator("input[name='form[currency_restrictions][" + moduleTechnicalName + "][]']");
     }
 

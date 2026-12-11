@@ -16,6 +16,7 @@ public class BankTransferConfigPage extends BaseBackofficePage {
     private final Locator detailsField;
     private final Locator addressField;
     private final Locator saveButton;
+    private final Locator settingsUpdatedNotification;
 
     public BankTransferConfigPage(Page page, String locale) {
         super(page, locale);
@@ -24,6 +25,8 @@ public class BankTransferConfigPage extends BaseBackofficePage {
         detailsField = page.locator("#BANK_WIRE_DETAILS");
         addressField = page.locator("#BANK_WIRE_ADDRESS");
         saveButton = page.locator("#module_form_submit_btn");
+        settingsUpdatedNotification = page.locator("div.module_confirmation.alert-success")
+                .filter(new Locator.FilterOptions().setHasText(Texts.get(this.locale, "moduleSettingsUpdated")));
     }
 
     @Override
@@ -51,6 +54,17 @@ public class BankTransferConfigPage extends BaseBackofficePage {
         return owner.equals(accountOwner()) && details.equals(accountDetails()) && address.equals(bankAddress());
     }
 
+    /**
+     * Precondition check: the AUT rejects empty values for the three account fields, so they must hold a value before the test starts.
+     */
+    public BankTransferConfigPage verifyAccountFieldsNotEmpty() {
+        AllureArtifacts.screenshot(page, "Checking Bank transfer account fields are not empty");
+        assertThat(ownerField).not().hasValue("");
+        assertThat(detailsField).not().hasValue("");
+        assertThat(addressField).not().hasValue("");
+        return this;
+    }
+
     public BankTransferConfigPage setAccountFields(String owner, String details, String address) {
         AllureArtifacts.screenshot(page, "Updating Bank transfer account fields");
         ownerField.fill(owner);
@@ -67,16 +81,24 @@ public class BankTransferConfigPage extends BaseBackofficePage {
     }
 
     public BankTransferConfigPage verifySettingsUpdated() {
-        Locator notification = page.locator("div.module_confirmation.alert-success")
-                .filter(new Locator.FilterOptions().setHasText(Texts.get(locale, "moduleSettingsUpdated")));
-        assertThat(notification).isVisible();
-        assertThat(notification).containsText(Texts.get(locale, "moduleSettingsUpdated"));
+        assertThat(settingsUpdatedNotification).isVisible();
+        assertThat(settingsUpdatedNotification).containsText(Texts.get(locale, "moduleSettingsUpdated"));
         return this;
     }
 
     public BankTransferConfigPage reload() {
         page.reload();
         return verifyLoaded();
+    }
+
+    /**
+     * Cleanup helper: writes the recorded account values back when they differ, then reloads the page.
+     */
+    public BankTransferConfigPage restoreAccountFields(String owner, String details, String address) {
+        if (!hasAccountFields(owner, details, address)) {
+            setAccountFields(owner, details, address).save().verifySettingsUpdated();
+        }
+        return reload();
     }
 
     private boolean isConfigurationDocument(Response response) {
