@@ -4,6 +4,7 @@ import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Response;
 import com.prestashop.test.base.AllureArtifacts;
+import com.prestashop.test.data.BackofficeModule;
 import com.prestashop.test.data.Texts;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
@@ -58,13 +59,13 @@ public class PaymentPreferencesPage extends BaseBackofficePage {
         return this;
     }
 
-    public boolean currencyRestrictionChecked(String currency, String moduleTechnicalName) {
-        return currencyRestriction(currency, moduleTechnicalName).isChecked();
+    public boolean currencyRestrictionChecked(String currency, BackofficeModule module) {
+        return currencyRestriction(currency, module).isChecked();
     }
 
-    public PaymentPreferencesPage toggleCurrencyRestriction(String currency, String moduleTechnicalName) {
-        AllureArtifacts.screenshot(page, "Toggling " + moduleTechnicalName + " restriction for " + currency);
-        currencyRestriction(currency, moduleTechnicalName)
+    public PaymentPreferencesPage toggleCurrencyRestriction(String currency, BackofficeModule module) {
+        AllureArtifacts.screenshot(page, "Toggling " + module.technicalName() + " restriction for " + currency);
+        currencyRestriction(currency, module)
                 .locator("xpath=ancestor::div[contains(@class,'md-checkbox')]")
                 .click();
         return this;
@@ -92,9 +93,9 @@ public class PaymentPreferencesPage extends BaseBackofficePage {
      * Cleanup helper: sets the restriction to the given state and saves only when it differs.
      * No reload is needed: the save response already shows the stored state, and an unchanged page was loaded from the server.
      */
-    public PaymentPreferencesPage ensureCurrencyRestriction(String currency, String moduleTechnicalName, boolean checked) {
-        if (currencyRestrictionChecked(currency, moduleTechnicalName) != checked) {
-            toggleCurrencyRestriction(currency, moduleTechnicalName)
+    public PaymentPreferencesPage ensureCurrencyRestriction(String currency, BackofficeModule module, boolean checked) {
+        if (currencyRestrictionChecked(currency, module) != checked) {
+            toggleCurrencyRestriction(currency, module)
                     .saveCurrencyRestrictions()
                     .verifySuccessAlert();
         }
@@ -103,7 +104,9 @@ public class PaymentPreferencesPage extends BaseBackofficePage {
 
     private void verifyRestrictionSection(Locator section, Locator saveButton) {
         assertThat(section).isVisible();
-        assertThat(section.getByRole(COLUMNHEADER, new Locator.GetByRoleOptions().setName(Texts.get(locale, "bankTransfer")).setExact(true)))
+        // The table header exposes only the localized module display name, which is resolved for the current locale.
+        assertThat(section.getByRole(COLUMNHEADER, new Locator.GetByRoleOptions()
+                .setName(BackofficeModule.BANK_TRANSFER.localizedName(locale)).setExact(true)))
                 .isVisible();
         assertThat(saveButton).isVisible();
     }
@@ -113,9 +116,9 @@ public class PaymentPreferencesPage extends BaseBackofficePage {
                 .setHas(page.getByRole(HEADING, new Page.GetByRoleOptions().setName(headingText).setLevel(3))));
     }
 
-    private Locator currencyRestriction(String currency, String moduleTechnicalName) {
+    private Locator currencyRestriction(String currency, BackofficeModule module) {
         Locator row = currencySection.locator("tbody tr").filter(new Locator.FilterOptions().setHasText(currency));
-        return row.locator("input[name='form[currency_restrictions][" + moduleTechnicalName + "][]']");
+        return row.locator("input[name='form[currency_restrictions][" + module.technicalName() + "][]']");
     }
 
     private boolean isPreferencesDocument(Response response) {

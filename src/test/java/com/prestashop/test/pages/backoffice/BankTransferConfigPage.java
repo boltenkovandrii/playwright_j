@@ -4,6 +4,7 @@ import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Response;
 import com.prestashop.test.base.AllureArtifacts;
+import com.prestashop.test.data.BackofficeModule;
 import com.prestashop.test.data.Texts;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
@@ -32,7 +33,7 @@ public class BankTransferConfigPage extends BaseBackofficePage {
     @Override
     public BankTransferConfigPage verifyLoaded() {
         super.verifyLoaded();
-        assertThat(page).hasURL(compile(".*configure=ps_wirepayment.*"));
+        assertThat(page).hasURL(compile(".*configure=" + BackofficeModule.BANK_TRANSFER.technicalName() + ".*"));
         assertThat(form).isVisible();
         assertThat(ownerField).isVisible();
         return this;
@@ -74,6 +75,6 @@ public class BankTransferConfigPage extends BaseBackofficePage {
     private boolean isConfigurationDocument(Response response) {
         return "document".equals(response.request().resourceType())
                 && "POST".equals(response.request().method())
-                && response.url().contains("configure=ps_wirepayment");
+                && response.url().contains("configure=" + BackofficeModule.BANK_TRANSFER.technicalName());
     }
 }

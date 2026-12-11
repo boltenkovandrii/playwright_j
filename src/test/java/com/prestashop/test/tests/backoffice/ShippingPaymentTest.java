@@ -2,6 +2,7 @@ package com.prestashop.test.tests.backoffice;
 
 import com.microsoft.playwright.Page;
 import com.prestashop.test.base.BaseTest;
+import com.prestashop.test.data.BackofficeModule;
 import com.prestashop.test.data.Texts;
 import com.prestashop.test.pages.backoffice.BankTransferConfigPage;
 import com.prestashop.test.pages.backoffice.CarrierWizardPage;
@@ -24,10 +25,7 @@ class ShippingPaymentTest extends BaseTest {
 
     private static final String LOCALE = "en";
     private static final String ZONE = "Europe";
-    private static final String COD_MODULE = Texts.get(LOCALE, "cashOnDelivery");
-    private static final String COD_TECHNICAL_NAME = "ps_cashondelivery";
     private static final String CURRENCY = Texts.get(LOCALE, "euroCurrency");
-    private static final String BANK_TRANSFER_TECHNICAL_NAME = "ps_wirepayment";
 
     @Test
     @DisplayName("BO-SHIP-01 - Shipping carriers management.")
@@ -73,43 +71,43 @@ class ShippingPaymentTest extends BaseTest {
     @DisplayName("BO-PAY-01 - Payment methods management.")
     void paymentMethods(Page page) {
         ModuleManagerPage modules = loginToBackoffice(page).openModuleManager();
-        modules.checkStructure().search(COD_MODULE);
-        Assertions.assertTrue(modules.isEnabled(COD_MODULE), "Cash on delivery module should be enabled before the test");
+        modules.checkStructure().search(BackofficeModule.CASH_ON_DELIVERY);
+        Assertions.assertTrue(modules.isEnabled(BackofficeModule.CASH_ON_DELIVERY), "Cash on delivery module should be enabled before the test");
 
         try {
-            modules.toggleAndVerifyNotification(COD_MODULE, COD_TECHNICAL_NAME);
-            modules.search(COD_MODULE);
-            Assertions.assertFalse(modules.isEnabled(COD_MODULE), "Cash on delivery module should be disabled");
+            modules.toggleAndVerifyNotification(BackofficeModule.CASH_ON_DELIVERY);
+            modules.search(BackofficeModule.CASH_ON_DELIVERY);
+            Assertions.assertFalse(modules.isEnabled(BackofficeModule.CASH_ON_DELIVERY), "Cash on delivery module should be disabled");
 
-            modules.toggleAndVerifyNotification(COD_MODULE, COD_TECHNICAL_NAME);
-            modules.search(COD_MODULE);
-            Assertions.assertTrue(modules.isEnabled(COD_MODULE), "Cash on delivery module should be enabled again");
+            modules.toggleAndVerifyNotification(BackofficeModule.CASH_ON_DELIVERY);
+            modules.search(BackofficeModule.CASH_ON_DELIVERY);
+            Assertions.assertTrue(modules.isEnabled(BackofficeModule.CASH_ON_DELIVERY), "Cash on delivery module should be enabled again");
         } finally {
             ModuleManagerPage restored = new ModuleManagerPage(page, LOCALE)
                     .refreshIfConfirmationRemains()
                     .openModuleManager()
-                    .ensureEnabled(COD_MODULE);
-            Assertions.assertTrue(restored.isEnabled(COD_MODULE), "Cash on delivery module should be enabled after cleanup");
+                    .ensureEnabled(BackofficeModule.CASH_ON_DELIVERY);
+            Assertions.assertTrue(restored.isEnabled(BackofficeModule.CASH_ON_DELIVERY), "Cash on delivery module should be enabled after cleanup");
         }
 
         PaymentPreferencesPage preferences = new PaymentPreferencesPage(page, LOCALE).openPaymentPreferences();
         preferences.checkStructure();
-        boolean originalRestriction = preferences.currencyRestrictionChecked(CURRENCY, BANK_TRANSFER_TECHNICAL_NAME);
+        boolean originalRestriction = preferences.currencyRestrictionChecked(CURRENCY, BackofficeModule.BANK_TRANSFER);
         try {
-            preferences.toggleCurrencyRestriction(CURRENCY, BANK_TRANSFER_TECHNICAL_NAME)
+            preferences.toggleCurrencyRestriction(CURRENCY, BackofficeModule.BANK_TRANSFER)
                     .saveCurrencyRestrictions()
                     .verifySuccessAlert();
-            Assertions.assertNotEquals(originalRestriction, preferences.currencyRestrictionChecked(CURRENCY, BANK_TRANSFER_TECHNICAL_NAME),
+            Assertions.assertNotEquals(originalRestriction, preferences.currencyRestrictionChecked(CURRENCY, BackofficeModule.BANK_TRANSFER),
                     "Changed Bank transfer currency restriction should be saved");
 
             preferences.reload();
-            Assertions.assertNotEquals(originalRestriction, preferences.currencyRestrictionChecked(CURRENCY, BANK_TRANSFER_TECHNICAL_NAME),
+            Assertions.assertNotEquals(originalRestriction, preferences.currencyRestrictionChecked(CURRENCY, BackofficeModule.BANK_TRANSFER),
                     "Changed Bank transfer currency restriction should persist after reload");
         } finally {
             PaymentPreferencesPage restored = new PaymentPreferencesPage(page, LOCALE)
                     .openPaymentPreferences()
-                    .ensureCurrencyRestriction(CURRENCY, BANK_TRANSFER_TECHNICAL_NAME, originalRestriction);
-            Assertions.assertEquals(originalRestriction, restored.currencyRestrictionChecked(CURRENCY, BANK_TRANSFER_TECHNICAL_NAME),
+                    .ensureCurrencyRestriction(CURRENCY, BackofficeModule.BANK_TRANSFER, originalRestriction);
+            Assertions.assertEquals(originalRestriction, restored.currencyRestrictionChecked(CURRENCY, BackofficeModule.BANK_TRANSFER),
                     "Bank transfer currency restriction should be restored to its original state");
         }
 

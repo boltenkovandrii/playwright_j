@@ -3,6 +3,7 @@ package com.prestashop.test.pages.backoffice;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.prestashop.test.components.BackofficeMenu;
+import com.prestashop.test.data.BackofficeModule;
 import com.prestashop.test.data.Texts;
 import com.prestashop.test.pages.BasePage;
 
@@ -93,8 +94,8 @@ public class BaseBackofficePage extends BasePage<BaseBackofficePage> {
 
     public BankTransferConfigPage openBankTransferConfiguration() {
         openModuleManager()
-                .search(Texts.get(locale, "bankTransfer"))
-                .openConfiguration(Texts.get(locale, "bankTransfer"));
+                .search(BackofficeModule.BANK_TRANSFER)
+                .openConfiguration(BackofficeModule.BANK_TRANSFER);
         return new BankTransferConfigPage(page, locale).verifyLoaded();
     }
 

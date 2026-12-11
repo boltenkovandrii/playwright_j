@@ -3,6 +3,7 @@ package com.prestashop.test.pages.backoffice;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.prestashop.test.base.AllureArtifacts;
+import com.prestashop.test.data.BackofficeModule;
 import com.prestashop.test.data.Texts;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
@@ -50,45 +51,45 @@ public class ModuleManagerPage extends BaseBackofficePage {
         return this;
     }
 
-    public ModuleManagerPage toggle(String moduleName) {
-        return toggle(moduleName, null);
+    public ModuleManagerPage toggle(BackofficeModule module) {
+        return toggle(module, null);
     }
 
     /**
      * Toggles the module and verifies the success notification for the action that was performed.
      */
-    public ModuleManagerPage toggleAndVerifyNotification(String moduleName, String moduleTechnicalName) {
-        String performedAction = isEnabled(moduleName) ? Texts.get(locale, "disable") : Texts.get(locale, "enable");
-        return toggle(moduleName, Texts.get(locale, "moduleActionSucceeded").formatted(performedAction, moduleTechnicalName));
+    public ModuleManagerPage toggleAndVerifyNotification(BackofficeModule module) {
+        String performedAction = isEnabled(module) ? Texts.get(locale, "disable") : Texts.get(locale, "enable");
+        return toggle(module, Texts.get(locale, "moduleActionSucceeded")
+                .formatted(performedAction, module.technicalName()));
     }
 
-    public ModuleManagerPage search(String moduleName) {
-        AllureArtifacts.screenshot(page, "Searching for module " + moduleName);
+    public ModuleManagerPage search(BackofficeModule module) {
+        AllureArtifacts.screenshot(page, "Searching for module " + module.localizedName(locale));
         clearSearch();
-        textBox.fill(moduleName);
+        textBox.fill(module.localizedName(locale));
         searchButton.click();
         return this;
     }
 
-    public ModuleManagerPage openConfiguration(String moduleName) {
-        Locator card = module(moduleName).locator("xpath=../..");
-        card.getByRole(LINK, new Locator.GetByRoleOptions().setName(Texts.get(locale, "configure"))).click();
+    public ModuleManagerPage openConfiguration(BackofficeModule module) {
+        card(module).getByRole(LINK, new Locator.GetByRoleOptions().setName(Texts.get(locale, "configure"))).click();
         return this;
     }
 
-    public boolean isEnabled(String moduleName) {
-        Locator card = module(moduleName).locator("xpath=../..");
-        return card.getByRole(BUTTON, new Locator.GetByRoleOptions().setName(Texts.get(locale, "disable"))).isVisible();
+    public boolean isEnabled(BackofficeModule module) {
+        return card(module).getByRole(BUTTON, new Locator.GetByRoleOptions().setName(Texts.get(locale, "disable")))
+                .isVisible();
     }
 
     /**
      * Cleanup helper: searches for the module and enables it through the card action when it is disabled.
      */
-    public ModuleManagerPage ensureEnabled(String moduleName) {
-        search(moduleName);
-        if (!isEnabled(moduleName)) {
-            toggle(moduleName);
-            search(moduleName);
+    public ModuleManagerPage ensureEnabled(BackofficeModule module) {
+        search(module);
+        if (!isEnabled(module)) {
+            toggle(module);
+            search(module);
         }
         return this;
     }
@@ -104,13 +105,13 @@ public class ModuleManagerPage extends BaseBackofficePage {
         return this;
     }
 
-    private ModuleManagerPage toggle(String moduleName, String expectedNotification) {
-        AllureArtifacts.screenshot(page, "Toggling module " + moduleName);
-        Locator card = module(moduleName).locator("xpath=../..");
-        String action = isEnabled(moduleName) ? Texts.get(locale, "disable") : Texts.get(locale, "enable");
+    private ModuleManagerPage toggle(BackofficeModule module, String expectedNotification) {
+        AllureArtifacts.screenshot(page, "Toggling module " + module.localizedName(locale));
+        Locator moduleCard = card(module);
+        String action = isEnabled(module) ? Texts.get(locale, "disable") : Texts.get(locale, "enable");
         String expectedAction = Texts.get(locale, "disable").equals(action) ? Texts.get(locale, "enable") : Texts.get(locale, "disable");
-        AllureArtifacts.screenshot(card, "Setting module " + moduleName + " to state: " + action);
-        card.getByRole(BUTTON, new Locator.GetByRoleOptions().setName(action)).click();
+        AllureArtifacts.screenshot(moduleCard, "Setting module " + module.localizedName(locale) + " to state: " + action);
+        moduleCard.getByRole(BUTTON, new Locator.GetByRoleOptions().setName(action)).click();
         // Disabling the module triggers a confirmation modal, so we need to handle it.
         // Note: enabling and then immediately disabling the module without re-opening the screen does not trigger opening the modal window for disable action,
         // so we need to re-open the module manager screen to restore the original state before the calling toggle() again.
@@ -124,7 +125,8 @@ public class ModuleManagerPage extends BaseBackofficePage {
         } else {
             verifyNotification(expectedNotification);
         }
-        card.getByRole(BUTTON, new Locator.GetByRoleOptions().setName(expectedAction)).waitFor(new Locator.WaitForOptions().setState(VISIBLE));
+        moduleCard.getByRole(BUTTON, new Locator.GetByRoleOptions().setName(expectedAction))
+                .waitFor(new Locator.WaitForOptions().setState(VISIBLE));
         return verifyLoaded();
     }
 
@@ -136,8 +138,11 @@ public class ModuleManagerPage extends BaseBackofficePage {
         assertThat(notification).containsText(expectedNotification);
     }
 
-    private Locator module(String moduleName) {
-        return page.getByRole(HEADING, new Page.GetByRoleOptions().setName(moduleName).setLevel(3));
+    /**
+     * The module card is identified by the technical name, so the lookup does not depend on the back office language.
+     */
+    private Locator card(BackofficeModule module) {
+        return page.locator("div.module-item[data-tech-name='" + module.technicalName() + "']");
     }
 
     private void clearSearch() {

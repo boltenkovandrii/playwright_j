@@ -2,10 +2,11 @@ package com.prestashop.test.tests.backoffice;
 
 import com.microsoft.playwright.Page;
 import com.prestashop.test.base.BaseTest;
+import com.prestashop.test.data.BackofficeModule;
+import com.prestashop.test.data.Texts;
 import com.prestashop.test.pages.backoffice.ModuleManagerPage;
 import com.prestashop.test.pages.backoffice.ThemeLogoPage;
 import com.prestashop.test.pages.storefront.HomePage;
-import com.prestashop.test.data.Texts;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
@@ -22,8 +23,8 @@ import static com.prestashop.test.helpers.BackofficeSession.loginToBackoffice;
 @DisplayName("PrestaShop back office - Modules and design")
 class ModulesDesignTest extends BaseTest {
 
-    private static final String TOGGLE_MODULE = "Theme Customization";
-    private static final String CONFIGURABLE_MODULE = "Brand list";
+    private static final BackofficeModule TOGGLE_MODULE = BackofficeModule.THEME_CUSTOMIZATION;
+    private static final BackofficeModule CONFIGURABLE_MODULE = BackofficeModule.BRAND_LIST;
     private static final Path INITIAL_LOGO = Path.of("src", "test", "resources", "logos", "initial-logo.png");
     private static final Path UPDATED_LOGO = Path.of("src", "test", "resources", "logos", "updated-logo.png");
 
@@ -52,7 +53,7 @@ class ModulesDesignTest extends BaseTest {
         }
 
         modules.search(CONFIGURABLE_MODULE).openConfiguration(CONFIGURABLE_MODULE);
-        Assertions.assertTrue(page.url().contains("ps_brandlist"), "Configurable module should open its configuration page");
+        Assertions.assertTrue(page.url().contains(CONFIGURABLE_MODULE.technicalName()), "Configurable module should open its configuration page");
     }
 
     @Test
