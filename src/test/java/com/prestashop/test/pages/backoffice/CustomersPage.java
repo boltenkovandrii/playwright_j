@@ -44,8 +44,7 @@ public class CustomersPage extends BaseBackofficePage {
 
     public CustomersPage(Page page, String locale) {
         super(page, locale);
-        heading = page.getByRole(HEADING,
-                new Page.GetByRoleOptions().setName(Texts.get(this.locale, "manageCustomers")).setLevel(1));
+        heading = page.getByRole(HEADING, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "manageCustomers")).setLevel(1));
         table = page.getByTestId("customer_grid_table");
         customersWidget = page.locator("#box-gender");
         averageAgeWidget = page.locator("#box-age");
@@ -61,10 +60,8 @@ public class CustomersPage extends BaseBackofficePage {
         optInFilter = page.locator("#customer_optin");
         registrationFromFilter = page.locator("#customer_date_add_from");
         registrationToFilter = page.locator("#customer_date_add_to");
-        searchButton = table.getByRole(BUTTON,
-                new Locator.GetByRoleOptions().setName(Texts.get(this.locale, "backofficeSearch")));
-        resetButton = table.getByRole(BUTTON,
-                new Locator.GetByRoleOptions().setName(Texts.get(this.locale, "reset")));
+        searchButton = table.getByRole(BUTTON, new Locator.GetByRoleOptions().setName(Texts.get(this.locale, "backofficeSearch")));
+        resetButton = table.getByRole(BUTTON, new Locator.GetByRoleOptions().setName(Texts.get(this.locale, "reset")));
     }
 
     @Override
@@ -184,6 +181,7 @@ public class CustomersPage extends BaseBackofficePage {
         if (!resetButton.isVisible()) {
             return this;
         }
+        resetButton.hover(); // tooltip from 'edit' button can cover the reset button and prevent clicking it, so we hover over the reset button to hide the tooltip.
         page.waitForResponse(this::isCustomersDocument, resetButton::click);
         table.waitFor(new Locator.WaitForOptions().setState(VISIBLE));
         return this;

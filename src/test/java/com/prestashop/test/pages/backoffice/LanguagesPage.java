@@ -58,7 +58,7 @@ public class LanguagesPage extends LocalizationAbstractPage {
     }
 
     private void verifyAddNewLanguageAction() {
-        if (page.viewportSize() == null || page.viewportSize().width >= BasePage.TABLET) {
+        if (page.viewportSize() == null || page.viewportSize().width >= BasePage.BOOTSTRAP_MD) {
             assertThat(addNewLanguage).isVisible();
         } else {
             AllureArtifacts.screenshot(page, "Opening floating add menu for Add new language");

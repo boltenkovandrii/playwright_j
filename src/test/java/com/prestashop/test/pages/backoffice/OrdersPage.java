@@ -106,6 +106,7 @@ public class OrdersPage extends BaseBackofficePage {
         if (resetButton.count() == 0 || !resetButton.isVisible()) {
             return this;
         }
+        resetButton.hover(); // tooltip from 'view' button can cover the reset button and prevent clicking it, so we hover over the reset button to hide the tooltip.
         page.waitForResponse(this::isOrdersDocument, resetButton::click);
         table.waitFor(new Locator.WaitForOptions().setState(VISIBLE));
         return this;

@@ -63,7 +63,6 @@ class OrdersTest extends BaseTest {
                 .openOrderById("3")
                 .verifyLoaded()
                 .checkStructure();
-//        new DashboardPage(page, "en").openOrders().clearFilters();
     }
 
     @Test
