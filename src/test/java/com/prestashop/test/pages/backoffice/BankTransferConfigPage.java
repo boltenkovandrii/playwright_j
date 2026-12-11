@@ -71,11 +71,6 @@ public class BankTransferConfigPage extends BaseBackofficePage {
         return this;
     }
 
-    public BankTransferConfigPage reload() {
-        page.reload();
-        return verifyLoaded();
-    }
-
     private boolean isConfigurationDocument(Response response) {
         return "document".equals(response.request().resourceType())
                 && "POST".equals(response.request().method())

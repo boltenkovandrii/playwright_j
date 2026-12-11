@@ -89,7 +89,8 @@ public class PaymentPreferencesPage extends BaseBackofficePage {
     }
 
     /**
-     * Cleanup helper: sets the restriction to the given state, saves only when it differs, and reloads the page.
+     * Cleanup helper: sets the restriction to the given state and saves only when it differs.
+     * No reload is needed: the save response already shows the stored state, and an unchanged page was loaded from the server.
      */
     public PaymentPreferencesPage ensureCurrencyRestriction(String currency, String moduleTechnicalName, boolean checked) {
         if (currencyRestrictionChecked(currency, moduleTechnicalName) != checked) {
@@ -97,7 +98,7 @@ public class PaymentPreferencesPage extends BaseBackofficePage {
                     .saveCurrencyRestrictions()
                     .verifySuccessAlert();
         }
-        return reload();
+        return this;
     }
 
     private void verifyRestrictionSection(Locator section, Locator saveButton) {

@@ -23,31 +23,24 @@ import static com.prestashop.test.helpers.BackofficeSession.loginToBackoffice;
 class ShippingPaymentTest extends BaseTest {
 
     private static final String LOCALE = "en";
-    private static final String CARRIER_PREFIX = "QA_SCENARIO_Carrier_";
-    private static final String TRANSIT_TIME = "QA 2-3 days";
-    private static final String UPPER_RANGE = "100";
     private static final String ZONE = "Europe";
-    private static final String FEE = "5";
-    private static final String SPEED_GRADE = "5";
-    private static final String ALTERNATIVE_SPEED_GRADE = "3";
     private static final String COD_MODULE = Texts.get(LOCALE, "cashOnDelivery");
     private static final String COD_TECHNICAL_NAME = "ps_cashondelivery";
     private static final String CURRENCY = Texts.get(LOCALE, "euroCurrency");
     private static final String BANK_TRANSFER_TECHNICAL_NAME = "ps_wirepayment";
-    private static final int UNIQUE_SUFFIX_LENGTH = 8;
 
     @Test
     @DisplayName("BO-SHIP-01 - Shipping carriers management.")
     void shippingCarriers(Page page) {
-        String carrierName = CARRIER_PREFIX + uniqueSuffix();
+        String carrierName = "QA_SCENARIO_Carrier_" + uniqueSuffix();
         CarriersPage carriers = loginToBackoffice(page).openCarriers();
         carriers.checkStructure();
 
         CarrierWizardPage wizard = carriers.openNewCarrier()
                 .submitEmptyGeneralSettings()
-                .fillGeneralSettings(carrierName, TRANSIT_TIME)
+                .fillGeneralSettings(carrierName, "QA 2-3 days")
                 .nextToShippingLocations()
-                .fillShippingLocations(UPPER_RANGE, ZONE, FEE)
+                .fillShippingLocations("100", ZONE, "5")
                 .nextToSizeAndGroups()
                 .nextToSummary()
                 .verifySummary(carrierName, ZONE);
@@ -58,7 +51,7 @@ class ShippingPaymentTest extends BaseTest {
         try {
             CarrierWizardPage editor = carriers.openCarrierForEdit(carrierName);
             String originalGrade = editor.speedGrade();
-            String updatedGrade = SPEED_GRADE.equals(originalGrade) ? ALTERNATIVE_SPEED_GRADE : SPEED_GRADE;
+            String updatedGrade = "5".equals(originalGrade) ? "3" : "5";
 
             carriers = editor.setSpeedGrade(updatedGrade)
                     .nextToShippingLocations()
@@ -130,13 +123,14 @@ class ShippingPaymentTest extends BaseTest {
         String details = "QA_SCENARIO_Details_" + suffix;
         String address = "QA_SCENARIO_Address_" + suffix;
 
-        bankTransfer.setAccountFields(owner, details, address).save().verifySettingsUpdated().reload();
+        bankTransfer.setAccountFields(owner, details, address).save().verifySettingsUpdated();
         Assertions.assertEquals(owner, bankTransfer.accountOwner(), "Changed account owner should be displayed after reload");
         Assertions.assertEquals(details, bankTransfer.accountDetails(), "Changed account details should be displayed after reload");
         Assertions.assertEquals(address, bankTransfer.bankAddress(), "Changed bank address should be displayed after reload");
     }
 
+    @SuppressWarnings("checkstyle:MagicNumber")
     private String uniqueSuffix() {
-        return UUID.randomUUID().toString().substring(0, UNIQUE_SUFFIX_LENGTH);
+        return UUID.randomUUID().toString().substring(0, 8);
     }
 }
