@@ -239,6 +239,14 @@ public class BackofficeMenu {
         openMenuItem(MODULES_MENU, MODULE_MANAGER_ITEM);
     }
 
+    public void openCarriers() {
+        openMenuItem(SHIPPING_MENU, CARRIERS_ITEM);
+    }
+
+    public void openPaymentPreferences() {
+        openMenuItem(PAYMENT_MENU, PAYMENT_PREFERENCES_ITEM);
+    }
+
     public void openThemeLogo() {
         openMenuItem(DESIGN_MENU, THEME_LOGO_ITEM);
     }

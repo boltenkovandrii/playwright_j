@@ -57,6 +57,7 @@ Verify that the preconfigured payment module can be disabled and enabled again, 
 - The user is logged in.
 - The preconfigured "Cash on delivery (COD)" module is installed, available in the Payment category of Module Manager, and expected to be enabled.
 - The preconfigured "Bank transfer" module is installed and available for configuration.
+- The "Account owner", "Account details" and "Bank address" fields of the "Bank transfer" module are non-empty. The AUT rejects empty values for these required fields, so a non-empty baseline is required to record and restore them.
 - No other test is changing global payment restrictions or Bank transfer configuration.
 - No other tests are using the same payment modules at the moment (including tests which create orders with this payment module).
 
@@ -95,5 +96,6 @@ Verify that the preconfigured payment module can be disabled and enabled again, 
 - State change: temporarily changes global COD module state, payment restrictions and Bank transfer account details; these settings affect checkout and payment instructions.
 - Cleanup: leave COD enabled, and restore the Bank transfer/Euro (EUR) restriction and all three Bank transfer account fields to their recorded values.
 - Parallel execution: payment configuration is global shared state and affects checkout; run with exclusive access.
+- Observed AUT behaviour: the "Account owner", "Account details" and "Bank address" fields are required and the module rejects empty values on save. The local demo baseline used for these tests currently contains `QA_SCENARIO_` values from an earlier investigation run. The test asserts the non-empty precondition, records the current values and restores exactly those values, so the exact baseline is not assumed.
 - Mobile: open the back-office navigation with the hamburger control, expand Improve, then select Modules or Payment and the required submenu. The Preferences sections are stacked vertically on a narrow viewport; scroll to each section and use its own Save button. Use the visible COD card controls to disable and then enable the module; do not rely on desktop-only hover actions.
 - Observed AUT behaviour: the Module Manager is the screen containing module enable/disable controls; Payment Methods shows active modules and configuration links. Currency, group, country and carrier restrictions are on Payment > Preferences.

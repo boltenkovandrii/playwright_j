@@ -81,6 +81,23 @@ public class BaseBackofficePage extends BasePage<BaseBackofficePage> {
         return new ModuleManagerPage(page, locale).verifyLoaded();
     }
 
+    public CarriersPage openCarriers() {
+        menu.openCarriers();
+        return new CarriersPage(page, locale).verifyLoaded();
+    }
+
+    public PaymentPreferencesPage openPaymentPreferences() {
+        menu.openPaymentPreferences();
+        return new PaymentPreferencesPage(page, locale).verifyLoaded();
+    }
+
+    public BankTransferConfigPage openBankTransferConfiguration() {
+        openModuleManager()
+                .search(Texts.get(locale, "bankTransfer"))
+                .openConfiguration(Texts.get(locale, "bankTransfer"));
+        return new BankTransferConfigPage(page, locale).verifyLoaded();
+    }
+
     public ThemeLogoPage openThemeLogo() {
         menu.openThemeLogo();
         return new ThemeLogoPage(page, locale).verifyLoaded();
