@@ -181,7 +181,8 @@ public class CustomersPage extends BaseBackofficePage {
         if (!resetButton.isVisible()) {
             return this;
         }
-        resetButton.hover(); // tooltip from 'edit' button can cover the reset button and prevent clicking it, so we hover over the reset button to hide the tooltip.
+        // tooltip from 'edit' button can cover the reset button and prevent clicking it, so we hover over the reset button to hide the tooltip.
+        resetButton.hover();
         page.waitForResponse(this::isCustomersDocument, resetButton::click);
         table.waitFor(new Locator.WaitForOptions().setState(VISIBLE));
         return this;
