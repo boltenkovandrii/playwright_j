@@ -57,7 +57,7 @@ Verify that the preconfigured payment module can be disabled and enabled again, 
 - The user is logged in.
 - The preconfigured "Cash on delivery (COD)" module is installed, available in the Payment category of Module Manager, and expected to be enabled.
 - The preconfigured "Bank transfer" module is installed and available for configuration.
-- The "Account owner", "Account details" and "Bank address" fields of the "Bank transfer" module are non-empty. The AUT rejects empty values for these required fields, so a non-empty baseline is required to record and restore them.
+- The "Account owner", "Account details" and "Bank address" fields of the "Bank transfer" module may be empty (clean environment) or may already contain values written by a previous run. No particular values are required.
 - No other test is changing global payment restrictions or Bank transfer configuration.
 - No other tests are using the same payment modules at the moment (including tests which create orders with this payment module).
 
@@ -78,10 +78,10 @@ Verify that the preconfigured payment module can be disabled and enabled again, 
 13. Observe the success notification, reload the page, and verify that the changed checked/unchecked state persists.
 14. Restore the original Bank transfer/Euro (EUR) state and save. Reload the page and verify that the original state is restored.
 15. Navigate to Improve > Modules, locate "Bank transfer" in the Payment category, and click "Configure".
-16. Record the original values of the required fields "Account owner", "Account details" and "Bank address".
-17. Replace those three values with unique `QA_SCENARIO_` values, click the form's "Save", and observe the success notification.
-18. Reload the configuration page and verify that the three changed values are displayed.
-19. Restore the recorded values in "Account owner", "Account details" and "Bank address", save, and verify after reloading that the original values are displayed.
+16. Observe the current values of "Account owner", "Account details" and "Bank address". They may be empty or hold values from a previous run; they are not used afterwards.
+17. Replace those three values with new unique `QA_SCENARIO_` values for this run, click the form's "Save", and observe the success notification.
+18. Reload the configuration page and verify that the three new values are displayed.
+19. Do not restore the previous values. The AUT rejects empty values, so the original state cannot be reinstated (see Notes).
 
 **Expected result**
 
@@ -89,13 +89,14 @@ Verify that the preconfigured payment module can be disabled and enabled again, 
 - The Payment Methods page lists active payment modules; it is not the page used for enabling or disabling modules in this scenario.
 - Payment restrictions are available under Improve > Payment > Preferences in separate currency, group, country and carrier sections.
 - The Bank transfer/Euro (EUR) restriction can be changed, saved, observed after reload and restored.
-- The Bank transfer configuration form saves and displays the changed Account owner, Account details and Bank address values, and the original values are restored.
+- The Bank transfer configuration form saves and displays the new Account owner, Account details and Bank address values after reload. These values are intentionally not restored (see Notes).
 
 **Notes**
 
-- State change: temporarily changes global COD module state, payment restrictions and Bank transfer account details; these settings affect checkout and payment instructions.
-- Cleanup: leave COD enabled, and restore the Bank transfer/Euro (EUR) restriction and all three Bank transfer account fields to their recorded values.
+- State change: temporarily changes global COD module state and payment restrictions; the Bank transfer account details are changed and kept (see below). These settings affect checkout and payment instructions.
+- Cleanup: leave COD enabled and restore the Bank transfer/Euro (EUR) restriction to its recorded value.
+- Bank transfer account fields (intentional, no restoration): the AUT rejects empty values for "Account owner", "Account details" and "Bank address" on save (observed in an earlier investigation, client and server side). The original state may therefore be empty and cannot be reinstated through the UI. On every run the test writes new unique `QA_SCENARIO_Owner_<suffix>`, `QA_SCENARIO_Details_<suffix>` and `QA_SCENARIO_Address_<suffix>` values, saves, reloads and verifies them. The values written by the last run remain in place, and the next run overwrites them. The test does not read or reuse them.
+- Impact on other tests: no other test reads or asserts these Bank transfer account fields. A full default regression run after this change showed no failure caused by these values; the only first-attempt failure was an intermittent timing failure in BO-CS-01, which passed on retry and when run alone.
 - Parallel execution: payment configuration is global shared state and affects checkout; run with exclusive access.
-- Observed AUT behaviour: the "Account owner", "Account details" and "Bank address" fields are required and the module rejects empty values on save. The local demo baseline used for these tests currently contains `QA_SCENARIO_` values from an earlier investigation run. The test asserts the non-empty precondition, records the current values and restores exactly those values, so the exact baseline is not assumed.
 - Mobile: open the back-office navigation with the hamburger control, expand Improve, then select Modules or Payment and the required submenu. The Preferences sections are stacked vertically on a narrow viewport; scroll to each section and use its own Save button. Use the visible COD card controls to disable and then enable the module; do not rely on desktop-only hover actions.
 - Observed AUT behaviour: the Module Manager is the screen containing module enable/disable controls; Payment Methods shows active modules and configuration links. Currency, group, country and carrier restrictions are on Payment > Preferences.

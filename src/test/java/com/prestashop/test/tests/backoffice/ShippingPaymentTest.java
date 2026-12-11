@@ -120,29 +120,20 @@ class ShippingPaymentTest extends BaseTest {
                     "Bank transfer currency restriction should be restored to its original state");
         }
 
+        // Bank transfer account fields are updated with new unique values on every run and are NOT restored afterwards.
+        // The AUT rejects empty values for these required fields, so the original (possibly empty) state cannot be reinstated.
+        // The fields may be empty (clean environment) or hold values written by a previous run; both cases are handled the same way:
+        // write new values, save, reload and verify that the new values are displayed.
         BankTransferConfigPage bankTransfer = new BankTransferConfigPage(page, LOCALE).openBankTransferConfiguration();
-        String originalOwner = bankTransfer.accountOwner();
-        String originalDetails = bankTransfer.accountDetails();
-        String originalAddress = bankTransfer.bankAddress();
-        bankTransfer.verifyAccountFieldsNotEmpty();
-        try {
-            String suffix = uniqueSuffix();
-            String owner = "QA_SCENARIO_Owner_" + suffix;
-            String details = "QA_SCENARIO_Details_" + suffix;
-            String address = "QA_SCENARIO_Address_" + suffix;
+        String suffix = uniqueSuffix();
+        String owner = "QA_SCENARIO_Owner_" + suffix;
+        String details = "QA_SCENARIO_Details_" + suffix;
+        String address = "QA_SCENARIO_Address_" + suffix;
 
-            bankTransfer.setAccountFields(owner, details, address).save().verifySettingsUpdated().reload();
-            Assertions.assertEquals(owner, bankTransfer.accountOwner(), "Changed account owner should be displayed after reload");
-            Assertions.assertEquals(details, bankTransfer.accountDetails(), "Changed account details should be displayed after reload");
-            Assertions.assertEquals(address, bankTransfer.bankAddress(), "Changed bank address should be displayed after reload");
-        } finally {
-            BankTransferConfigPage restored = new BankTransferConfigPage(page, LOCALE)
-                    .openBankTransferConfiguration()
-                    .restoreAccountFields(originalOwner, originalDetails, originalAddress);
-            Assertions.assertEquals(originalOwner, restored.accountOwner(), "Bank transfer account owner should be restored");
-            Assertions.assertEquals(originalDetails, restored.accountDetails(), "Bank transfer account details should be restored");
-            Assertions.assertEquals(originalAddress, restored.bankAddress(), "Bank transfer bank address should be restored");
-        }
+        bankTransfer.setAccountFields(owner, details, address).save().verifySettingsUpdated().reload();
+        Assertions.assertEquals(owner, bankTransfer.accountOwner(), "Changed account owner should be displayed after reload");
+        Assertions.assertEquals(details, bankTransfer.accountDetails(), "Changed account details should be displayed after reload");
+        Assertions.assertEquals(address, bankTransfer.bankAddress(), "Changed bank address should be displayed after reload");
     }
 
     private String uniqueSuffix() {

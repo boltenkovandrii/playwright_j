@@ -50,21 +50,6 @@ public class BankTransferConfigPage extends BaseBackofficePage {
         return addressField.inputValue();
     }
 
-    public boolean hasAccountFields(String owner, String details, String address) {
-        return owner.equals(accountOwner()) && details.equals(accountDetails()) && address.equals(bankAddress());
-    }
-
-    /**
-     * Precondition check: the AUT rejects empty values for the three account fields, so they must hold a value before the test starts.
-     */
-    public BankTransferConfigPage verifyAccountFieldsNotEmpty() {
-        AllureArtifacts.screenshot(page, "Checking Bank transfer account fields are not empty");
-        assertThat(ownerField).not().hasValue("");
-        assertThat(detailsField).not().hasValue("");
-        assertThat(addressField).not().hasValue("");
-        return this;
-    }
-
     public BankTransferConfigPage setAccountFields(String owner, String details, String address) {
         AllureArtifacts.screenshot(page, "Updating Bank transfer account fields");
         ownerField.fill(owner);
@@ -89,16 +74,6 @@ public class BankTransferConfigPage extends BaseBackofficePage {
     public BankTransferConfigPage reload() {
         page.reload();
         return verifyLoaded();
-    }
-
-    /**
-     * Cleanup helper: writes the recorded account values back when they differ, then reloads the page.
-     */
-    public BankTransferConfigPage restoreAccountFields(String owner, String details, String address) {
-        if (!hasAccountFields(owner, details, address)) {
-            setAccountFields(owner, details, address).save().verifySettingsUpdated();
-        }
-        return reload();
     }
 
     private boolean isConfigurationDocument(Response response) {
