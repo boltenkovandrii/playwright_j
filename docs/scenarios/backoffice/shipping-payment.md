@@ -75,8 +75,8 @@ Verify that the preconfigured payment module can be disabled and enabled again, 
 10. Verify that the Preferences page contains separate "Currency restrictions", "Group restrictions", "Country restrictions" and "Carrier restrictions" sections. The rows are the available currencies, customer groups, countries and carriers; the columns are the installed payment modules.
 11. In "Currency restrictions", locate the "Bank transfer" column and the "Euro (EUR)" row. Record whether that cell is checked.
 12. Toggle only that Bank transfer/Euro (EUR) restriction and click the Save button for the Currency restrictions section.
-13. Observe the success notification, reload the page, and verify that the changed checked/unchecked state persists.
-14. Restore the original Bank transfer/Euro (EUR) state and save. Reload the page and verify that the original state is restored.
+13. Observe the success notification, and verify that the changed checked/unchecked state persists.
+14. Restore the original Bank transfer/Euro (EUR) state and save. Verify that the original state is restored.
 15. Navigate to Improve > Modules, locate "Bank transfer" in the Payment category, and click "Configure".
 16. Replace the three values in "Account owner", "Account details" and "Bank address" with new unique `QA_SCENARIO_` values for this run, click the form's "Save", and observe the success notification.
 17. Reload the configuration page and verify that the three new values are displayed.

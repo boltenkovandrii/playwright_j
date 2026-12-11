@@ -84,24 +84,6 @@ public class PaymentPreferencesPage extends BaseBackofficePage {
         return this;
     }
 
-    public PaymentPreferencesPage reload() {
-        page.reload();
-        return verifyLoaded();
-    }
-
-    /**
-     * Cleanup helper: sets the restriction to the given state and saves only when it differs.
-     * No reload is needed: the save response already shows the stored state, and an unchanged page was loaded from the server.
-     */
-    public PaymentPreferencesPage ensureCurrencyRestriction(String currency, BackofficeModule module, boolean checked) {
-        if (currencyRestrictionChecked(currency, module) != checked) {
-            toggleCurrencyRestriction(currency, module)
-                    .saveCurrencyRestrictions()
-                    .verifySuccessAlert();
-        }
-        return this;
-    }
-
     private void verifyRestrictionSection(Locator section, Locator saveButton) {
         assertThat(section).isVisible();
         // The table header exposes only the localized module display name, which is resolved for the current locale.

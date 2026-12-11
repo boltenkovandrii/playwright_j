@@ -59,8 +59,9 @@ public class CarrierWizardPage extends BaseBackofficePage {
         return this;
     }
 
-    public CarrierWizardPage submitEmptyGeneralSettings() {
+    public CarrierWizardPage submitEmptyGeneralSettingsAndCheckErrors() {
         AllureArtifacts.screenshot(page, "Submitting empty carrier general settings");
+        fillGeneralSettings("", "");
         nextLink.click();
         requiredErrors.waitFor(new Locator.WaitForOptions().setState(VISIBLE));
         assertThat(requiredErrors).containsText(Texts.get(locale, "carrierNameRequired"));

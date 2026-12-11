@@ -60,8 +60,7 @@ public class ModuleManagerPage extends BaseBackofficePage {
      */
     public ModuleManagerPage toggleAndVerifyNotification(BackofficeModule module) {
         String performedAction = isEnabled(module) ? Texts.get(locale, "disable") : Texts.get(locale, "enable");
-        return toggle(module, Texts.get(locale, "moduleActionSucceeded")
-                .formatted(performedAction, module.technicalName()));
+        return toggle(module, Texts.get(locale, "moduleActionSucceeded").formatted(performedAction, module.technicalName()));
     }
 
     public ModuleManagerPage search(BackofficeModule module) {
@@ -78,8 +77,7 @@ public class ModuleManagerPage extends BaseBackofficePage {
     }
 
     public boolean isEnabled(BackofficeModule module) {
-        return card(module).getByRole(BUTTON, new Locator.GetByRoleOptions().setName(Texts.get(locale, "disable")))
-                .isVisible();
+        return card(module).getByRole(BUTTON, new Locator.GetByRoleOptions().setName(Texts.get(locale, "disable"))).isVisible();
     }
 
     /**
@@ -125,8 +123,7 @@ public class ModuleManagerPage extends BaseBackofficePage {
         } else {
             verifyNotification(expectedNotification);
         }
-        moduleCard.getByRole(BUTTON, new Locator.GetByRoleOptions().setName(expectedAction))
-                .waitFor(new Locator.WaitForOptions().setState(VISIBLE));
+        moduleCard.getByRole(BUTTON, new Locator.GetByRoleOptions().setName(expectedAction)).waitFor(new Locator.WaitForOptions().setState(VISIBLE));
         return verifyLoaded();
     }
 
