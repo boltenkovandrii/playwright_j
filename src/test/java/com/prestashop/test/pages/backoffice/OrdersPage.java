@@ -147,16 +147,20 @@ public class OrdersPage extends BaseBackofficePage {
     }
 
     public OrdersPage sortByIdAscending() {
+        AllureArtifacts.screenshot(page, "Sorting orders by ID");
         Locator idHeader = table.getByRole(COLUMNHEADER, new Locator.GetByRoleOptions().setName("ID Sort by").setExact(true));
         Locator idHeaderWrapper = idHeader.locator("xpath=../..");
         String direction = idHeaderWrapper.getAttribute("data-sort-direction");
+        AllureArtifacts.screenshot(page, "Sorting orders by ID, current direction:" + direction);
         if (!"asc".equals(direction)) {
             // Sometimes on FF page is not loaded yet, so reload is not triggered on click. In this case, we try to click again after timeout.
             try {
                 page.waitForResponse(this::isOrdersDocument, new Page.WaitForResponseOptions().setTimeout(TIMEOUT), idHeader::click);
                 table.waitFor(new Locator.WaitForOptions().setState(VISIBLE));
             } catch (TimeoutError e) {
+                AllureArtifacts.screenshot(page, "Sorting orders by ID after timeout");
                 direction = idHeaderWrapper.getAttribute("data-sort-direction");
+                AllureArtifacts.screenshot(page, "Sorting orders by ID after timeout, current direction: " + direction);
                 if (!"asc".equals(direction)) {
                     page.waitForResponse(this::isOrdersDocument, idHeader::click);
                     table.waitFor(new Locator.WaitForOptions().setState(VISIBLE));

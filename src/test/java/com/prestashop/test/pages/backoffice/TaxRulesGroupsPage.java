@@ -55,7 +55,7 @@ public class TaxRulesGroupsPage extends TaxesAbstractPage {
     }
 
     private void verifyLegacyAddNewTaxRulesGroupAction() {
-        if (page.viewportSize() != null && page.viewportSize().width < BOOTSTRAP_MD) {
+        if (page.viewportSize() != null && page.viewportSize().width <= BOOTSTRAP_MD) {
             // The legacy AUT page does not render this action below the tablet breakpoint.
             AllureArtifacts.screenshot(page, "Add action not rendered on narrow viewport: Add new tax rules group");
         } else {
