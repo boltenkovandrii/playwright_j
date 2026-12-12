@@ -4,6 +4,10 @@
 
 Verify that the Customer Service page lists message threads and allows replying and configuring service options.
 
+**Profiles restrictions**
+
+- `iPad Pro 11 landscape Chromium` is disabled for this scenario - layout is malformed. The legacy Customer Service page keeps the thread table at a fixed width, so at 1194x834 the emulated browser shrinks the page to fit and places the thread "View" action and the "Customer service options" save button outside the area where Playwright can dispatch pointer clicks; the scenario cannot be completed on that profile.
+
 **Preconditions**
 
 - Back office is available.

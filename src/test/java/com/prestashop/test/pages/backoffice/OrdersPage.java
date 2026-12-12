@@ -3,6 +3,7 @@ package com.prestashop.test.pages.backoffice;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Response;
+import com.microsoft.playwright.TimeoutError;
 import com.microsoft.playwright.options.SelectOption;
 import com.prestashop.test.base.AllureArtifacts;
 import com.prestashop.test.data.Texts;
@@ -150,8 +151,17 @@ public class OrdersPage extends BaseBackofficePage {
         Locator idHeaderWrapper = idHeader.locator("xpath=../..");
         String direction = idHeaderWrapper.getAttribute("data-sort-direction");
         if (!"asc".equals(direction)) {
-            page.waitForResponse(this::isOrdersDocument, idHeader::click);
-            table.waitFor(new Locator.WaitForOptions().setState(VISIBLE));
+            // Sometimes on FF page is not loaded yet, so reload is not triggered on click. In this case, we try to click again after timeout.
+            try {
+                page.waitForResponse(this::isOrdersDocument, new Page.WaitForResponseOptions().setTimeout(TIMEOUT), idHeader::click);
+                table.waitFor(new Locator.WaitForOptions().setState(VISIBLE));
+            } catch (TimeoutError e) {
+                direction = idHeaderWrapper.getAttribute("data-sort-direction");
+                if (!"asc".equals(direction)) {
+                    page.waitForResponse(this::isOrdersDocument, idHeader::click);
+                    table.waitFor(new Locator.WaitForOptions().setState(VISIBLE));
+                }
+            }
         }
         return this;
     }

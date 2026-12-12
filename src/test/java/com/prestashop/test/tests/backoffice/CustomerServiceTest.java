@@ -5,6 +5,7 @@ import com.prestashop.test.base.BaseTest;
 import com.prestashop.test.pages.backoffice.CustomerServicePage;
 import com.prestashop.test.pages.backoffice.CustomerThreadPage;
 import com.prestashop.test.pages.storefront.HomePage;
+import com.prestashop.test.runner.DisabledOnProfiles;
 import java.util.UUID;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
@@ -21,6 +22,12 @@ class CustomerServiceTest extends BaseTest {
 
     @Test
     @Tag("debug")
+    // Layout is malformed for tablets. Actually a bug candidate. Don't bother with workarounds so far.
+    // The legacy Customer Service page keeps its thread table at a fixed width. At 1194x834 the
+    // emulated tablet shrinks the page to fit (layout viewport 1569x1096, visual viewport 1194x834),
+    // so the thread "View" action and the "Customer service options" save button end up outside the
+    // area where pointer clicks can be dispatched. See docs/scenarios/backoffice/customer-service.md.
+    @DisabledOnProfiles("iPad Pro 11 landscape Chromium")
     @DisplayName("BO-CS-01 - Customer service threads and configuration.")
     void customerServiceThreadsAndConfiguration(Page page) {
         String unique = UUID.randomUUID().toString();

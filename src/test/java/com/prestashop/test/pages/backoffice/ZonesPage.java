@@ -4,7 +4,6 @@ import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.prestashop.test.base.AllureArtifacts;
 import com.prestashop.test.data.Texts;
-import com.prestashop.test.pages.BasePage;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static com.microsoft.playwright.options.AriaRole.CELL;
@@ -85,7 +84,7 @@ public class ZonesPage extends LocationsAbstractPage {
     }
 
     private void verifyAddNewZoneAction() {
-        if (page.viewportSize() == null || page.viewportSize().width >= BasePage.TABLET) {
+        if (page.viewportSize() == null || page.viewportSize().width >= BOOTSTRAP_MD) {
             assertThat(addNewZone).isVisible();
         } else {
             AllureArtifacts.screenshot(page, "Opening floating add menu for Add new zone");
