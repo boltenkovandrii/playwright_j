@@ -30,6 +30,7 @@ class OrdersTest extends BaseTest {
 
 
     @Test
+    @Tag("debug")
     @DisplayName("BO-ORD-01 - Orders list structure and filtering.")
     void ordersListStructureAndFiltering(Page page) {
         OrdersPage orders = loginToBackoffice(page)

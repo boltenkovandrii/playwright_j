@@ -84,6 +84,7 @@ class CustomersTest extends BaseTest {
     }
 
     @Test
+    @Tag("debug")
     @DisplayName("BO-CUST-02 - Customer creation and editing.")
     void customerCreationAndEditing(Page page) {
         String email = "qa_scenario_cust02_" + UUID.randomUUID() + "@example.com";

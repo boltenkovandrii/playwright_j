@@ -56,7 +56,7 @@ public class OrdersPage extends BaseBackofficePage {
     public OrdersPage checkStructure() {
         AllureArtifacts.screenshot(page, "Checking orders list structure");
         assertThat(heading).isVisible();
-        if (page.viewportSize() == null || page.viewportSize().width >= TABLET) {
+        if (page.viewportSize() == null || page.viewportSize().width >= BOOTSTRAP_MD) {
             assertThat(addNewOrder).isVisible();
         } else {
             AllureArtifacts.screenshot(page, "Opening floating add menu for Add new order");
@@ -106,8 +106,8 @@ public class OrdersPage extends BaseBackofficePage {
         if (resetButton.count() == 0 || !resetButton.isVisible()) {
             return this;
         }
-        // tooltip from 'view' button can cover the reset button and prevent clicking it, so we hover over the reset button to hide the tooltip.
-        resetButton.hover();
+        // tooltip from 'view' button can cover the reset button and prevent clicking it, so we hover over the search button to hide the tooltip.
+        searchButton.hover();
         page.waitForResponse(this::isOrdersDocument, resetButton::click);
         table.waitFor(new Locator.WaitForOptions().setState(VISIBLE));
         return this;
@@ -147,8 +147,12 @@ public class OrdersPage extends BaseBackofficePage {
 
     public OrdersPage sortByIdDescending() {
         Locator idHeader = table.getByRole(COLUMNHEADER, new Locator.GetByRoleOptions().setName("ID Sort by").setExact(true));
-        page.waitForResponse(this::isOrdersDocument, idHeader::click);
-        table.waitFor(new Locator.WaitForOptions().setState(VISIBLE));
+        Locator idHeaderWrapper = idHeader.locator("xpath=../..");
+        String direction = idHeaderWrapper.getAttribute("data-sort-direction");
+        if (!"desc".equals(direction)) {
+            page.waitForResponse(this::isOrdersDocument, idHeader::click);
+            table.waitFor(new Locator.WaitForOptions().setState(VISIBLE));
+        }
         return this;
     }
 

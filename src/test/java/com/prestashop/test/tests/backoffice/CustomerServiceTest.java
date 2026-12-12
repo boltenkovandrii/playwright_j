@@ -20,6 +20,7 @@ import static com.prestashop.test.helpers.BackofficeSession.loginToBackoffice;
 class CustomerServiceTest extends BaseTest {
 
     @Test
+    @Tag("debug")
     @DisplayName("BO-CS-01 - Customer service threads and configuration.")
     void customerServiceThreadsAndConfiguration(Page page) {
         String unique = UUID.randomUUID().toString();

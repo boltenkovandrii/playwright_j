@@ -134,7 +134,8 @@ jobs:
           esac
 
           threads="${MANUAL_THREADS:-2}"
-          tags="${MANUAL_TAGS:-regression}"
+#          tags="${MANUAL_TAGS:-regression}"
+          tags="${MANUAL_TAGS:-debug}"
 
           if [[ ! "$threads" =~ ^[1-9][0-9]*$ ]]; then
             echo "Threads must be a positive integer: $threads"

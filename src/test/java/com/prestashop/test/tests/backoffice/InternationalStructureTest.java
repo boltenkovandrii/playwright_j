@@ -16,6 +16,7 @@ import static com.prestashop.test.helpers.BackofficeSession.loginToBackoffice;
 class InternationalStructureTest extends BaseTest {
 
     @Test
+    @Tag("debug")
     @DisplayName("BO-INT-03 - International pages and tab structure.")
     void internationalPagesAndTabStructure(Page page) {
         loginToBackoffice(page).openLocalization()
