@@ -4,7 +4,6 @@ import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.prestashop.test.base.AllureArtifacts;
 import com.prestashop.test.data.Texts;
-import com.prestashop.test.pages.BasePage;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static com.microsoft.playwright.options.AriaRole.BUTTON;
@@ -56,7 +55,7 @@ public class TaxRulesGroupsPage extends TaxesAbstractPage {
     }
 
     private void verifyLegacyAddNewTaxRulesGroupAction() {
-        if (page.viewportSize() != null && page.viewportSize().width < BasePage.TABLET) {
+        if (page.viewportSize() != null && page.viewportSize().width < BOOTSTRAP_MD) {
             // The legacy AUT page does not render this action below the tablet breakpoint.
             AllureArtifacts.screenshot(page, "Add action not rendered on narrow viewport: Add new tax rules group");
         } else {

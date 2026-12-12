@@ -8,7 +8,6 @@ import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Mouse;
 import com.microsoft.playwright.Page;
 import com.prestashop.test.data.Texts;
-import com.prestashop.test.pages.BasePage;
 
 import java.util.regex.Pattern;
 
@@ -122,7 +121,7 @@ public class CatalogPage extends BaseStorefrontPage {
         // PrestaShop's pagination uses a resultsPerPage URL workaround. In headed mode some viewports
         // occasionally need a second click before navigation takes effect, so retry only if needed.
         try {
-            assertThat(currentPage).hasText(String.valueOf(pageNumber), new LocatorAssertions.HasTextOptions().setTimeout(BasePage.TIMEOUT));
+            assertThat(currentPage).hasText(String.valueOf(pageNumber), new LocatorAssertions.HasTextOptions().setTimeout(TIMEOUT));
         } catch (AssertionError error) {
             AllureArtifacts.screenshot(page, "Retrying click for page number: " + pageNumber);
             pageList.getByRole(LINK,
@@ -149,7 +148,7 @@ public class CatalogPage extends BaseStorefrontPage {
     }
 
     public CatalogPage verifyActiveFilter(String text) {
-        if (viewportWidth() >= BasePage.BOOTSTRAP_MD) {
+        if (viewportWidth() >= BOOTSTRAP_MD) {
             assertThat(activeFilters).isVisible();
             assertThat(activeFilters).containsText(text);
         }
@@ -241,7 +240,7 @@ public class CatalogPage extends BaseStorefrontPage {
     }
 
     private void openMobileFiltersIfNeeded(String filterName) {
-        if (viewportWidth() < BasePage.BOOTSTRAP_MD) {
+        if (viewportWidth() < BOOTSTRAP_MD) {
             AllureArtifacts.screenshot(page, "Opening filters for mobile");
             page.getByTestId("search_filter_toggler").click();
             page.locator(".facet[data-name='" + filterName + "']").click();
@@ -249,7 +248,7 @@ public class CatalogPage extends BaseStorefrontPage {
     }
 
     private void closeMobileFiltersIfNeeded() {
-        if (viewportWidth() < BasePage.BOOTSTRAP_MD) {
+        if (viewportWidth() < BOOTSTRAP_MD) {
             AllureArtifacts.screenshot(page, "Closing filters for mobile");
             page.getByTestId("search_filter_controls").locator("button").click();
         }
