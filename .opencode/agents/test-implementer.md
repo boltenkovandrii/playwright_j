@@ -25,6 +25,15 @@ permissions:
   - action: edit
     resource: "AGENTS.md"
     effect: allow
+    
+  # Temporary investigation files.
+  - action: edit
+    resource: ".tmp/*"
+    effect: allow
+
+  - action: read
+    resource: "build/*"
+    effect: allow
 
   # Dependency and build changes require explicit approval.
   - action: edit
@@ -35,6 +44,19 @@ permissions:
   - action: shell
     resource: "*"
     effect: ask
+
+  # Routine inspection.
+  - action: shell
+    resource: "Get-Content *"
+    effect: allow
+
+  - action: shell
+    resource: "Select-String *"
+    effect: allow
+
+  - action: shell
+    resource: "Get-ChildItem *"
+    effect: allow
 
   # Allow safe Git inspection.
   - action: shell
@@ -141,10 +163,6 @@ permissions:
     effect: deny
 
   - action: shell
-    resource: "git rm*"
-    effect: deny
-
-  - action: shell
     resource: "git merge*"
     effect: deny
 
@@ -170,10 +188,6 @@ permissions:
     effect: deny
 
   - action: shell
-    resource: "Remove-Item*"
-    effect: deny
-
-  - action: shell
     resource: "del*"
     effect: deny
 
@@ -184,6 +198,16 @@ permissions:
   - action: shell
     resource: "rm*"
     effect: deny
+    
+  # Temporary investigation files.
+  # The agent may clean the dedicated .tmp directory.
+  - action: shell
+    resource: "Remove-Item .tmp/*"
+    effect: allow
+
+  - action: shell
+    resource: "Remove-Item .tmp"
+    effect: allow
 
   # Do not install unrelated tooling.
   - action: shell
@@ -210,6 +234,14 @@ permissions:
   - action: shell
     resource: "gradle *"
     effect: deny
+
+  - action: shell
+    resource: "gradlew *"
+    effect: allow
+
+  - action: shell
+    resource: "gradlew.bat *"
+    effect: allow
 
   # Deny Playwright tools by default.
   - action: playwright_*
@@ -466,21 +498,28 @@ Keep changes focused and consistent with the surrounding code.
 - Put Page Objects in `src/test/java/com/prestashop/test/pages`.
 - Put reusable UI fragments in `src/test/java/com/prestashop/test/components`.
 - Put shared test data in `src/test/java/com/prestashop/test/data`.
-- Put shared configuration and parallel execution in
-  `src/test/java/com/prestashop/test/base`.
-- Put Playwright profile options, retry tracking, and artifact diagnostics
-  in `src/test/java/com/prestashop/test/runner`.
+- Put shared configuration and parallel execution in `src/test/java/com/prestashop/test/base`.
+- Put Playwright profile options, retry tracking, and artifact diagnostics in `src/test/java/com/prestashop/test/runner`.
 - Put runtime defaults in `src/test/resources/config.properties`.
+- Put language-specific text constants in `src/test/java/resources/texts/*.properties` and use the `Texts` helper class to access them.
 
 Code style and conventions:
 - Avoid usage of deprecated Playwright APIs. 
 - Follow the existing naming, formatting, and Page Object patterns.
+- Prefer usage of `getByTestId()` and `getByRole()` over CSS selectors when possible.
 - Keep selectors and assertions localized to the appropriate page or component.
+- When locating elements by text, mind that application is multilingual and text may change. Try to avoid it, but if you must use it consider defining corresponding constant in src/test/java/resources/texts/*.properties files and use it in the test with the Texts.get(). Avoid adding duplicated values to the *.properties files.
 - Express user journeys in tests rather than duplicating low-level UI details.
 - Avoid direct URL navigation in tests - only use it when necessary. In most cases navigation should be performed through the UI.
-- Never use `Thread.sleep()` or `waitForTimeout(500)`. Verify that the test waits for the expected UI state using Playwright's built-in waiting mechanisms.
+- Never use `Thread.sleep()` or `waitForTimeout()`. Verify that the test waits for the expected UI state using Playwright's built-in waiting mechanisms.
 - Avoid usage of fully qualified class names in the test code. Use imports instead.
 - Do not use `.first()`, `.last()` or `.nth()` merely to silence strict-mode errors.
+- Do not use page.navigate() to bypass the UI. Use the UI to navigate to the expected page.
+- Do not try to bypass the UI by using JS calls like dispatchEvent() or evaluate(). Use the UI to perform the action instead.
+- If some element is not visible, check if it is hidden or covered by another element. If it is hidden, use the UI to make it visible. 
+If it is covered, wait for the covering element to disappear or use a different selector. If nothing works, report the issue and ask for guidance. 
+- Some elements could be hidden and unreachable in mobile viewports for back office, and thus corresponding scenarios should be disabled using `@DisabledOnProfiles`. 
+Use this measure only as last resort and always clearly report it to the user. Add "Profiles restrictions" to the scenario document to explain why the scenario is disabled for certain profiles in this case.
 
 - Do not introduce new dependencies, frameworks, browser drivers, or remote-browser infrastructure without user approval. 
 - Do not reintroduce the removed custom test runner. 
@@ -600,8 +639,12 @@ Use only the local PrestaShop environment. Do not access production systems
 or unrelated websites. Do not use browser-side JavaScript execution, arbitrary
 Playwright code execution, or file uploads.
 
-Close the browser after completing the investigation. Remove only temporary
-files you created for investigation; never delete project artifacts, Allure
+Close the browser after completing the investigation. 
+
+Use `.tmp/` in the repository root for temporary investigation files, create it if needed.
+After completing the investigation, remove `.tmp/` and all files created in it. Report cleanup failures.
+
+Remove only temporary files you created for investigation; never delete project artifacts, Allure
 results, traces, or user files.
 
 Remove temporary files you created for investigation if they are not needed for reproducing a failure or providing evidence. 

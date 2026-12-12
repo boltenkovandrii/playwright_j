@@ -3,7 +3,6 @@ package com.prestashop.test.pages.backoffice;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.prestashop.test.base.AllureArtifacts;
-import com.prestashop.test.components.BackofficeMenu;
 import com.prestashop.test.data.Texts;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
@@ -19,21 +18,16 @@ public class ProductListPage extends BaseBackofficePage {
     private final Locator newProductLink;
     private final Locator table;
     private final Locator nameFilter;
+    private final Locator addNewProductButton;
 
     public ProductListPage(Page page, String locale) {
         super(page, locale);
         this.locale = locale == null ? "en" : locale;
         heading = page.locator("h1.title");
-        newProductLink = page.locator("a[href*='products-v2/create']");
+        newProductLink = page.locator("#page-header-desc-configuration-add");
         table = page.getByTestId("product_grid_table");
         nameFilter = page.locator("input[placeholder='" + Texts.get(this.locale, "searchName") + "']");
-    }
-
-    @Override
-    public ProductListPage open() {
-        new DashboardPage(page, locale).open();
-        new BackofficeMenu(page, locale).openProducts();
-        return verifyLoaded();
+        addNewProductButton = page.frameLocator("iframe[src*='products-v2/create']").getByTestId("create_product_create");
     }
 
     @Override
@@ -77,22 +71,19 @@ public class ProductListPage extends BaseBackofficePage {
 
     public void clickEditFirstProduct() {
         AllureArtifacts.screenshot(page, "Opening first product for editing");
-        page.getByTestId("product_grid_table").locator("tbody tr").first().getByRole(LINK, new Locator.GetByRoleOptions().setName("edit")).click();
+        page.getByTestId("product_grid_table").locator("tbody tr").first()
+                .getByRole(LINK, new Locator.GetByRoleOptions().setName(Texts.get(locale, "edit"))).click();
     }
 
     public void clickNewProduct() {
         AllureArtifacts.screenshot(page, "Opening new product form");
-        String href = page.locator(".title-row a[href*='products-v2/create']").getAttribute("href");
-        if (href != null && !href.startsWith("http")) {
-            href = com.prestashop.test.pages.BasePage.baseUrl() + href;
-        }
-        page.navigate(href);
-        page.getByRole(BUTTON, new Page.GetByRoleOptions().setName(Texts.get(locale, "addNewProduct"))).waitFor(new Locator.WaitForOptions().setState(VISIBLE));
+        newProductLink.click();
+        addNewProductButton.waitFor(new Locator.WaitForOptions().setState(VISIBLE));
     }
 
     public void clickAddNewProduct() {
         AllureArtifacts.screenshot(page, "Creating new product");
-        page.getByRole(BUTTON, new Page.GetByRoleOptions().setName(Texts.get(locale, "addNewProduct"))).click();
+        addNewProductButton.click();
         new ProductEditPage(page, locale).verifyLoaded();
     }
 

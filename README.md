@@ -28,17 +28,19 @@ The suite exercises core application journeys such as navigation, catalog browsi
 ├── src/test/
 │   ├── java/com/prestashop/test/
 │   │   ├── base/          # shared configuration and parallel execution
-│   │   ├── runner/        # Playwright options, retries, and artifact diagnostics
 │   │   ├── components/    # reusable UI components
+│   │   ├── data/          # reusable test data
+│   │   ├── helpers/       # reusable helper functions
 │   │   ├── pages/         # Page Objects
+│   │   ├── runner/        # Playwright options, retries, and artifact diagnostics
 │   │   └── tests/         # test scenarios
 │   └── resources/
 │       ├── config.properties
 │       ├── checkstyle.xml
 │       └── pmd.ruleset.xml
+├── allurerc.json
 ├── build.gradle
 ├── gradlew
-├── allurerc.json
 └── gradlew.bat
 ```
 

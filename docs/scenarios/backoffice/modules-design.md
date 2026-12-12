@@ -27,12 +27,15 @@ Verify that the Module Manager lists modules and supports enabling/disabling and
 - Search filters the module list.
 - A module can be enabled or disabled.
 - The module's enabled/disabled state is restored to its original value.
-- A configurable module opens its configuration form.
+- A configurable module opens its configuration form (different modules have different configuration pages).
 
 **Notes**
 
 - State change: enables/disables a module (global).
 - Cleanup: restore the module to its original enabled/disabled state.
+- Disabling the module triggers a confirmation modal, so we need to handle it.
+- Enabling and immediately disabling the module without re-opening the screen does not trigger opening the modal window for disable action.
+- Problem: the AUT leaves the module confirmation modal mounted after the action. Workaround: refresh the Module Manager after each module state change to clear a confirmation modal that remains mounted by the AUT.
 - Parallel execution: module state is global and affects storefront/back office features; run with exclusive access or restore carefully.
 
 ---
@@ -68,6 +71,8 @@ Verify that theme and logo settings can be viewed and updated.
 
 **Notes**
 
-- State change: updates the shop logo (global, visible on storefront).
+- State change: updates the shop logo (global, visible on storefront). 
+- Logo restoration is basically treated as an update, and 'restored' logo is treated as new file. So restoration is also a state change and corresponding step just checks that logo is changed again.
 - Cleanup: restore the original shop logo.
 - Parallel execution: theme/logo settings are global shared state; run with exclusive access.
+- Logo verification is performed by checking the logo image `src` after each upload - both for the backoffice and for the storefront.

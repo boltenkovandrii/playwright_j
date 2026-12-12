@@ -5,42 +5,315 @@ import com.microsoft.playwright.Page;
 import com.prestashop.test.base.AllureArtifacts;
 import com.prestashop.test.data.Texts;
 
+import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+import static com.microsoft.playwright.options.AriaRole.LINK;
+import static com.microsoft.playwright.options.WaitForSelectorState.HIDDEN;
 import static com.microsoft.playwright.options.WaitForSelectorState.VISIBLE;
 import static com.prestashop.test.pages.BasePage.TABLET;
 
 public class BackofficeMenu {
 
+    private static final String DASHBOARD_ITEM = "tab-AdminDashboard";
+    private static final String SELL_MENU = "tab-SELL";
+    private static final String ORDERS_MENU = "subtab-AdminParentOrders";
+    private static final String ORDERS_ITEM = "subtab-AdminOrders";
+    private static final String INVOICES_ITEM = "subtab-AdminInvoices";
+    private static final String CREDIT_SLIPS_ITEM = "subtab-AdminSlip";
+    private static final String DELIVERY_SLIPS_ITEM = "subtab-AdminDeliverySlip";
+    private static final String SHOPPING_CARTS_ITEM = "subtab-AdminCarts";
+    private static final String CATALOG_MENU = "subtab-AdminCatalog";
+    private static final String PRODUCTS_ITEM = "subtab-AdminProducts";
+    private static final String CATEGORIES_ITEM = "subtab-AdminCategories";
+    private static final String MONITORING_ITEM = "subtab-AdminTracking";
+    private static final String ATTRIBUTES_FEATURES_ITEM = "subtab-AdminParentAttributesGroups";
+    private static final String BRANDS_SUPPLIERS_ITEM = "subtab-AdminParentManufacturers";
+    private static final String FILES_ITEM = "subtab-AdminAttachments";
+    private static final String DISCOUNTS_ITEM = "subtab-AdminParentCartRules";
+    private static final String STOCK_ITEM = "subtab-AdminStockManagement";
+    private static final String CUSTOMERS_MENU = "subtab-AdminParentCustomer";
+    private static final String CUSTOMERS_ITEM = "subtab-AdminCustomers";
+    private static final String ADDRESSES_ITEM = "subtab-AdminAddresses";
+    private static final String CUSTOMER_SERVICE_MENU = "subtab-AdminParentCustomerThreads";
+    private static final String CUSTOMER_SERVICE_ITEM = "subtab-AdminCustomerThreads";
+    private static final String ORDER_MESSAGES_ITEM = "subtab-AdminOrderMessage";
+    private static final String MERCHANDISE_RETURNS_ITEM = "subtab-AdminReturn";
+    private static final String STATS_ITEM = "subtab-AdminStats";
+    private static final String IMPROVE_MENU = "tab-IMPROVE";
+    private static final String MODULES_MENU = "subtab-AdminParentModulesSf";
+    private static final String MODULE_MANAGER_ITEM = "subtab-AdminModulesSf";
+    private static final String DESIGN_MENU = "subtab-AdminParentThemes";
+    private static final String THEME_LOGO_ITEM = "subtab-AdminThemesParent";
+    private static final String EMAIL_THEME_ITEM = "subtab-AdminParentMailTheme";
+    private static final String PAGES_ITEM = "subtab-AdminCmsContent";
+    private static final String POSITIONS_ITEM = "subtab-AdminModulesPositions";
+    private static final String IMAGE_SETTINGS_ITEM = "subtab-AdminImages";
+    private static final String LINK_LIST_ITEM = "subtab-AdminLinkWidget";
+    private static final String SHIPPING_MENU = "subtab-AdminParentShipping";
+    private static final String CARRIERS_ITEM = "subtab-AdminCarriers";
+    private static final String SHIPPING_PREFERENCES_ITEM = "subtab-AdminShipping";
+    private static final String PAYMENT_MENU = "subtab-AdminParentPayment";
+    private static final String PAYMENT_METHODS_ITEM = "subtab-AdminPayment";
+    private static final String PAYMENT_PREFERENCES_ITEM = "subtab-AdminPaymentPreferences";
+    private static final String INTERNATIONAL_MENU = "subtab-AdminInternational";
+    private static final String LOCALIZATION_ITEM = "subtab-AdminParentLocalization";
+    private static final String LOCATIONS_ITEM = "subtab-AdminParentCountries";
+    private static final String TAXES_ITEM = "subtab-AdminParentTaxes";
+    private static final String TRANSLATIONS_ITEM = "subtab-AdminTranslations";
+    private static final String CONFIGURE_MENU = "tab-CONFIGURE";
+    private static final String SHOP_PARAMETERS_MENU = "subtab-ShopParameters";
+    private static final String GENERAL_ITEM = "subtab-AdminParentPreferences";
+    private static final String ORDER_SETTINGS_ITEM = "subtab-AdminParentOrderPreferences";
+    private static final String PRODUCT_SETTINGS_ITEM = "subtab-AdminPPreferences";
+    private static final String CUSTOMER_SETTINGS_ITEM = "subtab-AdminParentCustomerPreferences";
+    private static final String CONTACT_ITEM = "subtab-AdminParentStores";
+    private static final String TRAFFIC_SEO_ITEM = "subtab-AdminParentMeta";
+    private static final String SEARCH_ITEM = "subtab-AdminParentSearchConf";
+    private static final String ADVANCED_PARAMETERS_MENU = "subtab-AdminAdvancedParameters";
+    private static final String ADVANCED_INFORMATION_ITEM = "subtab-AdminInformation";
+    private static final String ADVANCED_PERFORMANCE_ITEM = "subtab-AdminPerformance";
+    private static final String ADMINISTRATION_ITEM = "subtab-AdminAdminPreferences";
+    private static final String ADVANCED_EMAIL_ITEM = "subtab-AdminEmails";
+    private static final String ADVANCED_IMPORT_ITEM = "subtab-AdminImport";
+    private static final String TEAM_ITEM = "subtab-AdminParentEmployees";
+    private static final String DATABASE_ITEM = "subtab-AdminParentRequestSql";
+    private static final String LOGS_ITEM = "subtab-AdminLogs";
+    private static final String WEBSERVICE_ITEM = "subtab-AdminWebservice";
+    private static final String EXPERIMENTAL_FEATURES_ITEM = "subtab-AdminFeatureFlag";
+    private static final String SECURITY_ITEM = "subtab-AdminParentSecurity";
+    private static final String COMMUNITY_MENU = "tab-AdminPsdistributionapiclientCommunity";
+    private static final String WALL_OF_FAME_ITEM = "subtab-AdminPsdistributionapiclient";
+
     private final Page page;
     private final String locale;
+    private final Locator mobileMenuButton;
+    private final Locator desktopMenuButton;
+    private final Locator mobileSignOutLink;
 
     public BackofficeMenu(Page page, String locale) {
         this.page = page;
         this.locale = locale == null ? "en" : locale;
+        this.mobileMenuButton = page.locator(".js-mobile-menu");
+        this.desktopMenuButton = page.locator("nav.nav-bar .menu-collapse");
+        this.mobileSignOutLink = page.locator("nav.nav-bar.mobile-nav.expanded")
+                .getByRole(LINK, new Locator.GetByRoleOptions().setName(Texts.get(this.locale, "signOut")));
     }
 
+    public void checkStructure() {
+        setSidebarMenuExpanded(true);
+        if (isMobileViewport()) {
+            assertThat(mobileSignOutLink).isVisible();
+        }
+        assertSidebarLink(DASHBOARD_ITEM, "dashboard");
+        assertSidebarGroup(SELL_MENU, "sell");
+        assertExpandableMenu(ORDERS_MENU, "orders",
+                new MenuEntry(ORDERS_ITEM, "orders"),
+                new MenuEntry(INVOICES_ITEM, "invoices"),
+                new MenuEntry(CREDIT_SLIPS_ITEM, "creditSlips"),
+                new MenuEntry(DELIVERY_SLIPS_ITEM, "deliverySlips"),
+                new MenuEntry(SHOPPING_CARTS_ITEM, "shoppingCarts"));
+        assertExpandableMenu(CATALOG_MENU, "catalog",
+                new MenuEntry(PRODUCTS_ITEM, "products"),
+                new MenuEntry(CATEGORIES_ITEM, "categories"),
+                new MenuEntry(MONITORING_ITEM, "monitoring"),
+                new MenuEntry(ATTRIBUTES_FEATURES_ITEM, "attributesFeatures"),
+                new MenuEntry(BRANDS_SUPPLIERS_ITEM, "brandsSuppliers"),
+                new MenuEntry(FILES_ITEM, "files"),
+                new MenuEntry(DISCOUNTS_ITEM, "discounts"),
+                new MenuEntry(STOCK_ITEM, "stock"));
+        assertExpandableMenu(CUSTOMERS_MENU, "customers",
+                new MenuEntry(CUSTOMERS_ITEM, "customers"),
+                new MenuEntry(ADDRESSES_ITEM, "addresses"));
+        assertExpandableMenu(CUSTOMER_SERVICE_MENU, "customerService",
+                new MenuEntry(CUSTOMER_SERVICE_ITEM, "customerService"),
+                new MenuEntry(ORDER_MESSAGES_ITEM, "orderMessages"),
+                new MenuEntry(MERCHANDISE_RETURNS_ITEM, "merchandiseReturns"));
+        assertSidebarLink(STATS_ITEM, "stats");
+        assertSidebarGroup(IMPROVE_MENU, "improve");
+        assertExpandableMenu(MODULES_MENU, "modules", new MenuEntry(MODULE_MANAGER_ITEM, "moduleManager"));
+        assertExpandableMenu(DESIGN_MENU, "design",
+                new MenuEntry(THEME_LOGO_ITEM, "themeLogo"),
+                new MenuEntry(EMAIL_THEME_ITEM, "emailTheme"),
+                new MenuEntry(PAGES_ITEM, "pages"),
+                new MenuEntry(POSITIONS_ITEM, "positions"),
+                new MenuEntry(IMAGE_SETTINGS_ITEM, "imageSettings"),
+                new MenuEntry(LINK_LIST_ITEM, "linkList"));
+        assertExpandableMenu(SHIPPING_MENU, "shipping",
+                new MenuEntry(CARRIERS_ITEM, "carriers"),
+                new MenuEntry(SHIPPING_PREFERENCES_ITEM, "preferences"));
+        assertExpandableMenu(PAYMENT_MENU, "payment",
+                new MenuEntry(PAYMENT_METHODS_ITEM, "paymentMethods"),
+                new MenuEntry(PAYMENT_PREFERENCES_ITEM, "preferences"));
+        assertExpandableMenu(INTERNATIONAL_MENU, "international",
+                new MenuEntry(LOCALIZATION_ITEM, "localization"),
+                new MenuEntry(LOCATIONS_ITEM, "locations"),
+                new MenuEntry(TAXES_ITEM, "taxes"),
+                new MenuEntry(TRANSLATIONS_ITEM, "translations"));
+        assertSidebarGroup(CONFIGURE_MENU, "configure");
+        assertExpandableMenu(SHOP_PARAMETERS_MENU, "shopParameters",
+                new MenuEntry(GENERAL_ITEM, "general"),
+                new MenuEntry(ORDER_SETTINGS_ITEM, "orderSettings"),
+                new MenuEntry(PRODUCT_SETTINGS_ITEM, "productSettings"),
+                new MenuEntry(CUSTOMER_SETTINGS_ITEM, "customerSettings"),
+                new MenuEntry(CONTACT_ITEM, "contact"),
+                new MenuEntry(TRAFFIC_SEO_ITEM, "trafficSeo"),
+                new MenuEntry(SEARCH_ITEM, "searchMenu"));
+        assertExpandableMenu(ADVANCED_PARAMETERS_MENU, "advancedParameters",
+                new MenuEntry(ADVANCED_INFORMATION_ITEM, "information"),
+                new MenuEntry(ADVANCED_PERFORMANCE_ITEM, "performance"),
+                new MenuEntry(ADMINISTRATION_ITEM, "administration"),
+                new MenuEntry(ADVANCED_EMAIL_ITEM, "email"),
+                new MenuEntry(ADVANCED_IMPORT_ITEM, "import"),
+                new MenuEntry(TEAM_ITEM, "team"),
+                new MenuEntry(DATABASE_ITEM, "database"),
+                new MenuEntry(LOGS_ITEM, "logs"),
+                new MenuEntry(WEBSERVICE_ITEM, "webservice"),
+                new MenuEntry(EXPERIMENTAL_FEATURES_ITEM, "experimentalFeatures"),
+                new MenuEntry(SECURITY_ITEM, "security"));
+        assertSidebarGroup(COMMUNITY_MENU, "community");
+        assertSidebarLink(WALL_OF_FAME_ITEM, "wallOfFame");
+    }
 
-    // Added some additional screenshots to inspect unstable the menu opening process.  Could be removed if the menu opening is stable enough.
+    public void verifyAdvancedParametersMenu() {
+        setSidebarMenuExpanded(true);
+        expandMenuIfNeeded(ADVANCED_PARAMETERS_MENU, ADVANCED_INFORMATION_ITEM);
+        Locator information = menuItem(ADVANCED_INFORMATION_ITEM);
+        assertThat(information).isVisible();
+        assertThat(menuItem(ADVANCED_PERFORMANCE_ITEM)).isVisible();
+        assertThat(menuItem(ADVANCED_EMAIL_ITEM)).isVisible();
+        assertThat(menuItem(ADVANCED_IMPORT_ITEM)).isVisible();
+    }
+
     public void openProducts() {
-        // On narrow (mobile or tablet) profiles the sidebar is collapsed behind a hamburger button.
-        // On newly opened mobile page sidebar is opened, but immediately starts collapsing. So using this overcomplicated locator.
-        if (page.viewportSize() != null && page.viewportSize().width < TABLET &&
-                !page.locator("nav[class='nav-bar mobile-nav expanded'][style='margin-left: 0px;']").isVisible()) {
-            AllureArtifacts.screenshot(page, "Opening sidebar menu");
-            Locator hamburger = page.locator(".js-mobile-menu");
-            hamburger.click();
-            page.locator("nav.nav-bar").waitFor(new Locator.WaitForOptions().setState(VISIBLE));
-            AllureArtifacts.screenshot(page, "Sidebar menu opened");
-        }
+        openMenuItem(CATALOG_MENU, PRODUCTS_ITEM);
+    }
 
-        Locator sidebar = page.locator("nav.nav-bar");
-        Locator catalog = sidebar.getByText(Texts.get(locale, "catalog"));
-        Locator products = sidebar.getByText(Texts.get(locale, "products"));
+    public void openOrders() {
+        openMenuItem(ORDERS_MENU, ORDERS_ITEM);
+    }
 
-        if (!products.isVisible()) {
-            AllureArtifacts.screenshot(page, "Opening products menu");
-            catalog.click();
-            products.waitFor(new Locator.WaitForOptions().setState(VISIBLE));
+    public void openShopPreferences() {
+        openMenuItem(SHOP_PARAMETERS_MENU, GENERAL_ITEM);
+    }
+
+    public void openLocalization() {
+        openMenuItem(INTERNATIONAL_MENU, LOCALIZATION_ITEM);
+    }
+
+    public void openLocations() {
+        openMenuItem(INTERNATIONAL_MENU, LOCATIONS_ITEM);
+    }
+
+    public void openTaxes() {
+        openMenuItem(INTERNATIONAL_MENU, TAXES_ITEM);
+    }
+
+    public void openTranslations() {
+        openMenuItem(INTERNATIONAL_MENU, TRANSLATIONS_ITEM);
+    }
+
+    public void openCustomers() {
+        openMenuItem(CUSTOMERS_MENU, CUSTOMERS_ITEM);
+    }
+
+    public void openCustomerService() {
+        openMenuItem(CUSTOMER_SERVICE_MENU, CUSTOMER_SERVICE_ITEM);
+    }
+
+    public void openOrderMessages() {
+        openMenuItem(CUSTOMER_SERVICE_MENU, ORDER_MESSAGES_ITEM);
+    }
+
+    public void openAdvancedInformation() {
+        openMenuItem(ADVANCED_PARAMETERS_MENU, ADVANCED_INFORMATION_ITEM);
+    }
+
+    public void openAdvancedPerformance() {
+        openMenuItem(ADVANCED_PARAMETERS_MENU, ADVANCED_PERFORMANCE_ITEM);
+    }
+
+    public void openAdvancedEmail() {
+        openMenuItem(ADVANCED_PARAMETERS_MENU, ADVANCED_EMAIL_ITEM);
+    }
+
+    public void openModuleManager() {
+        openMenuItem(MODULES_MENU, MODULE_MANAGER_ITEM);
+    }
+
+    public void openCarriers() {
+        openMenuItem(SHIPPING_MENU, CARRIERS_ITEM);
+    }
+
+    public void openPaymentPreferences() {
+        openMenuItem(PAYMENT_MENU, PAYMENT_PREFERENCES_ITEM);
+    }
+
+    public void openThemeLogo() {
+        openMenuItem(DESIGN_MENU, THEME_LOGO_ITEM);
+    }
+
+    private void openMenuItem(String groupId, String itemId) {
+        setSidebarMenuExpanded(true);
+        expandMenuIfNeeded(groupId, itemId);
+        Locator item = menuItem(itemId);
+        AllureArtifacts.screenshot(page, "Opening menu item " + itemId);
+        item.click();
+    }
+
+    private void assertExpandableMenu(String menuId, String textKey, MenuEntry... entries) {
+        assertSidebarLink(menuId, textKey);
+        if (entries.length > 0) {
+            expandMenuIfNeeded(menuId, entries[0].itemId());
+            for (MenuEntry entry : entries) {
+                assertSidebarLink(entry.itemId(), entry.textKey());
+            }
         }
-        products.click();
+    }
+
+    private void expandMenuIfNeeded(String menuId, String firstItemId) {
+        Locator firstItem = menuItem(firstItemId);
+        if (!firstItem.isVisible()) {
+            AllureArtifacts.screenshot(page, "Expanding " + menuId + " menu");
+            menuItem(menuId).click();
+            firstItem.waitFor(new Locator.WaitForOptions().setState(VISIBLE));
+        }
+    }
+
+    private void assertSidebarGroup(String groupId, String textKey) {
+        Locator groupLabel = page.getByTestId(groupId).getByText(Texts.get(locale, textKey), new Locator.GetByTextOptions().setExact(true));
+        assertThat(groupLabel).isVisible();
+    }
+
+    private void assertSidebarLink(String itemId, String textKey) {
+        Locator item = menuItem(itemId);
+        assertThat(item).isVisible();
+        assertThat(item).containsText(Texts.get(locale, textKey));
+    }
+
+    public void setSidebarMenuExpanded(boolean expanded) {
+        if (isMobileViewport()) {
+            Locator mobileSidebar = page.locator("nav.nav-bar.mobile-nav.expanded");
+            if (mobileSidebar.isVisible() != expanded) {
+                AllureArtifacts.screenshot(page, expanded ? "Opening sidebar menu" : "Closing sidebar menu");
+                mobileMenuButton.click();
+            }
+            mobileSidebar.waitFor(new Locator.WaitForOptions().setState(expanded ? VISIBLE : HIDDEN));
+        } else {
+            Locator sellLabel = page.getByTestId(SELL_MENU).getByText(Texts.get(locale, "sell"), new Locator.GetByTextOptions().setExact(true));
+            if (sellLabel.isVisible() != expanded) {
+                desktopMenuButton.click();
+            }
+            sellLabel.waitFor(new Locator.WaitForOptions().setState(expanded ? VISIBLE : HIDDEN));
+        }
+    }
+
+    private boolean isMobileViewport() {
+        return page.viewportSize() != null && page.viewportSize().width < TABLET;
+    }
+
+    private Locator menuItem(String itemId) {
+        return page.getByTestId(itemId).locator(":scope > a.link");
+    }
+
+    private record MenuEntry(String itemId, String textKey) {
     }
 }

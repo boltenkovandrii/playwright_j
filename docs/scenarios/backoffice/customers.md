@@ -8,13 +8,13 @@ Verify that the Customers list displays customers and supports filtering and nav
 
 - Back office is available.
 - The user is logged in.
-- At least one customer exists.
+- At least one customer exists (the default demo customers are sufficient).
 
 **Scenario**
 
 1. Navigate to Sell > Customers.
 2. Inspect the Customers list and the summary widgets.
-3. Use the filter row (by ID, social title, first/last name, email, group, status, newsletter, opt-in, date).
+3. Apply each filter independently using the selected customer's value where that value is selectable, then use a value that does not match that customer and verify that the customer is excluded. For blank fields without a selectable filter option, verify exclusion using an available filter value.
 4. Click the edit icon on a customer row.
 
 **Expected result**
@@ -22,13 +22,15 @@ Verify that the Customers list displays customers and supports filtering and nav
 - The "Manage your Customers" page is displayed.
 - Summary widgets (customers, average age, orders per customer) are visible.
 - The table shows customer rows with name, email, group, last visit and status.
-- Filtering narrows the list.
+- Each filter returns the selected customer for a matching selectable value and excludes that customer for a non-matching value; the filters are exercised independently rather than after narrowing the list by ID. Blank fields without selectable options are checked with a non-matching available value.
 - Clicking edit opens the customer edit form.
 
 **Notes**
 
 - No application data is created or modified.
-- Parallel-safe: the scenario is read-only filtering.
+- The test uses the default demo customers with IDs 1 and 2; these records are assumed to be present and unmodified in the test environment.
+- Saved grid filters are reset before and after filtering so repeated runs start from the full list.
+- Parallel execution: the test runs isolated because the back office grid keeps filter state per employee.
 
 ---
 
@@ -36,39 +38,40 @@ Verify that the Customers list displays customers and supports filtering and nav
 
 **Purpose**
 
-Verify that a back office user can create a new customer and edit an existing one.
+Verify that a back office user can create a new customer, validate the creation form, edit the created customer, and remove it again.
 
 **Preconditions**
 
 - Back office is available.
 - The user is logged in.
-- A dedicated test customer is available for editing (preferred) so shared customers are not affected.
+- The test creates its own dedicated `QA_SCENARIO_` customer; shared default customers are not modified.
 
 **Scenario**
 
-1. Click "Add new customer".
-2. Fill in the required fields (social title, first name, last name, a unique email using the `QA_SCENARIO_` prefix, password).
-3. Save the customer.
-4. Observe the confirmation.
-5. Delete the created test customer to clean up.
-6. Open an existing test customer for editing.
-7. Record the original value of the field to be changed (for example the last name).
-8. Change the field and save.
-9. Observe the confirmation.
-10. Restore the changed field to its original value and save.
+1. Navigate to Sell > Customers.
+2. Click "Add new customer".
+3. Submit the empty form and observe that validation prevents saving.
+4. Fill in the required fields with an invalid email and observe that validation prevents saving.
+5. Fill in the social title, first name, last name, a unique email using the `QA_SCENARIO_` prefix, and password, then save.
+6. Observe the confirmation and locate the created customer.
+7. Open the created customer for editing.
+8. Record the original value of the last name, change it, and save.
+9. Observe the confirmation and verify the stored value.
+10. Restore the last name to its original value and save.
+11. Delete the created customer and observe the confirmation.
 
 **Expected result**
 
 - The customer creation form opens.
+- Empty required fields and an invalid email prevent saving invalid data.
 - Saving valid data creates the customer and shows a success message.
-- The created test customer can be removed after verification.
-- Required-field and format validation prevent saving invalid data.
-- Editing an existing customer and saving updates the stored values.
+- Editing the created customer and saving updates the stored values.
 - The edited customer's changed field is restored to its original value.
+- The created customer is deleted, shows a success message, and is absent from the full list after filters are reset.
 
 **Notes**
 
-- State change: creates a customer and modifies an existing customer.
-- Test data: use a unique email with the `QA_SCENARIO_` prefix and a randomized value.
-- Cleanup: delete the created test customer; restore the edited customer's changed field to its original value.
-- Parallel execution: creating/editing/deleting shared customers concurrently can conflict; use dedicated test customers or run with exclusive access.
+- State change: creates, edits, and deletes one dedicated customer.
+- Test data: use a unique email with the `QA_SCENARIO_` prefix and a randomized value; the first and last names contain letters only.
+- Cleanup: the created customer is deleted even when the test fails; shared customers are not modified.
+- Parallel execution: the test runs isolated because it mutates the customer data used by other tests.

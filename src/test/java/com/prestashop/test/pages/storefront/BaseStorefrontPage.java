@@ -44,6 +44,11 @@ public class BaseStorefrontPage extends BasePage<BaseStorefrontPage> {
         return this;
     }
 
+    public BaseStorefrontPage verifyHeaderLogoLoaded() {
+        header.verifyLogoLoaded();
+        return this;
+    }
+
     public BaseStorefrontPage verifyHeaderCartCount(int count) {
         header.verifyCartCount(count);
         return this;
@@ -66,6 +71,11 @@ public class BaseStorefrontPage extends BasePage<BaseStorefrontPage> {
     public LoginPage openLoginPage() {
         header.openLoginPage();
         return new LoginPage(page, locale).verifyLoaded();
+    }
+
+    public ContactUsPage openContactPage() {
+        footer.openContactPage();
+        return new ContactUsPage(page, locale).verifyLoaded();
     }
 
     public AccountDashboardPage openAccountPage() {

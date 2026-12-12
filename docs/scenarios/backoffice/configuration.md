@@ -11,9 +11,9 @@ Verify that shop preference parameters can be viewed and updated.
 
 **Scenario**
 
-1. Navigate to Configure > Shop Parameters > Preferences.
-2. Inspect the available preference sections (general, products, customer, etc.).
-3. Record the current value of a non-critical preference.
+1. Navigate to Configure > Shop Parameters > General.
+2. Inspect the available preference tabs and sections (General and Maintenance).
+3. Record the current value of a non-critical preference (for example "Display suppliers").
 4. Change the preference value and save.
 5. Observe the confirmation.
 6. Restore the preference to its original value and save.
@@ -22,9 +22,9 @@ Verify that shop preference parameters can be viewed and updated.
 **Expected result**
 
 - The "Preferences" page displays the shop preference parameters.
+- The page exposes the General and Maintenance preference tabs.
 - Parameters can be changed and saved.
 - A success confirmation is shown after saving.
-- Invalid values are rejected with validation feedback.
 - The preference is restored to its original value after the check.
 
 **Notes**
@@ -32,6 +32,7 @@ Verify that shop preference parameters can be viewed and updated.
 - State change: changes a shop preference parameter (global).
 - Cleanup: restore the changed preference to its original value.
 - Parallel execution: shop preferences are global shared state; concurrent changes can conflict. Run with exclusive access to this configuration or restore carefully.
+- Validation: the Preferences page exposes constrained radio and select controls only. The Maintenance IP field is free text and accepted invalid input when checked against PrestaShop 8.2.9, so invalid-value validation is not asserted by this scenario.
 
 ---
 
@@ -67,3 +68,4 @@ Verify that advanced parameters and system information are accessible.
 - State change: optional; only if a Performance or E-mail setting is saved.
 - Cleanup: restore any changed setting to its original value.
 - Parallel execution: performance and e-mail settings are global shared state; run with exclusive access when modifying them.
+- The automated check inspects the Performance and E-mail settings without saving changes, so no global configuration is modified.
