@@ -38,7 +38,7 @@ class OrdersTest extends BaseTest {
                 .clearFilters()
                 .checkStructure();
 
-        orders.sortByIdDescending(); // ensure that predefined orders are shown on the screen
+//        orders.sortByIdAscending(); // ensure that predefined orders are shown on the screen
         // verify that the predefined demo orders are present and have the expected summary data
         List<OrdersPage.OrderSummary> summaries = List.of(
                 orders.readOrderById("1"),
@@ -53,14 +53,14 @@ class OrdersTest extends BaseTest {
 
         // verify that filtering by status works as expected
         orders.clearFilters()
-                .sortByIdDescending()
+                .sortByIdAscending()
                 .filterByStatus(ORDER_TWO_STATUS)
                 .verifyAllVisibleOrdersHaveStatus(ORDER_TWO_STATUS)
                 .verifyOrderVisible("2");
 
         // verify that opening an order from the list works as expected
         orders.clearFilters()
-                .sortByIdDescending()
+//                .sortByIdAscending()
                 .openOrderById("3")
                 .verifyLoaded()
                 .checkStructure();

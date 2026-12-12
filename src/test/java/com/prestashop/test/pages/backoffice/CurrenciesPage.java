@@ -59,7 +59,7 @@ public class CurrenciesPage extends LocalizationAbstractPage {
     }
 
     private void verifyAddNewCurrencyAction() {
-        if (page.viewportSize() == null || page.viewportSize().width >= BasePage.TABLET) {
+        if (page.viewportSize() == null || page.viewportSize().width >= BOOTSTRAP_MD) {
             assertThat(addNewCurrency).isVisible();
         } else {
             AllureArtifacts.screenshot(page, "Opening floating add menu for Add new currency");

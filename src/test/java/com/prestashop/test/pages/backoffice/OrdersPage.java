@@ -145,11 +145,11 @@ public class OrdersPage extends BaseBackofficePage {
         return new OrderDetailsPage(page, locale).verifyLoaded();
     }
 
-    public OrdersPage sortByIdDescending() {
+    public OrdersPage sortByIdAscending() {
         Locator idHeader = table.getByRole(COLUMNHEADER, new Locator.GetByRoleOptions().setName("ID Sort by").setExact(true));
         Locator idHeaderWrapper = idHeader.locator("xpath=../..");
         String direction = idHeaderWrapper.getAttribute("data-sort-direction");
-        if (!"desc".equals(direction)) {
+        if (!"asc".equals(direction)) {
             page.waitForResponse(this::isOrdersDocument, idHeader::click);
             table.waitFor(new Locator.WaitForOptions().setState(VISIBLE));
         }
