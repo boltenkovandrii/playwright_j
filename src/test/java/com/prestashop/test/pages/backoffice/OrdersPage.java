@@ -3,11 +3,9 @@ package com.prestashop.test.pages.backoffice;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Response;
-import com.microsoft.playwright.TimeoutError;
 import com.microsoft.playwright.options.SelectOption;
 import com.prestashop.test.base.AllureArtifacts;
 import com.prestashop.test.data.Texts;
-import io.qameta.allure.Allure;
 
 import java.util.List;
 
@@ -147,6 +145,33 @@ public class OrdersPage extends BaseBackofficePage {
         return new OrderDetailsPage(page, locale).verifyLoaded();
     }
 
+
+    public OrdersPage sortByIdAscending() {
+        AllureArtifacts.screenshot(page, "Sorting orders by ID");
+        Locator idHeader = table.getByRole(COLUMNHEADER, new Locator.GetByRoleOptions().setName("ID Sort by").setExact(true));
+        Locator sortButton = idHeader.getByRole(BUTTON, new Locator.GetByRoleOptions().setName("Sort by").setExact(true));
+        Locator idHeaderWrapper = idHeader.locator("xpath=..");
+        String direction = idHeaderWrapper.getAttribute("data-sort-direction");
+        AllureArtifacts.screenshot(page, "Sorting orders by ID, current direction:" + direction);
+        if (!"asc".equals(direction)) {
+            page.waitForResponse(this::isOrdersDocument, sortButton::click);
+            table.waitFor(new Locator.WaitForOptions().setState(VISIBLE));
+
+            // By default, sorting is null so we might need to click twice to get ascending order.
+            // If the first click does not trigger reload, we will get timeout and try again.
+            direction = idHeaderWrapper.getAttribute("data-sort-direction");
+            if (!"asc".equals(direction)) {
+                AllureArtifacts.screenshot(page, "Sorting orders by ID second time, current direction: " + direction);
+                page.waitForResponse(this::isOrdersDocument, sortButton::click);
+                table.waitFor(new Locator.WaitForOptions().setState(VISIBLE));
+            }
+        }
+        return this;
+    }
+
+
+/*
+
     public OrdersPage sortByIdAscending() {
         AllureArtifacts.screenshot(page, "Sorting orders by ID");
         Locator idHeader = table.getByRole(COLUMNHEADER, new Locator.GetByRoleOptions().setName("ID Sort by").setExact(true));
@@ -181,6 +206,8 @@ public class OrdersPage extends BaseBackofficePage {
         }
         return this;
     }
+
+*/
 
     private void applySearch() {
         page.waitForResponse(this::isOrdersDocument, searchButton::click);
