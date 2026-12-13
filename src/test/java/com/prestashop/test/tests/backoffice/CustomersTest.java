@@ -84,7 +84,6 @@ class CustomersTest extends BaseTest {
     }
 
     @Test
-    @Tag("debug")
     @DisplayName("BO-CUST-02 - Customer creation and editing.")
     void customerCreationAndEditing(Page page) {
         String email = "qa_scenario_cust02_" + UUID.randomUUID() + "@example.com";
@@ -126,20 +125,6 @@ class CustomersTest extends BaseTest {
                 Assertions.assertTrue(cleanup.deleteCustomerByEmail(email), "The created customer should be available for cleanup");
                 cleanup.verifySuccessAlert("Successful deletion").verifyCustomerDeleted(email);
             }
-
-/*
-            CustomersPage cleanup = new CustomersPage(page, "en").openCustomers();
-            try {
-                if (customerCreated) {
-                    Assertions.assertTrue(cleanup.deleteCustomerByEmail(email), "The created customer should be available for cleanup");
-                    cleanup.verifySuccessAlert("Successful deletion").verifyCustomerDeleted(email);
-                }
-            } finally {
-                cleanup.resetFilters();
-            }
-
- */
         }
     }
-
 }

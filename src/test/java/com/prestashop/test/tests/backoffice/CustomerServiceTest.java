@@ -21,7 +21,6 @@ import static com.prestashop.test.helpers.BackofficeSession.loginToBackoffice;
 class CustomerServiceTest extends BaseTest {
 
     @Test
-    @Tag("debug")
     // Layout is malformed for tablets. Actually a bug candidate. Don't bother with workarounds so far.
     // The legacy Customer Service page keeps its thread table at a fixed width. At 1194x834 the
     // emulated tablet shrinks the page to fit (layout viewport 1569x1096, visual viewport 1194x834),

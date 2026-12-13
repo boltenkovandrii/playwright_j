@@ -152,7 +152,6 @@ public class OrdersPage extends BaseBackofficePage {
         Locator sortButton = idHeader.getByRole(BUTTON, new Locator.GetByRoleOptions().setName("Sort by").setExact(true));
         Locator idHeaderWrapper = idHeader.locator("xpath=..");
         String direction = idHeaderWrapper.getAttribute("data-sort-direction");
-        AllureArtifacts.screenshot(page, "Sorting orders by ID, current direction:" + direction);
         if (!"asc".equals(direction)) {
             page.waitForResponse(this::isOrdersDocument, sortButton::click);
             table.waitFor(new Locator.WaitForOptions().setState(VISIBLE));
@@ -161,7 +160,6 @@ public class OrdersPage extends BaseBackofficePage {
             // If the first click does not trigger reload, we will get timeout and try again.
             direction = idHeaderWrapper.getAttribute("data-sort-direction");
             if (!"asc".equals(direction)) {
-                AllureArtifacts.screenshot(page, "Sorting orders by ID second time, current direction: " + direction);
                 page.waitForResponse(this::isOrdersDocument, sortButton::click);
                 table.waitFor(new Locator.WaitForOptions().setState(VISIBLE));
             }
