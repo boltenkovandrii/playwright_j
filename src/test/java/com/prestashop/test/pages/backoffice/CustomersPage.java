@@ -235,7 +235,8 @@ public class CustomersPage extends BaseBackofficePage {
         AllureArtifacts.screenshot(page, "Opening customer for editing: " + email);
         resetFilters();
         filterByEmail(email);
-        rowByEmail(email).locator(".grid-edit-row-link").click();
+//        rowByEmail(email).locator(".grid-edit-row-link").click();
+        rowByEmail(email).getByRole(LINK, new Locator.GetByRoleOptions().setName("edit").setExact(true)).click();
         return new CustomerFormPage(page, locale).verifyLoaded();
     }
 

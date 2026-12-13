@@ -169,46 +169,6 @@ public class OrdersPage extends BaseBackofficePage {
         return this;
     }
 
-
-/*
-
-    public OrdersPage sortByIdAscending() {
-        AllureArtifacts.screenshot(page, "Sorting orders by ID");
-        Locator idHeader = table.getByRole(COLUMNHEADER, new Locator.GetByRoleOptions().setName("ID Sort by").setExact(true));
-        Locator sortButton = idHeader.getByRole(BUTTON, new Locator.GetByRoleOptions().setName("Sort by").setExact(true));
-        Allure.step("ID header HTML: " + idHeader.evaluate("element => element.outerHTML"));
-//        Locator idHeaderWrapper = idHeader.locator("xpath=../..");
-        Locator idHeaderWrapper = idHeader.locator("xpath=..");
-        String direction = idHeaderWrapper.getAttribute("data-sort-direction");
-        AllureArtifacts.screenshot(page, "Sorting orders by ID, current direction:" + direction);
-        if (!"asc".equals(direction)) {
-            // Sometimes on FF page is not loaded yet, so reload is not triggered on click. In this case, we try to click again after timeout.
-            try {
-//                page.waitForResponse(this::isOrdersDocument, new Page.WaitForResponseOptions().setTimeout(TIMEOUT), idHeader::click);
-                page.waitForResponse(this::isOrdersDocument, new Page.WaitForResponseOptions().setTimeout(TIMEOUT), sortButton::click);
-                table.waitFor(new Locator.WaitForOptions().setState(VISIBLE));
-                direction = idHeaderWrapper.getAttribute("data-sort-direction");
-                // By default, sorting is null so we might need to click twice to get ascending order.
-                // If the first click does not trigger reload, we will get timeout and try again.
-                if (!"asc".equals(direction)) {
-                    throw new AssertionError("Sorting by ID did not result in ascending order, current direction: " + direction);
-                }
-            } catch (TimeoutError | AssertionError e) {
-                AllureArtifacts.screenshot(page, "Sorting orders by ID after timeout");
-                direction = idHeaderWrapper.getAttribute("data-sort-direction");
-                AllureArtifacts.screenshot(page, "Sorting orders by ID after timeout, current direction: " + direction);
-                if (!"asc".equals(direction)) {
-//                    page.waitForResponse(this::isOrdersDocument, idHeader::click);
-                    page.waitForResponse(this::isOrdersDocument, sortButton::click);
-                    table.waitFor(new Locator.WaitForOptions().setState(VISIBLE));
-                }
-            }
-        }
-        return this;
-    }
-
-*/
-
     private void applySearch() {
         page.waitForResponse(this::isOrdersDocument, searchButton::click);
         table.waitFor(new Locator.WaitForOptions().setState(VISIBLE));

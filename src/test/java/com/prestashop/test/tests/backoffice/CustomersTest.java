@@ -121,6 +121,13 @@ class CustomersTest extends BaseTest {
             editor = customers.openEditForRow(email);
             Assertions.assertEquals(LAST_NAME, editor.getLastName(), "Last name should be restored");
         } finally {
+            if (customerCreated) {
+                CustomersPage cleanup = new CustomersPage(page, "en").openCustomers();
+                Assertions.assertTrue(cleanup.deleteCustomerByEmail(email), "The created customer should be available for cleanup");
+                cleanup.verifySuccessAlert("Successful deletion").verifyCustomerDeleted(email);
+            }
+
+/*
             CustomersPage cleanup = new CustomersPage(page, "en").openCustomers();
             try {
                 if (customerCreated) {
@@ -130,6 +137,8 @@ class CustomersTest extends BaseTest {
             } finally {
                 cleanup.resetFilters();
             }
+
+ */
         }
     }
 
