@@ -57,10 +57,8 @@ public class Header {
         assertThat(logo).isVisible();
         page.reload();
         assertThat(logo).isVisible();
-        String source = logo.getAttribute("src");
-        if (source == null || source.isBlank()) {
-            throw new AssertionError("Storefront logo source is empty");
-        }
+        assertThat(logo).hasJSProperty("complete", true);
+        assertThat(logo).not().hasJSProperty("naturalWidth", 0);
         return this;
     }
 

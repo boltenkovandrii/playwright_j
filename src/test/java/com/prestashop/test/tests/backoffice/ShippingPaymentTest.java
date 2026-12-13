@@ -43,13 +43,11 @@ class ShippingPaymentTest extends BaseTest {
                 .nextToSummary()
                 .verifySummary(carrierName, ZONE);
 
-        carriers = wizard.finish();
-        carriers.verifySuccessAlert(Texts.get(LOCALE, "successfulCreation")).verifyCarrierVisible(carrierName);
-
         try {
+            carriers = wizard.finish();
+            carriers.verifySuccessAlert(Texts.get(LOCALE, "successfulCreation")).verifyCarrierVisible(carrierName);
+
             CarrierWizardPage editor = carriers.openCarrierForEdit(carrierName);
-//            String originalGrade = editor.speedGrade();
-//            String updatedGrade = "5".equals(originalGrade) ? "3" : "5";
 
             carriers = editor.setSpeedGrade("3")
                     .nextToShippingLocations()
