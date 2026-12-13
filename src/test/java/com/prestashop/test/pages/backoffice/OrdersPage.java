@@ -7,6 +7,7 @@ import com.microsoft.playwright.TimeoutError;
 import com.microsoft.playwright.options.SelectOption;
 import com.prestashop.test.base.AllureArtifacts;
 import com.prestashop.test.data.Texts;
+import io.qameta.allure.Allure;
 
 import java.util.List;
 
@@ -149,7 +150,9 @@ public class OrdersPage extends BaseBackofficePage {
     public OrdersPage sortByIdAscending() {
         AllureArtifacts.screenshot(page, "Sorting orders by ID");
         Locator idHeader = table.getByRole(COLUMNHEADER, new Locator.GetByRoleOptions().setName("ID Sort by").setExact(true));
-        Locator idHeaderWrapper = idHeader.locator("xpath=../..");
+        Allure.step("ID header HTML: " + idHeader.evaluate("element => element.outerHTML"));
+//        Locator idHeaderWrapper = idHeader.locator("xpath=../..");
+        Locator idHeaderWrapper = idHeader.locator("xpath=..");
         String direction = idHeaderWrapper.getAttribute("data-sort-direction");
         AllureArtifacts.screenshot(page, "Sorting orders by ID, current direction:" + direction);
         if (!"asc".equals(direction)) {
