@@ -53,12 +53,16 @@ public class Header {
         return this;
     }
 
-    public Header verifyLogoLoaded() {
+    public Header verifyLogoLoaded(String logoSource) {
         assertThat(logo).isVisible();
         page.reload();
         assertThat(logo).isVisible();
         assertThat(logo).hasJSProperty("complete", true);
         assertThat(logo).not().hasJSProperty("naturalWidth", 0);
+        String src = logo.getAttribute("src");
+        if (src == null || !src.contains(logoSource)) {
+            throw new AssertionError("Logo src attribute " + src + " does not contain expected logo source: " + logoSource);
+        }
         return this;
     }
 

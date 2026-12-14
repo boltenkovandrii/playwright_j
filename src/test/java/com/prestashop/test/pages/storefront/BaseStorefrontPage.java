@@ -44,8 +44,8 @@ public class BaseStorefrontPage extends BasePage<BaseStorefrontPage> {
         return this;
     }
 
-    public BaseStorefrontPage verifyHeaderLogoLoaded() {
-        header.verifyLogoLoaded();
+    public BaseStorefrontPage verifyHeaderLogoLoaded(String logoSource) {
+        header.verifyLogoLoaded(logoSource);
         return this;
     }
 

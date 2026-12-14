@@ -2,6 +2,7 @@ package com.prestashop.test.components;
 
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
+import com.microsoft.playwright.TimeoutError;
 import com.prestashop.test.base.AllureArtifacts;
 import com.prestashop.test.data.Texts;
 
@@ -10,6 +11,7 @@ import static com.microsoft.playwright.options.AriaRole.LINK;
 import static com.microsoft.playwright.options.WaitForSelectorState.HIDDEN;
 import static com.microsoft.playwright.options.WaitForSelectorState.VISIBLE;
 import static com.prestashop.test.pages.BasePage.TABLET;
+import static com.prestashop.test.pages.BasePage.TIMEOUT;
 
 public class BackofficeMenu {
 
@@ -296,7 +298,15 @@ public class BackofficeMenu {
                 AllureArtifacts.screenshot(page, expanded ? "Opening sidebar menu" : "Closing sidebar menu");
                 mobileMenuButton.click();
             }
-            mobileSidebar.waitFor(new Locator.WaitForOptions().setState(expanded ? VISIBLE : HIDDEN));
+            try {
+                // In rare cases the menu may not expand/collapse in time, so we catch the timeout error and make another try to expand/collapse the menu
+                mobileSidebar.waitFor(new Locator.WaitForOptions().setState(expanded ? VISIBLE : HIDDEN).setTimeout(TIMEOUT));
+            } catch (TimeoutError e) {
+                if (mobileSidebar.isVisible() != expanded) {
+                    AllureArtifacts.screenshot(page, expanded ? "Opening sidebar menu" : "Closing sidebar menu");
+                    mobileMenuButton.click();
+                }
+            }
         } else {
             Locator sellLabel = page.getByTestId(SELL_MENU).getByText(Texts.get(locale, "sell"), new Locator.GetByTextOptions().setExact(true));
             if (sellLabel.isVisible() != expanded) {

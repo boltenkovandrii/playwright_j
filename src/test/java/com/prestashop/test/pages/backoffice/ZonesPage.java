@@ -64,6 +64,10 @@ public class ZonesPage extends LocationsAbstractPage {
         return this;
     }
 
+    public boolean isZoneVisible(String zoneName) {
+        return zoneRow(zoneName).isVisible();
+    }
+
     public ZonesPage verifySuccessConfirmation() {
         assertThat(updateSuccessAlert()).isVisible();
         return this;

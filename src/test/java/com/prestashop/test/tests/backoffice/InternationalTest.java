@@ -48,15 +48,14 @@ class InternationalTest extends BaseTest {
         ZoneFormPage editor = zones.openEditForZone(DEMO_ZONE);
         String originalName = editor.getName();
         String changedName = QA_ZONE_PREFIX + UUID.randomUUID().toString().substring(0, UNIQUE_SUFFIX_LENGTH);
-        String currentName = originalName;
         try {
             ZonesPage updated = editor.setName(changedName).save().verifySuccessConfirmation();
-            currentName = changedName;
             Assertions.assertEquals(changedName, updated.openEditForZone(changedName).getName(), "Zone name should change after saving");
         } finally {
-            if (!currentName.equals(originalName)) {
-                editor.openLocations()
-                        .openEditForZone(currentName)
+            zones = editor.openLocations();
+            // Restore the original name if it was changed
+            if (zones.isZoneVisible(changedName)) {
+                zones.openEditForZone(changedName)
                         .setName(originalName)
                         .save()
                         .verifySuccessConfirmation()
