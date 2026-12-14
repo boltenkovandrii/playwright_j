@@ -19,11 +19,6 @@ public class AccountDashboardPage extends BaseStorefrontPage {
         accountLinks = page.locator(".links .link-item");
     }
 
-    public AccountDashboardPage open(String path) {
-        page.navigate(localizedUrl(path));
-        return verifyLoaded();
-    }
-
     @Override
     public AccountDashboardPage verifyLoaded() {
         AllureArtifacts.screenshot(page, "Account dashboard page");

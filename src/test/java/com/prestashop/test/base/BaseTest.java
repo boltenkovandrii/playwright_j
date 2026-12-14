@@ -6,6 +6,7 @@ import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
 import com.microsoft.playwright.Tracing;
 import com.microsoft.playwright.junit.UsePlaywright;
+import com.microsoft.playwright.options.ScreenshotScale;
 import com.prestashop.test.runner.ArtifactWatcher;
 import com.prestashop.test.runner.PlaywrightOptions;
 import com.prestashop.test.runner.RetryAttemptTracker;
@@ -60,7 +61,7 @@ public class BaseTest {
         context.tracing().stop(new Tracing.StopOptions().setPath(ArtifactWatcher.getTracePath(extensionContext)));
         if (extensionContext.getExecutionException().isPresent() && !page.isClosed()) {
             try {
-                AllureArtifacts.attachPng(page.screenshot(new Page.ScreenshotOptions().setFullPage(true)), "Failure state");
+                AllureArtifacts.attachPng(page.screenshot(new Page.ScreenshotOptions().setFullPage(true).setScale(ScreenshotScale.CSS)), "Failure state");
             } catch (com.microsoft.playwright.PlaywrightException failure) {
                 Allure.step("Unable to capture failure screenshot: " + failure.getMessage());
             }

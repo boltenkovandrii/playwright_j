@@ -28,17 +28,19 @@ The suite exercises core application journeys such as navigation, catalog browsi
 ├── src/test/
 │   ├── java/com/prestashop/test/
 │   │   ├── base/          # shared configuration and parallel execution
-│   │   ├── runner/        # Playwright options, retries, and artifact diagnostics
 │   │   ├── components/    # reusable UI components
+│   │   ├── data/          # reusable test data
+│   │   ├── helpers/       # reusable helper functions
 │   │   ├── pages/         # Page Objects
+│   │   ├── runner/        # Playwright options, retries, and artifact diagnostics
 │   │   └── tests/         # test scenarios
 │   └── resources/
 │       ├── config.properties
 │       ├── checkstyle.xml
 │       └── pmd.ruleset.xml
+├── allurerc.json
 ├── build.gradle
 ├── gradlew
-├── allurerc.json
 └── gradlew.bat
 ```
 
@@ -91,6 +93,9 @@ Available profile names are defined by `availableProfiles` in `src/test/resource
 * `Desktop Firefox 2560x1600`
 * `iPad Pro 11 Chromium`
 * `iPad Pro 11 landscape Chromium`
+
+NOTE: It is possible that some elements may not be fully supported in mobile\tablet viewports. Frameworks allows disabling scenarios for specific profiles using `@DisabledOnProfiles` annotation.
+
 
 Other useful options:
 

@@ -2,6 +2,7 @@ package com.prestashop.test.base;
 
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Locator;
+import com.microsoft.playwright.options.ScreenshotScale;
 import io.qameta.allure.Allure;
 import io.qameta.allure.AttachmentOptions;
 import org.slf4j.Logger;
@@ -35,7 +36,7 @@ public final class AllureArtifacts {
     public static void screenshot(Page page, String name) {
         Attempt attempt = ATTEMPT.get();
         if (attempt != null && (attempt.retainArtifacts || SCREENSHOTS_ENABLED)) {
-            attachPng(page.screenshot(new Page.ScreenshotOptions().setFullPage(true)), name);
+            attachPng(page.screenshot(new Page.ScreenshotOptions().setFullPage(true).setScale(ScreenshotScale.CSS)), name);
         } else {
             Allure.step(name);
         }

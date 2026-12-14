@@ -139,7 +139,7 @@ public class CheckoutPage extends BaseStorefrontPage {
         checkIfNeeded(customerPrivacyCheckbox);
         checkIfNeeded(psgdprCheckbox);
         personalInfoContinueButton.click();
-        assertThat(addressesStep).hasAttribute("class", Pattern.compile("js-current-step"));
+        assertThat(addressesStep).hasClass(Pattern.compile("js-current-step"));
         return this;
     }
 
@@ -169,7 +169,7 @@ public class CheckoutPage extends BaseStorefrontPage {
         }
         phoneInput.fill(phone);
         addressContinueButton.click();
-        assertThat(shippingStep).hasAttribute("class", Pattern.compile("js-current-step"));
+        assertThat(shippingStep).hasClass(Pattern.compile("js-current-step"));
         return this;
     }
 

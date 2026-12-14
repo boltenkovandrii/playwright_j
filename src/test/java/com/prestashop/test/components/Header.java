@@ -29,6 +29,7 @@ public class Header {
     private final Locator mobileCartProductsCount;
     private final Locator desktopUserInfo;
     private final Locator mobileUserInfo;
+    private final Locator logo;
 
     public Header(Page page) {
         this.page = page;
@@ -44,10 +45,24 @@ public class Header {
         mobileCartProductsCount = mobileCart.locator(".cart-products-count");
         desktopUserInfo = page.getByTestId("_desktop_user_info");
         mobileUserInfo = page.getByTestId("_mobile_user_info");
+        logo = container.locator("img.logo");
     }
 
     public Header verifyLoaded() {
         assertThat(container).isVisible();
+        return this;
+    }
+
+    public Header verifyLogoLoaded(String logoSource) {
+        assertThat(logo).isVisible();
+        page.reload();
+        assertThat(logo).isVisible();
+        assertThat(logo).hasJSProperty("complete", true);
+        assertThat(logo).not().hasJSProperty("naturalWidth", 0);
+        String src = logo.getAttribute("src");
+        if (src == null || !src.contains(logoSource)) {
+            throw new AssertionError("Logo src attribute " + src + " does not contain expected logo source: " + logoSource);
+        }
         return this;
     }
 

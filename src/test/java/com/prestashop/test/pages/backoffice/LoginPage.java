@@ -3,6 +3,7 @@ package com.prestashop.test.pages.backoffice;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.prestashop.test.base.AllureArtifacts;
+import com.prestashop.test.data.Texts;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 
@@ -31,16 +32,13 @@ public class LoginPage extends BaseBackofficePage {
         error = page.locator("#error");
     }
 
-    @Override
     public LoginPage open() {
-        super.open();
-        return this;
+        return open("");
     }
 
-    @Override
     public LoginPage open(String path) {
-        super.open(path);
-        return this;
+        page.navigate(baseUrl() + "/admin-dev/" + path);
+        return verifyLoaded();
     }
 
     @Override
@@ -91,13 +89,13 @@ public class LoginPage extends BaseBackofficePage {
     }
 
     public LoginPage verifyFieldRequiredError() {
-        assertThat(page.getByText("This field is required.").first()).isVisible();
+        assertThat(page.getByText(Texts.get(locale, "thisFieldRequired")).first()).isVisible();
         return this;
     }
 
     public LoginPage verifyErrorMessage() {
         assertThat(error).isVisible();
-        assertThat(error).containsText("The employee does not exist, or the password provided is incorrect.");
+        assertThat(error).containsText(Texts.get(locale, "employeeLoginError"));
         return this;
     }
 }

@@ -45,6 +45,15 @@ public class Footer {
         return this;
     }
 
+    public Footer openContactPage() {
+        AllureArtifacts.screenshot(page, "Opening contact page from footer");
+        if (viewportWidth() < BOOTSTRAP_MD) {
+            page.locator("[data-target='#footer_sub_menu_2']").click();
+        }
+        page.getByTestId("link-static-page-contact-2").click();
+        return this;
+    }
+
     private int viewportWidth() {
         return ((Number) page.evaluate("window.innerWidth")).intValue();
     }

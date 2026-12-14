@@ -46,6 +46,9 @@ Verify that the Products list displays products and supports filtering and navig
 
 Verify that a back office user can create a new product and edit an existing one.
 
+**Profiles restrictions**
+- Mobile profiles (iPhone 13, iPhone 13 landscape) are disabled for this scenario due to the product creation form being inaccessible in mobile viewports.
+
 **Preconditions**
 
 - Back office is available.

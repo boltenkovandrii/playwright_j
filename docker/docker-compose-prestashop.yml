@@ -11,3 +11,4 @@ services:
     environment:
       PS_DOMAIN: localhost:8090
       PS_ENABLE_SSL: 0
+      PS_DEV_MODE: 0 # Disabling Symfony debug toolbar

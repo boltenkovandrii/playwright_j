@@ -4,10 +4,12 @@ import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.prestashop.test.base.AllureArtifacts;
 import com.prestashop.test.data.Texts;
+import com.prestashop.test.pages.storefront.HomePage;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
-
+import static com.microsoft.playwright.options.AriaRole.HEADING;
 import static com.microsoft.playwright.options.AriaRole.LINK;
+import static com.microsoft.playwright.options.AriaRole.TEXTBOX;
 import static java.util.regex.Pattern.compile;
 
 public class DashboardPage extends BaseBackofficePage {
@@ -15,23 +17,52 @@ public class DashboardPage extends BaseBackofficePage {
     private final String locale;
     private final Locator profileMenuToggle;
     private final Locator signOutLink;
+    private final Locator mobileMenuButton;
+    private final Locator viewStoreLink;
+    private final Locator shopVersion;
+    private final Locator quickAccessButton;
+    private final Locator notifications;
+    private final Locator searchInput;
 
     public DashboardPage(Page page, String locale) {
         super(page, locale);
         this.locale = locale == null ? "en" : locale;
-        profileMenuToggle = page.getByRole(LINK, new Page.GetByRoleOptions().setName("account_circle").setExact(true));
-        signOutLink = page.getByTestId("employee_links")
-                .getByRole(LINK, new Locator.GetByRoleOptions().setName(Texts.get(this.locale, "signOut")));
+        profileMenuToggle = page.getByRole(LINK, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "accountCircle")).setExact(true));
+        signOutLink = page.getByTestId("employee_links").getByRole(LINK, new Locator.GetByRoleOptions().setName(Texts.get(this.locale, "signOut")));
+        mobileMenuButton = page.locator(".js-mobile-menu");
+        viewStoreLink = page.locator("a[href='" + baseUrl() + "/']");
+        shopVersion = page.getByTestId("shop_version");
+        quickAccessButton = page.getByTestId("quick_select");
+        searchInput = page.getByRole(TEXTBOX, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "backofficeSearch")));
+        notifications = page.getByTestId("notification");
     }
 
     public DashboardPage withLocale(String locale) {
         return new DashboardPage(page, locale).verifyLoaded();
     }
 
-    @Override
-    public DashboardPage open(String path) {
-        super.open(path);
+    public DashboardPage checkStructure() {
+        AllureArtifacts.screenshot(page, "Checking back office dashboard overview");
+        assertThat(page.getByRole(HEADING, new Page.GetByRoleOptions().setName(Texts.get(locale, "dashboard")).setLevel(1))).isVisible();
+        assertThat(page.locator("#dashactivity")).isVisible();
+        assertThat(page.locator("#dashtrends")).isVisible();
+        menu.checkStructure();
+        checkHeaderControls();
         return this;
+    }
+
+    private void checkHeaderControls() {
+        if (page.viewportSize() == null || page.viewportSize().width >= TABLET) {
+            assertThat(shopVersion).isVisible();
+            assertThat(quickAccessButton).isVisible();
+            assertThat(searchInput).isVisible();
+            assertThat(notifications).isVisible();
+            assertThat(profileMenuToggle).isVisible();
+        } else {
+            // Mobile replaces the version, Quick Access, global search, notifications,
+            // and profile controls with a compact header and the sidebar drawer.
+            assertThat(mobileMenuButton).isVisible();
+        }
     }
 
     @Override
@@ -45,6 +76,14 @@ public class DashboardPage extends BaseBackofficePage {
         AllureArtifacts.screenshot(page, "Opening back office profile menu");
         profileMenuToggle.click();
         assertThat(signOutLink).isVisible();
+        return this;
+    }
+
+    public DashboardPage openStorefrontInNewContext() {
+        AllureArtifacts.screenshot(page, "Opening storefront from back office header");
+        try (Page storefront = page.waitForPopup(() -> viewStoreLink.click())) {
+            new HomePage(storefront, locale).verifyLoaded().checkStructure();
+        }
         return this;
     }
 

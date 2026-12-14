@@ -1,5 +1,6 @@
 package com.prestashop.test.tests.backoffice;
 
+import static com.prestashop.test.helpers.BackofficeSession.loginToBackoffice;
 import static com.prestashop.test.data.TestData.DEMO_BACKOFFICE_EMAIL;
 import static com.prestashop.test.data.TestData.DEMO_BACKOFFICE_PASSWORD;
 
@@ -7,7 +8,6 @@ import java.util.UUID;
 
 import com.microsoft.playwright.Page;
 import com.prestashop.test.base.BaseTest;
-import com.prestashop.test.pages.backoffice.BaseBackofficePage;
 import com.prestashop.test.pages.backoffice.DashboardPage;
 import com.prestashop.test.pages.backoffice.LoginPage;
 import org.junit.jupiter.api.DisplayName;
@@ -50,15 +50,12 @@ class AuthenticationTest extends BaseTest {
     @Test
     @DisplayName("BO-AUTH-03 - Back office logout.")
     void logout(Page page) {
-        LoginPage login = new LoginPage(page).open();
-        DashboardPage dashboard = login.login(DEMO_BACKOFFICE_EMAIL, DEMO_BACKOFFICE_PASSWORD).withLocale("en");
-        dashboard.verifyLoaded();
+        DashboardPage dashboard = loginToBackoffice(page);
 
         LoginPage afterLogout = dashboard.signOut();
         afterLogout.verifyLoaded();
 
         // Navigating directly to a protected back office URL redirects to the login page.
-        new BaseBackofficePage(page, "en").open("index.php?controller=AdminCustomers");
-        new LoginPage(page).verifyLoaded();
+        new LoginPage(page).open("index.php?controller=AdminCustomers").verifyLoaded();
     }
 }

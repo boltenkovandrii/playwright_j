@@ -134,7 +134,7 @@ public class ProductPage extends BaseStorefrontPage {
         AllureArtifacts.screenshot(page, "Verifying stock count");
         detailsTab.click();
         assertThat(detailsPanel).isVisible();
-        assertThat(inStock).hasText(count + " Items");
+        assertThat(inStock).hasText(count + " " + Texts.get(locale, "items"));
         return this;
     }
 
