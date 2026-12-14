@@ -65,12 +65,13 @@ class ModulesDesignTest extends BaseTest {
         String originalLogoSource = theme.headerLogoSource();
         try {
             theme.uploadHeaderLogo(UPDATED_LOGO).saveLogo();
-            Assertions.assertNotEquals(originalLogoSource, theme.headerLogoSource(), "Updated logo should be reflected after saving");
+            String updatedLogoSource = theme.headerLogoSource();
+            Assertions.assertNotEquals(originalLogoSource, updatedLogoSource, "Updated logo should be reflected after saving");
             try (Page storefront = page.waitForPopup(() -> page.getByRole(LINK, new Page.GetByRoleOptions().setName(Texts.get("en", "viewMyStore"))).click())) {
                 new HomePage(storefront, "en").verifyLoaded().verifyHeaderLogoLoaded();
             }
             theme.uploadHeaderLogo(INITIAL_LOGO).saveLogo();
-            Assertions.assertNotEquals(theme.headerLogoSource(), originalLogoSource, "Restoration is saved as a new uploaded logo resource");
+            Assertions.assertNotEquals(updatedLogoSource, theme.headerLogoSource(), "Restoration should upload a new logo resource");
             theme.verifyLayoutConfiguration();
         } finally {
             theme.uploadHeaderLogo(INITIAL_LOGO).saveLogo();

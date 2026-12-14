@@ -94,6 +94,9 @@ Available profile names are defined by `availableProfiles` in `src/test/resource
 * `iPad Pro 11 Chromium`
 * `iPad Pro 11 landscape Chromium`
 
+NOTE: It is possible that some elements may not be fully supported in mobile\tablet viewports. Frameworks allows disabling scenarios for specific profiles using `@DisabledOnProfiles` annotation.
+
+
 Other useful options:
 
 ```powershell

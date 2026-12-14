@@ -71,13 +71,11 @@ class CustomersTest extends BaseTest {
             customers.resetFilters().addRegistrationDateFilter(john.registrationDate()).verifyRowVisible(john.email());
             customers.resetFilters().addRegistrationDateFilter(nonMatchingDate).verifyCustomerNotVisible(john.email());
 
-            // The edit action re-applies the unique email filter, so it remains
-            // correct even when the target customer is on another grid page.
+            // The edit action re-applies the unique email filter, so this call remains
+            // correct even when the target customer is not on the first grid page.
             CustomerFormPage editor = customers.openEditForRow(john.email());
-            Assertions.assertEquals(john.firstName(), editor.getFirstName(),
-                    "Edit form should open the selected customer");
-            Assertions.assertEquals(john.lastName(), editor.getLastName(),
-                    "Edit form should show the selected customer last name");
+            Assertions.assertEquals(john.firstName(), editor.getFirstName(), "Edit form should open the selected customer");
+            Assertions.assertEquals(john.lastName(), editor.getLastName(), "Edit form should show the selected customer last name");
         } finally {
             new CustomersPage(page, "en").openCustomers().resetFilters();
         }
@@ -120,9 +118,12 @@ class CustomersTest extends BaseTest {
             editor = customers.openEditForRow(email);
             Assertions.assertEquals(LAST_NAME, editor.getLastName(), "Last name should be restored");
         } finally {
+            CustomersPage cleanup = new CustomersPage(page, "en").openCustomers();
+            boolean deleted = cleanup.deleteCustomerByEmail(email);
             if (customerCreated) {
-                CustomersPage cleanup = new CustomersPage(page, "en").openCustomers();
-                Assertions.assertTrue(cleanup.deleteCustomerByEmail(email), "The created customer should be available for cleanup");
+                Assertions.assertTrue(deleted, "The created customer should be available for cleanup");
+            }
+            if (deleted) {
                 cleanup.verifySuccessAlert("Successful deletion").verifyCustomerDeleted(email);
             }
         }
