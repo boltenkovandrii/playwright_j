@@ -1,7 +1,7 @@
 services:
 
   prestashop:
-    image: prestashop/docker-internal-images:8
+    image: prestashop/docker-internal-images:8@sha256:67d6422ccbf79e0bfe65d2c6fe71314ad5f4f30b1b23231351d3aafe8c342609
 
     container_name: prestashop-test
 

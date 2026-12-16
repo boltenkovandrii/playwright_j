@@ -1,4 +1,4 @@
-# Copilot instructions
+# Copilot and OpenCode instructions
 
 ## Project purpose
 

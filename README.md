@@ -15,6 +15,13 @@ The suite exercises core application journeys such as navigation, catalog browsi
 * Checkstyle and PMD
 * GitHub Actions
 
+## Browser and device coverage
+
+Desktop browser coverage includes Chromium, Firefox, and Playwright WebKit.
+The `Desktop Safari` profile uses Playwright's WebKit browser. It does not launch Apple's installed Safari browser.
+Mobile profiles use Playwright device emulation. They configure device characteristics such as viewport size, user agent, device scale factor, and touch support. They do not represent test execution on physical iPhone or iPad devices.
+Real-device testing is outside the scope of this project.
+
 ## Project structure
 
 ```text

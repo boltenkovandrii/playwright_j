@@ -21,6 +21,56 @@ permissions:
     resource: "README.md"
     effect: allow
 
+  # Staging is allowed only after review.
+  - action: shell
+    resource: "git add*"
+    effect: ask
+
+  - action: shell
+    resource: "git stage*"
+    effect: ask
+
+  # Never stage every change blindly.
+  - action: shell
+    resource: "git add -A*"
+    effect: deny
+
+  - action: shell
+    resource: "git add --all*"
+    effect: deny
+
+  - action: shell
+    resource: "git add -u*"
+    effect: deny
+
+  - action: shell
+    resource: "git add ."
+    effect: deny
+
+  - action: shell
+    resource: "git add :/"
+    effect: deny
+
+  - action: shell
+    resource: "git stage -A*"
+    effect: deny
+
+  - action: shell
+    resource: "git stage --all*"
+    effect: deny
+
+  - action: shell
+    resource: "git stage -u*"
+    effect: deny
+
+  - action: shell
+    resource: "git stage ."
+    effect: deny
+
+  - action: shell
+    resource: "git stage :/"
+    effect: deny
+
   # No arbitrary shell commands.
   - action: shell
     resource: "*"
@@ -323,8 +373,10 @@ Avoid exhaustive combinations of input values.
 
 Avoid duplicate scenarios.
 
-Prefer complete user journeys over isolated checks
-of individual UI components.
+Prefer complete user journeys over isolated checks of individual UI components. 
+Avoid combining unrelated user journeys into a single scenario, though.
+
+When a workflow requires multiple steps, do not split it into
 
 Do not focus on internal PrestaShop implementation details.
 
