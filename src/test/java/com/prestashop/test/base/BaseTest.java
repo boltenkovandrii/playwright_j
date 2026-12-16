@@ -4,6 +4,7 @@ import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.BrowserContext;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
+import com.microsoft.playwright.PlaywrightException;
 import com.microsoft.playwright.Tracing;
 import com.microsoft.playwright.junit.UsePlaywright;
 import com.microsoft.playwright.options.ScreenshotScale;
@@ -55,18 +56,31 @@ public class BaseTest {
                 .setSnapshots(true));
     }
 
-
     @AfterEach
     void tearDown(Page page, Playwright playwright, BrowserContext context, Browser browser, ExtensionContext extensionContext) {
-        context.tracing().stop(new Tracing.StopOptions().setPath(ArtifactWatcher.getTracePath(extensionContext)));
+        try {
+            context.tracing().stop(new Tracing.StopOptions().setPath(ArtifactWatcher.getTracePath(extensionContext)));
+        } catch (PlaywrightException failure) {
+            Allure.step("Unable to stop tracing: " + failure.getMessage());
+        }
+
         if (extensionContext.getExecutionException().isPresent() && !page.isClosed()) {
             try {
                 AllureArtifacts.attachPng(page.screenshot(new Page.ScreenshotOptions().setFullPage(true).setScale(ScreenshotScale.CSS)), "Failure state");
-            } catch (com.microsoft.playwright.PlaywrightException failure) {
+            } catch (PlaywrightException failure) {
                 Allure.step("Unable to capture failure screenshot: " + failure.getMessage());
             }
         }
-        page.close();
-        AllureArtifacts.clearAttempt();
+
+        try {
+            if (!page.isClosed()) {
+                page.close();
+            }
+        } catch (PlaywrightException failure) {
+            Allure.step("Unable to close page: " + failure.getMessage());
+        } finally {
+            AllureArtifacts.clearAttempt();
+        }
     }
+
 }
