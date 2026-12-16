@@ -180,7 +180,7 @@ Business-level descriptions of the scenarios are in `docs/scenarios/`. Keep thes
            "/c",
            "C:\\Program Files\\nodejs\\npx.cmd",
            "-y",
-           "@playwright/mcp@latest"
+           "@playwright/mcp@0.0.87"
          ],
          "environment": {
            "PATH": "C:\\Program Files\\nodejs;{env:PATH}"
