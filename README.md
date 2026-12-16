@@ -20,8 +20,7 @@ The suite exercises core application journeys such as navigation, catalog browsi
 ```text
 .
 ├── .github/
-│   ├── workflows/tests-run.yml
-│   └── copilot-instructions.md
+│   └── workflows/tests-run.yml
 ├── docker/
 │   └── docker-compose-prestashop.yml
 ├── docs/scenarios/

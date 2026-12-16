@@ -501,14 +501,14 @@ Keep changes focused and consistent with the surrounding code.
 - Put shared configuration and parallel execution in `src/test/java/com/prestashop/test/base`.
 - Put Playwright profile options, retry tracking, and artifact diagnostics in `src/test/java/com/prestashop/test/runner`.
 - Put runtime defaults in `src/test/resources/config.properties`.
-- Put language-specific text constants in `src/test/java/resources/texts/*.properties` and use the `Texts` helper class to access them.
+- Put language-specific text constants in `src/test/resources/texts/*.properties` and use the `Texts` helper class to access them.
 
 Code style and conventions:
 - Avoid usage of deprecated Playwright APIs. 
 - Follow the existing naming, formatting, and Page Object patterns.
 - Prefer usage of `getByTestId()` and `getByRole()` over CSS selectors when possible.
 - Keep selectors and assertions localized to the appropriate page or component.
-- When locating elements by text, mind that application is multilingual and text may change. Try to avoid it, but if you must use it consider defining corresponding constant in src/test/java/resources/texts/*.properties files and use it in the test with the Texts.get(). Avoid adding duplicated values to the *.properties files.
+- When locating elements by text, mind that application is multilingual and text may change. Try to avoid it, but if you must use it consider defining corresponding constant in src/test/resources/texts/*.properties files and use it in the test with the Texts.get(). Avoid adding duplicated values to the *.properties files.
 - Express user journeys in tests rather than duplicating low-level UI details.
 - Avoid direct URL navigation in tests - only use it when necessary. In most cases navigation should be performed through the UI.
 - Never use `Thread.sleep()` or `waitForTimeout()`. Verify that the test waits for the expected UI state using Playwright's built-in waiting mechanisms.
@@ -549,7 +549,8 @@ with reproducible steps and observed results.
 Do not claim that a test passed if it was skipped, blocked, or not executed.
 Do not hide failures because a retry passed.
 Do not change assertions or weaken checks only to make tests pass.
-Make sure that the test suite passes without errors, failures, or skipped tests before reporting completion.
+Make sure that the test suite passes without errors, failures, or unintentionally skipped tests before reporting completion 
+(it is OK if test tests explicitly marked with @DisabledOnProfiles are skipped for the corresponding profile(s)).
 
 # Framework conventions
 
