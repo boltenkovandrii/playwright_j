@@ -56,10 +56,10 @@ Do not add handling that turns unexpected test, quality-check, or workflow failu
 ## Reporting, retries, and CI
 
 * Failed attempts retain and attach screenshots, videos, and traces to Allure. Successful first attempts discard these artifacts; successful retries retain video.
-* `-DallureScreenshots=true` attaches screenshots for all attempts. `-DretryAttempts=<count>` overrides the configured retry count.
+* `-DallureScreenshots=true` attaches screenshots for all attempts. `-DretryAttempts=<count>` overrides the configured retry count. `-DfailOnPassedAfterRetry=<true|false>` overrides whether a test that passes only after a retry fails the Gradle test task (default `true`).
 * The generated Allure report is at `build/reports/allure-report/allureReport/index.html`.
 * `.github/workflows/tests-run.yml` has four jobs: parameter resolution, quality checks, one test job per selected profile, and combined Allure report generation. Each test job installs Playwright browsers and dependencies, starts and stops PrestaShop, and uploads its raw Allure results. The report job merges results from the matrix and uploads a combined report when tests succeed or fail.
-* Pushes to `main` and `feature/**` use `Desktop Chrome`; pull requests to `main` and scheduled runs use all configured profiles. Manual dispatch accepts profile names, tags, and thread count.
+* Pushes to `main` and `feature/**` use `Desktop Chrome` and `failOnPassedAfterRetry=true`; pull requests to `main` and scheduled runs use all configured profiles and `failOnPassedAfterRetry=false`. Manual dispatch accepts profile names, tags, thread count, and `failOnPassedAfterRetry` (default `true`).
 * Preserve the workflow's failure semantics: PrestaShop teardown and per-profile result uploads run with `if: always()`. The combined report is attempted when parameter resolution succeeds and test jobs succeed or fail; its artifact upload also runs with `if: always()`. Do not hide a failed quality check or test run.
 
 ## Change guidelines

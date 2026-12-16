@@ -21,6 +21,12 @@ on:
         default: 'Desktop Chrome'
         type: string
 
+      failOnPassedAfterRetry:
+        description: 'Fail the test run when a test passes only after a retry'
+        required: true
+        default: true
+        type: boolean
+
   # Having both 'push' and 'pull_request' is probably excessive but for a sample project it is ok.
   # Commit to existing PR will trigger both events, but the PR event will run on a temporary commit based on main and current branch, so both have value.
   # Runs on current branch
@@ -51,12 +57,14 @@ jobs:
       profiles: ${{ steps.resolve.outputs.profiles }}
       threads: ${{ steps.resolve.outputs.threads }}
       tags: ${{ steps.resolve.outputs.tags }}
+      failOnPassedAfterRetry: ${{ steps.resolve.outputs.failOnPassedAfterRetry }}
 
     env:
       EVENT_NAME: ${{ github.event_name }}
       MANUAL_PROFILES: ${{ inputs.profiles }}
       MANUAL_THREADS: ${{ inputs.threads }}
       MANUAL_TAGS: ${{ inputs.tags }}
+      MANUAL_FAIL_ON_PASSED_AFTER_RETRY: ${{ inputs.failOnPassedAfterRetry }}
 
     steps:
       - uses: actions/checkout@v7
@@ -80,14 +88,17 @@ jobs:
           case "$EVENT_NAME" in
             push)
               selected=("Desktop Chrome")
+              fail_on_passed_after_retry=true
               ;;
             pull_request|schedule)
               selected=("${all_profiles[@]}")
+              fail_on_passed_after_retry=false
               ;;
             workflow_dispatch)
               raw="${MANUAL_PROFILES:-Desktop Chrome}"
               IFS=',' read -r -a requested <<< "$raw"
               selected=()
+              fail_on_passed_after_retry="${MANUAL_FAIL_ON_PASSED_AFTER_RETRY:-true}"
 
               for item in "${requested[@]}"; do
                 profile=$(printf '%s' "$item" |
@@ -141,17 +152,24 @@ jobs:
             exit 1
           fi
 
+          if [[ "$fail_on_passed_after_retry" != "true" && "$fail_on_passed_after_retry" != "false" ]]; then
+            echo "failOnPassedAfterRetry must be true or false: $fail_on_passed_after_retry"
+            exit 1
+          fi
+
           profiles_json=$(printf '%s\n' "${selected[@]}" |
             jq -R . | jq -sc .)
 
           echo "profiles=$profiles_json" >> "$GITHUB_OUTPUT"
           echo "threads=$threads" >> "$GITHUB_OUTPUT"
           echo "tags=$tags" >> "$GITHUB_OUTPUT"
+          echo "failOnPassedAfterRetry=$fail_on_passed_after_retry" >> "$GITHUB_OUTPUT"
 
           echo "Selected profiles:"
           printf '  %s\n' "${selected[@]}"
           echo "Threads: $threads"
           echo "Tags: $tags"
+          echo "Fail on passed after retry: $fail_on_passed_after_retry"
 
   # Run static analysis once.
   quality:
@@ -193,6 +211,7 @@ jobs:
       PROFILE: ${{ matrix.profile }}
       THREADS: ${{ needs.resolve.outputs.threads }}
       TAGS: ${{ needs.resolve.outputs.tags }}
+      FAIL_ON_PASSED_AFTER_RETRY: ${{ needs.resolve.outputs.failOnPassedAfterRetry }}
 
     steps:
       - uses: actions/checkout@v7
@@ -242,6 +261,7 @@ jobs:
             "-Dprofile=$PROFILE"
             "-Dthreads=$THREADS"
             "-DincludeTags=$TAGS"
+            "-DfailOnPassedAfterRetry=$FAIL_ON_PASSED_AFTER_RETRY"
             "-DretryTrackerRunId=$retry_run_id"
           )
 

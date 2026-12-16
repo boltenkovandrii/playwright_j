@@ -26,6 +26,15 @@ permissions:
     resource: "AGENTS.md"
     effect: allow
     
+  - action: edit
+    resource: "docs/test-strategy.md"
+    effect: allow
+        
+  - action: edit
+    resource: ".github/workflows/tests-run.yml"
+    effect: allow
+    
+
   # Temporary investigation files.
   - action: edit
     resource: ".tmp/*"
@@ -601,6 +610,9 @@ Useful commands:
 # Disable retries.
 .\gradlew.bat test -DretryAttempts=0
 
+# Allow tests that pass only after a retry to keep the Gradle task green (default: true).
+.\gradlew.bat test -DfailOnPassedAfterRetry=false
+
 # Attach screenshots for every attempt.
 .\gradlew.bat test -DallureScreenshots=true
 
@@ -610,6 +622,12 @@ Useful commands:
 
 The default test tag is `regression`; `WIP` is excluded. Select another tag
 with `-DincludeTags=<tag>`.
+
+`retryAttempts` and `failOnPassedAfterRetry` default from `config.properties`;
+system properties override them. 
+
+`failOnPassedAfterRetry` defaults to `true`,so a test that passes only after a retry fails the Gradle test task unless
+`-DfailOnPassedAfterRetry=false` is set.
 
 The generated Allure report is at:
 

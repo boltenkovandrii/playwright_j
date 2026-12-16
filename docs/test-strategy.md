@@ -121,6 +121,8 @@ Investigate repeated retry failures. Classify them as automation defects, applic
 
 Do not report a test as fully stable only because a retry passed. Keep the original attempt visible in the report.
 
+By default, `failOnPassedAfterRetry=true`, so a test that passes only after a retry fails the Gradle test task. The retry attempts and this flag have defaults in `config.properties`; system properties override them.
+
 The target is a low and decreasing first-attempt flake rate. The acceptable threshold should be defined from observed project data, not assumed in advance.
 
 ## 8. Failure diagnostics
@@ -147,6 +149,8 @@ Each profile job starts its own PrestaShop instance. This prevents different pro
 Use bounded matrix parallelism. Increase it only after measuring runner capacity, application startup cost, and test stability.
 
 A missing report must not turn a failed test job into a successful workflow.
+
+Retry-only passes fail the Gradle test task on pushes to `main` and `feature/**` (`failOnPassedAfterRetry=true`). Pull requests and scheduled runs set `failOnPassedAfterRetry=false`; manual dispatch uses the provided input (default `true`).
 
 ## 10. Quality gates
 
