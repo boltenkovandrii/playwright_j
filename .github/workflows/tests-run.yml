@@ -315,7 +315,19 @@ jobs:
           path: build/allure-results
           merge-multiple: true
 
+      - name: Check if Allure results exist
+        id: check-results
+        shell: bash
+        run: |
+          if find build/allure-results -name '*-result.json' -print -quit | grep -q .; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "No Allure test results found. Skipping report generation."
+          fi
+
       - name: Generate combined report
+        if: steps.check-results.outputs.exists == 'true'
         run: |
           chmod +x gradlew
           ./gradlew allureReport
