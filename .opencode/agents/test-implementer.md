@@ -67,6 +67,22 @@ permissions:
     resource: "Get-ChildItem *"
     effect: allow
 
+  - action: shell
+    resource: "ConvertFrom-Json *"
+    effect: allow
+
+  - action: shell
+    resource: "ConvertTo-Json *"
+    effect: allow
+
+  - action: shell
+    resource: "Get-Member *"
+    effect: allow
+
+  - action: shell
+    resource: "Select-Object *"
+    effect: allow
+
   # Allow safe Git inspection.
   - action: shell
     resource: "git status*"
