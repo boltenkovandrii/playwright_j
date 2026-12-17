@@ -3,6 +3,7 @@ package com.prestashop.test.pages.backoffice;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Response;
+import com.microsoft.playwright.TimeoutError;
 import com.prestashop.test.base.AllureArtifacts;
 import com.prestashop.test.data.Texts;
 
@@ -11,6 +12,9 @@ import static com.microsoft.playwright.options.WaitForSelectorState.VISIBLE;
 import static java.util.regex.Pattern.compile;
 
 public class CarrierWizardPage extends BaseBackofficePage {
+
+    private static final double VALIDATION_RESPONSE_TIMEOUT_MS = 5_000;
+    private static final int MAX_NEXT_CLICK_ATTEMPTS = 3;
 
     private final Locator wizard;
     private final Locator pageTitle;
@@ -79,7 +83,7 @@ public class CarrierWizardPage extends BaseBackofficePage {
     }
 
     public CarrierWizardPage nextToShippingLocations() {
-        nextLink.click();
+        clickNextUntilValidationRequested();
         shippingLocationsStep.waitFor(new Locator.WaitForOptions().setState(VISIBLE));
         return this;
     }
@@ -126,6 +130,33 @@ public class CarrierWizardPage extends BaseBackofficePage {
         AllureArtifacts.screenshot(page, "Finishing carrier wizard");
         page.waitForResponse(this::isCarriersDocument, finishLink::click);
         return new CarriersPage(page, locale).verifyLoaded();
+    }
+
+    /**
+     * Clicks "Next" on step 1 and waits until the wizard has sent its validation request.
+     * <p>
+     * Known AUT race: when the validation messages of step 1 are displayed, the AUT removes them with a 200 ms
+     * fade-out as soon as an input receives focus (carrier_wizard.js, {@code bind_inputs}). A "Next" click that is
+     * dispatched while this removal is in progress is not handled by the wizard: no {@code validate_step} request is
+     * sent and the step does not change. Playwright still reports the click as successful, so the wait for the
+     * request is the state check that detects the lost click. The click is repeated only while no validation
+     * messages are displayed, because visible messages mean the step was rejected and must fail the test.
+     */
+    private void clickNextUntilValidationRequested() {
+        for (int attempt = 1; ; attempt++) {
+            try {
+                page.waitForResponse(this::isWizardPostRequest, new Page.WaitForResponseOptions().setTimeout(VALIDATION_RESPONSE_TIMEOUT_MS), nextLink::click);
+                return;
+            } catch (TimeoutError e) {
+                if (attempt >= MAX_NEXT_CLICK_ATTEMPTS || requiredErrors.count() > 0) {
+                    throw e;
+                }
+            }
+        }
+    }
+
+    private boolean isWizardPostRequest(Response response) {
+        return "POST".equals(response.request().method()) && response.url().contains("controller=AdminCarrierWizard");
     }
 
     private Locator zoneRow(String zone) {
