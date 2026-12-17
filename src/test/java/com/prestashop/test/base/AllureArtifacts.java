@@ -2,6 +2,7 @@ package com.prestashop.test.base;
 
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Locator;
+import com.microsoft.playwright.PlaywrightException;
 import com.microsoft.playwright.options.ScreenshotScale;
 import io.qameta.allure.Allure;
 import io.qameta.allure.AttachmentOptions;
@@ -35,11 +36,32 @@ public final class AllureArtifacts {
 
     public static void screenshot(Page page, String name) {
         Attempt attempt = ATTEMPT.get();
-        if (attempt != null && (attempt.retainArtifacts || SCREENSHOTS_ENABLED)) {
-            attachPng(page.screenshot(new Page.ScreenshotOptions().setFullPage(true).setScale(ScreenshotScale.CSS)), name);
-        } else {
+
+        if (attempt == null || (!attempt.retainArtifacts && !SCREENSHOTS_ENABLED)) {
             Allure.step(name);
+            return;
         }
+
+        byte[] screenshot;
+        try {
+            screenshot = page.screenshot(new Page.ScreenshotOptions().setFullPage(true).setScale(ScreenshotScale.CSS));
+        } catch (PlaywrightException failure) {
+            if (!isScreenshotSizeLimitError(failure)) {
+                throw failure;
+            }
+            Allure.step("Full-page screenshot exceeded the size limit. Capturing viewport instead.");
+            screenshot = page.screenshot(new Page.ScreenshotOptions().setFullPage(false).setScale(ScreenshotScale.CSS));
+        }
+
+        attachPng(screenshot, name);
+    }
+
+    private static boolean isScreenshotSizeLimitError(PlaywrightException exception) {
+        // Check if the exception message indicates that the screenshot size limit was exceeded.
+        // We can face this issue on some mobile devices.
+        // Sort of brittle, but better then nothing. Playwright does not provide a specific exception type for this case.
+        String message = exception.getMessage();
+        return message != null && message.contains("screenshot") && message.contains("32767");
     }
 
     public static void screenshot(Locator locator, String name) {
