@@ -34,6 +34,18 @@ permissions:
     resource: ".github/workflows/tests-run.yml"
     effect: allow
     
+  # Native project inspection.
+  - action: read
+    resource: "*"
+    effect: allow
+
+  - action: glob
+    resource: "*"
+    effect: allow
+
+  - action: grep
+    resource: "*"
+    effect: allow
 
   # Temporary investigation files.
   - action: edit
@@ -81,6 +93,26 @@ permissions:
 
   - action: shell
     resource: "Select-Object *"
+    effect: allow
+    
+  - action: shell
+    resource: "New-Object *"
+    effect: allow
+
+  - action: shell
+    resource: "ForEach-Object *"
+    effect: allow
+
+  - action: shell
+    resource: "Where-Object *"
+    effect: allow
+    
+  - action: shell
+    resource: "Invoke-WebRequest *"
+    effect: allow
+  
+  - action: shell
+    resource: "curl *"
     effect: allow
 
   # Allow safe Git inspection.
@@ -249,6 +281,10 @@ permissions:
 
   - action: shell
     resource: "yarn*"
+    effect: deny
+
+  - action: shell
+    resource: "node*"
     effect: deny
 
   # Use the Gradle wrapper, not a system Gradle installation.
@@ -447,6 +483,17 @@ decision could affect other tests, ask for clarification.
 - Prefer the native file-editing tool for creating and modifying project files. 
 - Do not use shell commands or scripts (including Python) to edit files when the native editing tool is available. 
 - Use scripted modifications only when they provide a clear advantage, such as a repetitive transformation across multiple files.
+
+# Investigation tool policy
+
+- Prefer PowerShell for file inspection, text search, JSON and JSONL parsing.
+- Use `Get-Content`, `Select-String`, `ConvertFrom-Json` and other already permitted PowerShell commands.
+- Prefer simple commands over long compound shell expressions.
+- Do not use Node.js, Python, curl or other external tools when PowerShell can perform the task.
+- Do not install tools or packages for an investigation.
+- Do not make network requests unless they are necessary to answer the investigation question.
+- If a required operation cannot be performed with the permitted tools, explain why and ask for approval before using another tool.
+- Never request broader permissions merely for convenience.
 
 # Workflow
 

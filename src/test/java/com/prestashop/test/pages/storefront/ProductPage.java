@@ -243,7 +243,10 @@ public class ProductPage extends BaseStorefrontPage {
 
     public ProductPage continueShopping() {
         AllureArtifacts.screenshot(page, "Continuing shopping from cart confirmation");
-        continueShoppingButton.click();
+        // Closing the modal triggers a product refresh that replaces the add-to-cart section,
+        // so wait for it to be processed before continuing with page interactions.
+        page.waitForResponse(resp -> "POST".equals(resp.request().method()) && resp.url().contains("controller=product"),
+                () -> continueShoppingButton.click());
         assertThat(cartModal).isHidden();
         return this;
     }
