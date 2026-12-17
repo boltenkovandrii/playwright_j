@@ -2,6 +2,7 @@ package com.prestashop.test.pages.backoffice;
 
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
+import com.microsoft.playwright.Response;
 import com.microsoft.playwright.options.SelectOption;
 import com.prestashop.test.base.AllureArtifacts;
 import com.prestashop.test.data.Texts;
@@ -85,8 +86,13 @@ public class OrderDetailsPage extends BaseBackofficePage {
     public OrderDetailsPage updateStatus(String status) {
         AllureArtifacts.screenshot(page, "Updating order status to: " + status);
         statusSelect.selectOption(new SelectOption().setLabel(status));
-        historyUpdateButton.click();
-        return this;
+        page.waitForResponse(this::isOrderViewDocument, historyUpdateButton::click);
+        page.waitForLoadState();
+        return verifyLoaded();
+    }
+
+    private boolean isOrderViewDocument(Response response) {
+        return "document".equals(response.request().resourceType()) && response.url().matches(".*/sell/orders/\\d+/view.*");
     }
 
     public int statusHistoryEntryCount() {
