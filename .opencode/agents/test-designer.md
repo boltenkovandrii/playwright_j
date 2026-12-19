@@ -20,6 +20,11 @@ permissions:
   - action: edit
     resource: "README.md"
     effect: allow
+    
+  # No arbitrary shell commands.
+  - action: shell
+    resource: "*"
+    effect: deny
 
   # Staging is allowed only after review.
   - action: shell
@@ -69,11 +74,6 @@ permissions:
 
   - action: shell
     resource: "git stage :/"
-    effect: deny
-
-  # No arbitrary shell commands.
-  - action: shell
-    resource: "*"
     effect: deny
 
   # Deny Playwright tools by default.

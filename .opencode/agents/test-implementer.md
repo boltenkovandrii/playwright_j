@@ -34,19 +34,6 @@ permissions:
     resource: ".github/workflows/tests-run.yml"
     effect: allow
     
-  # Native project inspection.
-  - action: read
-    resource: "*"
-    effect: allow
-
-  - action: glob
-    resource: "*"
-    effect: allow
-
-  - action: grep
-    resource: "*"
-    effect: allow
-
   # Temporary investigation files.
   - action: edit
     resource: ".tmp/*"

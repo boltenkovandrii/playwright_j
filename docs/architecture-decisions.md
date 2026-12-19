@@ -146,15 +146,19 @@ They run as part of the project's quality checks in CI.
 
 The goal is to keep the code consistent and maintainable without adding unnecessary abstractions or complexity.
 
-## Scenario documentation and AI-assisted development
+## Documentation and scenarios
+
+Project documentation stored in `docs/` and includes design decisions, test strategy, and other relevant information.
 
 Business-level test scenarios are stored in `docs/scenarios/`. Java tests implement these scenarios.
 
 Keeping scenarios separate from implementation makes them easier to review and discuss. It also provides a clear reference for the intended behaviour.
 
+## AI-assisted development
+
 AI agents assist with application exploration, scenario design, and test implementation. The workflow is human-orchestrated: the user reviews the work and controls the handoff between tasks.
 
-Agent permissions restrict access to project files and potentially risky operations. The current agent roles and instructions may evolve as the workflow develops.
+Agent permissions restrict access to project files and potentially risky operations. The current agent roles and instructions may evolve as the workflow develops. Permissions are intentionally not too restrictive and should be reviewed if i.e. sensitive data like credentials will be added to the project.
 
 AI-generated scenarios and code are not considered verified until they have been reviewed and the relevant tests have been executed.
 

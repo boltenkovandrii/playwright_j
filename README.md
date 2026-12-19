@@ -201,7 +201,7 @@ Business-level descriptions of the scenarios are in `docs/scenarios/`. Keep thes
    },
    ```
    Adjust the paths if Node.js is installed elsewhere. A global npm installation of Playwright MCP is not required. The configuration uses `npx` to download and launch it when needed.
-3. Configure IntelliJ IDEA with AI Chat. Add OpenCode to `~/.jetbrains/acp.json`.
+3. Configure IntelliJ IDEA with JetBrains Air plugin. Add OpenCode to `~/.jetbrains/acp.json`.
    Example for Windows:
    ```jsonc
    {
