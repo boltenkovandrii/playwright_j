@@ -15,13 +15,19 @@ The suite exercises core application journeys such as navigation, catalog browsi
 * Checkstyle and PMD
 * GitHub Actions
 
+## Browser and device coverage
+
+Desktop browser coverage includes Chromium, Firefox, and Playwright WebKit.
+The `Desktop Safari` profile uses Playwright's WebKit browser. It does not launch Apple's installed Safari browser.
+Mobile profiles use Playwright device emulation. They configure device characteristics such as viewport size, user agent, device scale factor, and touch support. They do not represent test execution on physical iPhone or iPad devices.
+Real-device testing is outside the scope of this project.
+
 ## Project structure
 
 ```text
 .
 ├── .github/
-│   ├── workflows/tests-run.yml
-│   └── copilot-instructions.md
+│   └── workflows/tests-run.yml
 ├── docker/
 │   └── docker-compose-prestashop.yml
 ├── docs/scenarios/
@@ -114,13 +120,16 @@ Other useful options:
 # Disable reruns.
 .\gradlew.bat test -DretryAttempts=0
 
+# Allow a test that passes only after a retry to keep the Gradle task green (default: true).
+.\gradlew.bat test -DfailOnPassedAfterRetry=false
+
 # Retain and attach screenshots for every attempt.
 .\gradlew.bat test -DallureScreenshots=true
 ```
 
 The `regression` tag is included by default and the `WIP` tag is excluded. Select a different tag with `-DincludeTags=<tag>`.
 
-Runtime defaults are in `src/test/resources/config.properties`. System properties override those defaults.
+Runtime defaults are in `src/test/resources/config.properties`. System properties override those defaults. `failOnPassedAfterRetry` defaults to `true`, so a test that passes only after a retry fails the Gradle test task unless `-DfailOnPassedAfterRetry=false` is set.
 
 ## Test data
 
@@ -153,7 +162,7 @@ Failed attempts retain and attach a full-page screenshot, Playwright trace, and 
 3. **Tests** runs one matrix job per selected profile, installing Playwright browsers and dependencies and starting PrestaShop for each job. Each invocation uses a single `-Dprofile`.
 4. **Generate combined Allure report** downloads and merges the per-profile Allure results, generates one report, and uploads it as an artifact.
 
-Manual workflow dispatch accepts comma-separated profile names, the test tag, and thread count. Pushes to `main` and `feature/**` use `Desktop Chrome`; pull requests and scheduled runs cover all profiles from `config.properties`. The combined report is generated when the test jobs succeed or fail, and the per-profile results and report are uploaded as artifacts.
+Manual workflow dispatch accepts comma-separated profile names, the test tag, thread count, and `failOnPassedAfterRetry`. Pushes to `main` and `feature/**` use `Desktop Chrome` with `failOnPassedAfterRetry=true`; pull requests and scheduled runs cover all profiles with `failOnPassedAfterRetry=false`. Manual runs use the provided value (default `true`). The combined report is generated when the test jobs succeed or fail, and the per-profile results and report are uploaded as artifacts.
 
 ## Scenario documentation
 
@@ -181,7 +190,7 @@ Business-level descriptions of the scenarios are in `docs/scenarios/`. Keep thes
            "/c",
            "C:\\Program Files\\nodejs\\npx.cmd",
            "-y",
-           "@playwright/mcp@latest"
+           "@playwright/mcp@0.0.87"
          ],
          "environment": {
            "PATH": "C:\\Program Files\\nodejs;{env:PATH}"
@@ -192,7 +201,7 @@ Business-level descriptions of the scenarios are in `docs/scenarios/`. Keep thes
    },
    ```
    Adjust the paths if Node.js is installed elsewhere. A global npm installation of Playwright MCP is not required. The configuration uses `npx` to download and launch it when needed.
-3. Configure IntelliJ IDEA with AI Chat. Add OpenCode to `~/.jetbrains/acp.json`.
+3. Configure IntelliJ IDEA with JetBrains Air plugin. Add OpenCode to `~/.jetbrains/acp.json`.
    Example for Windows:
    ```jsonc
    {

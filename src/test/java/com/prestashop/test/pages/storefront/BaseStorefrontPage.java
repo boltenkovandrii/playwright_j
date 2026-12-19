@@ -94,6 +94,7 @@ public class BaseStorefrontPage extends BasePage<BaseStorefrontPage> {
     }
 
     public BaseStorefrontPage signOut() {
+        AllureArtifacts.screenshot(page, "Signing out");
         if (viewportWidth() < BOOTSTRAP_MD) {
             footer.signOut();
         } else {

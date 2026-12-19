@@ -1,6 +1,7 @@
 package com.prestashop.test.pages.storefront;
 
 import com.prestashop.test.base.AllureArtifacts;
+import com.microsoft.playwright.ElementHandle;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.SelectOption;
@@ -243,8 +244,19 @@ public class ProductPage extends BaseStorefrontPage {
 
     public ProductPage continueShopping() {
         AllureArtifacts.screenshot(page, "Continuing shopping from cart confirmation");
-        continueShoppingButton.click();
+        // Closing the modal triggers a product refresh that replaces the product controls,
+        // so wait for the old controls to be replaced before interacting with the page again.
+        ElementHandle addToCartControl = addToCartButton.elementHandle();
+        try {
+            page.waitForResponse(resp -> "POST".equals(resp.request().method()) && resp.url().contains("controller=product"),
+                    () -> continueShoppingButton.click());
+            page.waitForFunction("element => !element.isConnected", addToCartControl);
+        } finally {
+            addToCartControl.dispose();
+        }
         assertThat(cartModal).isHidden();
+        assertThat(addToCartButton).isVisible();
+        assertThat(addToCartButton).isEnabled();
         return this;
     }
 

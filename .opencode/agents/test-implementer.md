@@ -26,6 +26,14 @@ permissions:
     resource: "AGENTS.md"
     effect: allow
     
+  - action: edit
+    resource: "docs/test-strategy.md"
+    effect: allow
+        
+  - action: edit
+    resource: ".github/workflows/tests-run.yml"
+    effect: allow
+    
   # Temporary investigation files.
   - action: edit
     resource: ".tmp/*"
@@ -56,6 +64,42 @@ permissions:
 
   - action: shell
     resource: "Get-ChildItem *"
+    effect: allow
+
+  - action: shell
+    resource: "ConvertFrom-Json *"
+    effect: allow
+
+  - action: shell
+    resource: "ConvertTo-Json *"
+    effect: allow
+
+  - action: shell
+    resource: "Get-Member *"
+    effect: allow
+
+  - action: shell
+    resource: "Select-Object *"
+    effect: allow
+    
+  - action: shell
+    resource: "New-Object *"
+    effect: allow
+
+  - action: shell
+    resource: "ForEach-Object *"
+    effect: allow
+
+  - action: shell
+    resource: "Where-Object *"
+    effect: allow
+    
+  - action: shell
+    resource: "Invoke-WebRequest *"
+    effect: allow
+  
+  - action: shell
+    resource: "curl *"
     effect: allow
 
   # Allow safe Git inspection.
@@ -224,6 +268,10 @@ permissions:
 
   - action: shell
     resource: "yarn*"
+    effect: deny
+
+  - action: shell
+    resource: "node*"
     effect: deny
 
   # Use the Gradle wrapper, not a system Gradle installation.
@@ -423,6 +471,17 @@ decision could affect other tests, ask for clarification.
 - Do not use shell commands or scripts (including Python) to edit files when the native editing tool is available. 
 - Use scripted modifications only when they provide a clear advantage, such as a repetitive transformation across multiple files.
 
+# Investigation tool policy
+
+- Prefer PowerShell for file inspection, text search, JSON and JSONL parsing.
+- Use `Get-Content`, `Select-String`, `ConvertFrom-Json` and other already permitted PowerShell commands.
+- Prefer simple commands over long compound shell expressions.
+- Do not use Node.js, Python, curl or other external tools when PowerShell can perform the task.
+- Do not install tools or packages for an investigation.
+- Do not make network requests unless they are necessary to answer the investigation question.
+- If a required operation cannot be performed with the permitted tools, explain why and ask for approval before using another tool.
+- Never request broader permissions merely for convenience.
+
 # Workflow
 
 ## 1. Inspect the project
@@ -501,14 +560,14 @@ Keep changes focused and consistent with the surrounding code.
 - Put shared configuration and parallel execution in `src/test/java/com/prestashop/test/base`.
 - Put Playwright profile options, retry tracking, and artifact diagnostics in `src/test/java/com/prestashop/test/runner`.
 - Put runtime defaults in `src/test/resources/config.properties`.
-- Put language-specific text constants in `src/test/java/resources/texts/*.properties` and use the `Texts` helper class to access them.
+- Put language-specific text constants in `src/test/resources/texts/*.properties` and use the `Texts` helper class to access them.
 
 Code style and conventions:
 - Avoid usage of deprecated Playwright APIs. 
 - Follow the existing naming, formatting, and Page Object patterns.
 - Prefer usage of `getByTestId()` and `getByRole()` over CSS selectors when possible.
 - Keep selectors and assertions localized to the appropriate page or component.
-- When locating elements by text, mind that application is multilingual and text may change. Try to avoid it, but if you must use it consider defining corresponding constant in src/test/java/resources/texts/*.properties files and use it in the test with the Texts.get(). Avoid adding duplicated values to the *.properties files.
+- When locating elements by text, mind that application is multilingual and text may change. Try to avoid it, but if you must use it consider defining corresponding constant in src/test/resources/texts/*.properties files and use it in the test with the Texts.get(). Avoid adding duplicated values to the *.properties files.
 - Express user journeys in tests rather than duplicating low-level UI details.
 - Avoid direct URL navigation in tests - only use it when necessary. In most cases navigation should be performed through the UI.
 - Never use `Thread.sleep()` or `waitForTimeout()`. Verify that the test waits for the expected UI state using Playwright's built-in waiting mechanisms.
@@ -549,7 +608,8 @@ with reproducible steps and observed results.
 Do not claim that a test passed if it was skipped, blocked, or not executed.
 Do not hide failures because a retry passed.
 Do not change assertions or weaken checks only to make tests pass.
-Make sure that the test suite passes without errors, failures, or skipped tests before reporting completion.
+Make sure that the test suite passes without errors, failures, or unintentionally skipped tests before reporting completion 
+(it is OK if test tests explicitly marked with @DisabledOnProfiles are skipped for the corresponding profile(s)).
 
 # Framework conventions
 
@@ -600,6 +660,9 @@ Useful commands:
 # Disable retries.
 .\gradlew.bat test -DretryAttempts=0
 
+# Allow tests that pass only after a retry to keep the Gradle task green (default: true).
+.\gradlew.bat test -DfailOnPassedAfterRetry=false
+
 # Attach screenshots for every attempt.
 .\gradlew.bat test -DallureScreenshots=true
 
@@ -609,6 +672,12 @@ Useful commands:
 
 The default test tag is `regression`; `WIP` is excluded. Select another tag
 with `-DincludeTags=<tag>`.
+
+`retryAttempts` and `failOnPassedAfterRetry` default from `config.properties`;
+system properties override them. 
+
+`failOnPassedAfterRetry` defaults to `true`,so a test that passes only after a retry fails the Gradle test task unless
+`-DfailOnPassedAfterRetry=false` is set.
 
 The generated Allure report is at:
 

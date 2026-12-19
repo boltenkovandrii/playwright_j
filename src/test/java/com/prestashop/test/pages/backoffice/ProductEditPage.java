@@ -2,6 +2,7 @@ package com.prestashop.test.pages.backoffice;
 
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
+import com.microsoft.playwright.assertions.LocatorAssertions;
 import com.prestashop.test.base.AllureArtifacts;
 import com.prestashop.test.data.Texts;
 
@@ -12,6 +13,10 @@ import static com.microsoft.playwright.options.AriaRole.TAB;
 import static com.microsoft.playwright.options.AriaRole.TEXTBOX;
 
 public class ProductEditPage extends BaseBackofficePage {
+
+    // Creating a product redirects through the modal iframe before the top-level
+    // edit page loads; slower CI runs can exceed the default 5s assertion timeout.
+    private static final long LOAD_TIMEOUT = 15000L;
 
     private final String locale;
     private final Locator nameInput;
@@ -31,7 +36,7 @@ public class ProductEditPage extends BaseBackofficePage {
     @Override
     public ProductEditPage verifyLoaded() {
         super.verifyLoaded();
-        assertThat(nameInput).isVisible();
+        assertThat(nameInput).isVisible(new LocatorAssertions.IsVisibleOptions().setTimeout(LOAD_TIMEOUT));
         return this;
     }
 

@@ -6,16 +6,21 @@ import com.prestashop.test.base.AllureArtifacts;
 import com.prestashop.test.base.AriaSnapshots;
 import com.prestashop.test.data.Texts;
 
+import java.util.regex.Pattern;
+
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static com.microsoft.playwright.options.AriaRole.LINK;
 import static com.prestashop.test.pages.BasePage.BOOTSTRAP_MD;
 
 public class Footer {
 
+    private static final Pattern COLLAPSING_CLASS = Pattern.compile(".*\\bcollapsing\\b.*");
+
     private final Page page;
     private final String locale;
     private final Locator container;
     private final Locator accountInfos;
+    private final Locator accountList;
     private final Locator signOutLink;
 
     public Footer(Page page, String locale) {
@@ -23,6 +28,7 @@ public class Footer {
         this.locale = locale;
         container = page.getByTestId("footer");
         accountInfos = page.getByTestId("block_myaccount_infos");
+        accountList = accountInfos.locator(".account-list");
         signOutLink = accountInfos.getByRole(LINK, new Locator.GetByRoleOptions().setName(Texts.get(locale, "signOut")));
     }
 
@@ -40,6 +46,9 @@ public class Footer {
     public Footer signOut() {
         if (viewportWidth() < BOOTSTRAP_MD) {
             accountInfos.click();
+            // Wait for the accordion expansion animation to finish. While the list is
+            // still collapsing, the sign-out link is clipped and clicks can miss it.
+            assertThat(accountList).not().hasClass(COLLAPSING_CLASS);
         }
         signOutLink.click();
         return this;
