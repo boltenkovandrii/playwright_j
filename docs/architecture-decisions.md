@@ -90,11 +90,17 @@ CI supplies the setting according to the execution policy for that workflow. Thi
 
 Retries provide diagnostic information. They do not prove that a test is stable.
 
-### Test cleanup
+### Test cleanup and failure handling
 
-Tests that change application state should clean up the data they create.
+Tests that create persistent data must attempt to remove that data in a `finally` block. This cleanup must run even when an assertion or browser action fails.
 
-Cleanup should be reliable even when a test fails. Restarting the test application between runs remains an acceptable additional way to restore a clean environment for this demo project.
+Cleanup failures can replace the original test failure. This is a known limitation of Java's `finally` behaviour.
+
+The project accepts this trade-off. Cleanup failures must remain visible because they can leave test data in the application. We do not add custom exception-handling logic to every test just to preserve the original exception when cleanup also fails.
+
+If this becomes a recurring diagnostic problem, more complex logic could be introduced, but it is not currently justified for this demo project.
+
+Restarting the test application between runs remains an acceptable additional way to restore a clean environment for this demo project.
 
 ## Reporting and diagnostics
 
