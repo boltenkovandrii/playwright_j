@@ -1,7 +1,6 @@
 package com.prestashop.test.tests.backoffice;
 
 import com.microsoft.playwright.Page;
-import com.prestashop.test.base.AllureArtifacts;
 import com.prestashop.test.base.BaseTest;
 import com.prestashop.test.pages.backoffice.CustomerFormPage;
 import com.prestashop.test.pages.backoffice.CustomersPage;
@@ -15,11 +14,6 @@ import org.junit.jupiter.api.parallel.Isolated;
 
 import static com.prestashop.test.helpers.BackofficeSession.loginToBackoffice;
 
-// Catch Throwable and rethrow in finally to preserve the original failure after cleanup.
-@SuppressWarnings({
-        "PMD.AvoidCatchingGenericException",
-        "PMD.DoNotThrowExceptionInFinally"
-})
 @Isolated("Mutates customers that are shared with storefront tests")
 @Tag("regression")
 @DisplayName("PrestaShop back office - Customers")
@@ -35,7 +29,6 @@ class CustomersTest extends BaseTest {
     @DisplayName("BO-CUST-01 - Customers list structure and filtering.")
     void customersListStructureAndFiltering(Page page) {
         CustomersPage customers = loginToBackoffice(page).openCustomers().resetFilters();
-        Throwable exception = null;
         try {
             customers.checkStructure();
 
@@ -83,16 +76,8 @@ class CustomersTest extends BaseTest {
             CustomerFormPage editor = customers.openEditForRow(john.email());
             Assertions.assertEquals(john.firstName(), editor.getFirstName(), "Edit form should open the selected customer");
             Assertions.assertEquals(john.lastName(), editor.getLastName(), "Edit form should show the selected customer last name");
-        } catch (Throwable t) {
-            exception = t;
         } finally {
-            if (exception != null) {
-                AllureArtifacts.attachStackTrace("Original test failure", exception);
-            }
             new CustomersPage(page, "en").openCustomers().resetFilters();
-            if (exception != null) {
-                throw new RuntimeException("Test failed with exception", exception);
-            }
         }
     }
 
@@ -103,7 +88,6 @@ class CustomersTest extends BaseTest {
         boolean customerCreated = false;
 
         CustomersPage customers = loginToBackoffice(page).openCustomers().resetFilters();
-        Throwable exception = null;
         try {
             customers.checkStructure();
 
@@ -133,12 +117,7 @@ class CustomersTest extends BaseTest {
             customers.verifySuccessAlert("Successful update").filterByEmail(email);
             editor = customers.openEditForRow(email);
             Assertions.assertEquals(LAST_NAME, editor.getLastName(), "Last name should be restored");
-        } catch (Throwable t) {
-            exception = t;
         } finally {
-            if (exception != null) {
-                AllureArtifacts.attachStackTrace("Original test failure", exception);
-            }
             CustomersPage cleanup = new CustomersPage(page, "en").openCustomers();
             boolean deleted = cleanup.deleteCustomerByEmail(email);
             if (customerCreated) {
@@ -146,9 +125,6 @@ class CustomersTest extends BaseTest {
             }
             if (deleted) {
                 cleanup.verifySuccessAlert("Successful deletion").verifyCustomerDeleted(email);
-            }
-            if (exception != null) {
-                throw new RuntimeException("Test failed with exception", exception);
             }
         }
     }

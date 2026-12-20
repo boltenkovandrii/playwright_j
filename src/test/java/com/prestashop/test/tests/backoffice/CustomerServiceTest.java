@@ -1,7 +1,6 @@
 package com.prestashop.test.tests.backoffice;
 
 import com.microsoft.playwright.Page;
-import com.prestashop.test.base.AllureArtifacts;
 import com.prestashop.test.base.BaseTest;
 import com.prestashop.test.pages.backoffice.CustomerServicePage;
 import com.prestashop.test.pages.backoffice.CustomerThreadPage;
@@ -16,11 +15,6 @@ import org.junit.jupiter.api.parallel.Isolated;
 
 import static com.prestashop.test.helpers.BackofficeSession.loginToBackoffice;
 
-// Catch Throwable and rethrow in finally to preserve the original failure after cleanup.
-@SuppressWarnings({
-        "PMD.AvoidCatchingGenericException",
-        "PMD.DoNotThrowExceptionInFinally"
-})
 @Isolated("Mutates globally shared customer service settings")
 @Tag("regression")
 @DisplayName("PrestaShop back office - Customer service")
@@ -68,42 +62,24 @@ class CustomerServiceTest extends BaseTest {
     private void verifyDefaultMessage(CustomerServicePage service, String unique) {
         String originalMessage = service.getDefaultMessage();
         String updatedMessage = "QA_SCENARIO_BO_CS_01 default message " + unique;
-        Throwable exception = null;
         try {
             service.setDefaultMessage(updatedMessage).saveContactOptions().verifySuccessConfirmation();
             Assertions.assertEquals(updatedMessage, service.getDefaultMessage(), "Default message should be updated");
-        } catch (Throwable t) {
-            exception = t;
         } finally {
-            if (exception != null) {
-                AllureArtifacts.attachStackTrace("Original test failure", exception);
-            }
             service.setDefaultMessage(originalMessage).saveContactOptions().verifySuccessConfirmation();
             Assertions.assertEquals(originalMessage, service.getDefaultMessage(), "Default message should be restored");
-            if (exception != null) {
-                throw new RuntimeException("Test failed with exception", exception);
-            }
         }
     }
 
     private void verifyCustomerServiceOptions(CustomerServicePage service) {
         String originalPort = service.getImapPort();
         String updatedPort = "143".equals(originalPort) ? "144" : "143";
-        Throwable exception = null;
         try {
             service.setImapPort(updatedPort).saveServiceOptions().verifySuccessConfirmation();
             Assertions.assertEquals(updatedPort, service.getImapPort(), "IMAP port should be updated");
-        } catch (Throwable t) {
-            exception = t;
         } finally {
-            if (exception != null) {
-                AllureArtifacts.attachStackTrace("Original test failure", exception);
-            }
             service.setImapPort(originalPort).saveServiceOptions().verifySuccessConfirmation();
             Assertions.assertEquals(originalPort, service.getImapPort(), "IMAP port should be restored");
-            if (exception != null) {
-                throw new RuntimeException("Test failed with exception", exception);
-            }
         }
     }
 }

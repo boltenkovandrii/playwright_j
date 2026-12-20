@@ -1,7 +1,6 @@
 package com.prestashop.test.tests.backoffice;
 
 import com.microsoft.playwright.Page;
-import com.prestashop.test.base.AllureArtifacts;
 import com.prestashop.test.base.BaseTest;
 import com.prestashop.test.pages.backoffice.DashboardPage;
 import com.prestashop.test.pages.backoffice.OrderDetailsPage;
@@ -17,11 +16,6 @@ import java.util.UUID;
 
 import static com.prestashop.test.helpers.BackofficeSession.loginToBackoffice;
 
-// Catch Throwable and rethrow in finally to preserve the original failure after cleanup.
-@SuppressWarnings({
-        "PMD.AvoidCatchingGenericException",
-        "PMD.DoNotThrowExceptionInFinally"
-})
 @Tag("regression")
 @DisplayName("PrestaShop back office - Orders")
 class OrdersTest extends BaseTest {
@@ -78,7 +72,6 @@ class OrdersTest extends BaseTest {
         Assertions.assertEquals(ORDER_FOUR_ORIGINAL_STATUS, orderFour.currentStatus(), "Order 4 should have its predefined original status");
 
         boolean statusCleanupRequired = false;
-        Throwable exception = null;
         try {
             //check order details structure
             orderFour.checkStructure();
@@ -95,19 +88,11 @@ class OrdersTest extends BaseTest {
             orderFour.updateStatus(ORDER_FOUR_ORIGINAL_STATUS);
             statusCleanupRequired = false;
             Assertions.assertEquals(ORDER_FOUR_ORIGINAL_STATUS, orderFour.currentStatus(), "Order 4 status should be restored");
-        } catch (Throwable t) {
-            exception = t;
         } finally {
-            if (exception != null) {
-                AllureArtifacts.attachStackTrace("Original test failure", exception);
-            }
             if (statusCleanupRequired && !ORDER_FOUR_ORIGINAL_STATUS.equals(orderFour.currentStatus())) {
                 orderFour.updateStatus(ORDER_FOUR_ORIGINAL_STATUS);
             }
             new DashboardPage(page, "en").openOrders();
-            if (exception != null) {
-                throw new RuntimeException("Test failed with exception", exception);
-            }
         }
 
         // open another predefined order

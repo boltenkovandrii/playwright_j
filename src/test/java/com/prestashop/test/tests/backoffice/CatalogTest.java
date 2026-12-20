@@ -1,7 +1,6 @@
 package com.prestashop.test.tests.backoffice;
 
 import com.microsoft.playwright.Page;
-import com.prestashop.test.base.AllureArtifacts;
 import com.prestashop.test.base.BaseTest;
 import com.prestashop.test.pages.backoffice.ProductEditPage;
 import com.prestashop.test.pages.backoffice.ProductListPage;
@@ -16,11 +15,6 @@ import org.junit.jupiter.api.parallel.Isolated;
 
 import static com.prestashop.test.helpers.BackofficeSession.loginToBackoffice;
 
-// Catch Throwable and rethrow in finally to preserve the original failure after cleanup.
-@SuppressWarnings({
-        "PMD.AvoidCatchingGenericException",
-        "PMD.DoNotThrowExceptionInFinally"
-})
 @Isolated("Mutates the catalog shared with storefront tests")
 @Tag("regression")
 @DisplayName("PrestaShop back office - Catalog")
@@ -35,21 +29,14 @@ class CatalogTest extends BaseTest {
         products.filterByName("mug");
 
         boolean originalState = products.getProductActiveState(1);
-        Throwable exception = null;
+        // Still potentially flaky, but at least we are increasing chance to restore the state after the test.
+        // let's consider acceptable since DB is basically reset after each AUT container restart.
         try {
             products.setProductActiveState(1, !originalState);
             Assertions.assertNotEquals(originalState, products.getProductActiveState(1), "Active state should change after toggle");
-        } catch (Throwable t) {
-            exception = t;
         } finally {
-            if (exception != null) {
-                AllureArtifacts.attachStackTrace("Original test failure", exception);
-            }
             products.setProductActiveState(1, originalState);
             Assertions.assertEquals(originalState, products.getProductActiveState(1), "Active state should be restored");
-            if (exception != null) {
-                throw new RuntimeException("Test failed with exception", exception);
-            }
         }
 
         products.clickEditFirstProduct();
@@ -61,7 +48,6 @@ class CatalogTest extends BaseTest {
     @DisplayName("BO-CAT-02 - Product creation and editing.")
     @SuppressWarnings("checkstyle:MagicNumber")
     void productCreationAndEditing(Page page) {
-        Throwable exception = null;
         ProductListPage products = loginToBackoffice(page).openProducts();
 
         String uniqueName = "QA_SCENARIO_CAT02_" + UUID.randomUUID().toString().substring(0, 8);
@@ -92,14 +78,7 @@ class CatalogTest extends BaseTest {
             // restore
             editor.fillPrice(originalPrice).save();
             Assertions.assertEquals(0, new BigDecimal(originalPrice).compareTo(new BigDecimal(editor.getPrice())), "Price should be restored");
-        } catch (Throwable t) {
-            exception = t;
         } finally {
-            // log original exception if any, but continue with cleanup
-            if (exception != null) {
-                AllureArtifacts.attachStackTrace("Original test failure", exception);
-            }
-
             // Delete the created product
             ProductListPage cleanup = new ProductListPage(page, "en").openProducts();
             boolean deleted = cleanup.deleteProductByName(uniqueName);
@@ -108,11 +87,6 @@ class CatalogTest extends BaseTest {
             }
             if (deleted) {
                 cleanup.verifyProductDeleted(uniqueName);
-            }
-
-            // Rethrow will not occur if cleanup logic fails, but we will see it in the Allure report as an attachment.
-            if (exception != null) {
-                throw new RuntimeException("Test failed with exception", exception);
             }
         }
     }

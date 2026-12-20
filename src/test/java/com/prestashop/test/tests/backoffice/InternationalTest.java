@@ -1,7 +1,6 @@
 package com.prestashop.test.tests.backoffice;
 
 import com.microsoft.playwright.Page;
-import com.prestashop.test.base.AllureArtifacts;
 import com.prestashop.test.base.BaseTest;
 import com.prestashop.test.pages.backoffice.LocalizationPage;
 import com.prestashop.test.pages.backoffice.ZoneFormPage;
@@ -15,11 +14,6 @@ import org.junit.jupiter.api.parallel.Isolated;
 
 import static com.prestashop.test.helpers.BackofficeSession.loginToBackoffice;
 
-// Catch Throwable and rethrow in finally to preserve the original failure after cleanup.
-@SuppressWarnings({
-        "PMD.AvoidCatchingGenericException",
-        "PMD.DoNotThrowExceptionInFinally"
-})
 @Isolated("Mutates global localization settings and a zone that is shared with the storefront")
 @Tag("regression")
 @DisplayName("PrestaShop back office - International settings")
@@ -35,24 +29,15 @@ class InternationalTest extends BaseTest {
         LocalizationPage localization = loginToBackoffice(page).openLocalization();
         String originalIdentifier = localization.getLanguageIdentifier();
         String changedIdentifier = "nl".equals(originalIdentifier) ? "en" : "nl";
-        Throwable exception = null;
         try {
             localization.setLanguageIdentifier(changedIdentifier).saveAdvancedSettings().verifySuccessConfirmation();
             Assertions.assertEquals(changedIdentifier, localization.getLanguageIdentifier(),
                     "Language identifier should change after saving");
-        } catch (Throwable t) {
-            exception = t;
         } finally {
-            if (exception != null) {
-                AllureArtifacts.attachStackTrace("Original test failure", exception);
-            }
             if (!originalIdentifier.equals(localization.getLanguageIdentifier())) {
                 localization.setLanguageIdentifier(originalIdentifier).saveAdvancedSettings().verifySuccessConfirmation();
             }
             Assertions.assertEquals(originalIdentifier, localization.getLanguageIdentifier(), "Language identifier should be restored");
-            if (exception != null) {
-                throw new RuntimeException("Test failed with exception", exception);
-            }
         }
     }
 
@@ -63,16 +48,10 @@ class InternationalTest extends BaseTest {
         ZoneFormPage editor = zones.openEditForZone(DEMO_ZONE);
         String originalName = editor.getName();
         String changedName = QA_ZONE_PREFIX + UUID.randomUUID().toString().substring(0, UNIQUE_SUFFIX_LENGTH);
-        Throwable exception = null;
         try {
             ZonesPage updated = editor.setName(changedName).save().verifySuccessConfirmation();
             Assertions.assertEquals(changedName, updated.openEditForZone(changedName).getName(), "Zone name should change after saving");
-        } catch (Throwable t) {
-            exception = t;
         } finally {
-            if (exception != null) {
-                AllureArtifacts.attachStackTrace("Original test failure", exception);
-            }
             zones = editor.openLocations();
             // Restore the original name if it was changed
             if (zones.isZoneVisible(changedName)) {
@@ -81,9 +60,6 @@ class InternationalTest extends BaseTest {
                         .save()
                         .verifySuccessConfirmation()
                         .verifyZoneVisible(originalName);
-            }
-            if (exception != null) {
-                throw new RuntimeException("Test failed with exception", exception);
             }
         }
     }

@@ -1,7 +1,6 @@
 package com.prestashop.test.tests.backoffice;
 
 import com.microsoft.playwright.Page;
-import com.prestashop.test.base.AllureArtifacts;
 import com.prestashop.test.base.BaseTest;
 import com.prestashop.test.data.BackofficeModule;
 import com.prestashop.test.data.Texts;
@@ -19,11 +18,6 @@ import org.junit.jupiter.api.parallel.Isolated;
 
 import static com.prestashop.test.helpers.BackofficeSession.loginToBackoffice;
 
-// Catch Throwable and rethrow in finally to preserve the original failure after cleanup.
-@SuppressWarnings({
-        "PMD.AvoidCatchingGenericException",
-        "PMD.DoNotThrowExceptionInFinally"
-})
 @Isolated("Mutates globally shared shipping and payment settings")
 @Tag("regression")
 @DisplayName("PrestaShop back office - Shipping and payment")
@@ -49,7 +43,6 @@ class ShippingPaymentTest extends BaseTest {
                 .nextToSummary()
                 .verifySummary(carrierName, ZONE);
 
-        Throwable exception = null;
         try {
             carriers = wizard.finish();
             carriers.verifySuccessAlert(Texts.get(LOCALE, "successfulCreation")).verifyCarrierVisible(carrierName);
@@ -67,16 +60,8 @@ class ShippingPaymentTest extends BaseTest {
             Assertions.assertEquals("3", reopened.speedGrade(), "Updated speed grade should be displayed after reopening the carrier");
 
             reopened.openCarriers().deleteCarrier(carrierName);
-        } catch (Throwable t) {
-            exception = t;
         } finally {
-            if (exception != null) {
-                AllureArtifacts.attachStackTrace("Original test failure", exception);
-            }
             new CarriersPage(page, LOCALE).cancelDeleteDialogIfVisible().openCarriers().deleteCarrierIfPresent(carrierName);
-            if (exception != null) {
-                throw new RuntimeException("Test failed with exception", exception);
-            }
         }
     }
 
@@ -89,7 +74,6 @@ class ShippingPaymentTest extends BaseTest {
         Assertions.assertTrue(modules.isEnabled(BackofficeModule.CASH_ON_DELIVERY), "Cash on delivery module should be enabled before the test");
 
         // toggling the module twice to verify that both enable and disable actions work and are reflected in the UI
-        Throwable exception = null;
         try {
             modules.toggleAndVerifyNotification(BackofficeModule.CASH_ON_DELIVERY);
             modules.search(BackofficeModule.CASH_ON_DELIVERY);
@@ -98,20 +82,12 @@ class ShippingPaymentTest extends BaseTest {
             modules.toggleAndVerifyNotification(BackofficeModule.CASH_ON_DELIVERY);
             modules.search(BackofficeModule.CASH_ON_DELIVERY);
             Assertions.assertTrue(modules.isEnabled(BackofficeModule.CASH_ON_DELIVERY), "Cash on delivery module should be enabled again");
-        } catch (Throwable t) {
-            exception = t;
         } finally {
-            if (exception != null) {
-                AllureArtifacts.attachStackTrace("Original test failure", exception);
-            }
             ModuleManagerPage restored = new ModuleManagerPage(page, LOCALE)
                     .refreshIfConfirmationRemains()
                     .openModuleManager()
                     .ensureEnabled(BackofficeModule.CASH_ON_DELIVERY);
             Assertions.assertTrue(restored.isEnabled(BackofficeModule.CASH_ON_DELIVERY), "Cash on delivery module should be enabled after cleanup");
-            if (exception != null) {
-                throw new RuntimeException("Test failed with exception", exception);
-            }
         }
 
         // checking the Bank transfer module currency restriction toggle and the account fields update
@@ -127,13 +103,10 @@ class ShippingPaymentTest extends BaseTest {
 
             Assertions.assertNotEquals(originalRestriction, preferences.currencyRestrictionChecked(CURRENCY, BackofficeModule.BANK_TRANSFER),
                     "Changed Bank transfer currency restriction should persist after reload");
-        } catch (Throwable t) {
-            exception = t;
         } finally {
-            if (exception != null) {
-                AllureArtifacts.attachStackTrace("Original test failure", exception);
-            }
             PaymentPreferencesPage prefRestoration = new PaymentPreferencesPage(page, LOCALE).openPaymentPreferences();
+
+
             if (prefRestoration.currencyRestrictionChecked(CURRENCY, BackofficeModule.BANK_TRANSFER) != originalRestriction) {
                 prefRestoration.toggleCurrencyRestriction(CURRENCY, BackofficeModule.BANK_TRANSFER)
                         .saveCurrencyRestrictions()
@@ -141,9 +114,6 @@ class ShippingPaymentTest extends BaseTest {
             }
             Assertions.assertEquals(originalRestriction, prefRestoration.currencyRestrictionChecked(CURRENCY, BackofficeModule.BANK_TRANSFER),
                     "Bank transfer currency restriction should be restored to its original state");
-            if (exception != null) {
-                throw new RuntimeException("Test failed with exception", exception);
-            }
         }
 
         // Bank transfer account fields are updated with new unique values on every run and are NOT restored afterwards.

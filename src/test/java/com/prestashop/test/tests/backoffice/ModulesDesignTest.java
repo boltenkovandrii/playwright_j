@@ -1,7 +1,6 @@
 package com.prestashop.test.tests.backoffice;
 
 import com.microsoft.playwright.Page;
-import com.prestashop.test.base.AllureArtifacts;
 import com.prestashop.test.base.BaseTest;
 import com.prestashop.test.data.BackofficeModule;
 import com.prestashop.test.data.Texts;
@@ -19,11 +18,6 @@ import java.nio.file.Path;
 import static com.microsoft.playwright.options.AriaRole.LINK;
 import static com.prestashop.test.helpers.BackofficeSession.loginToBackoffice;
 
-// Catch Throwable and rethrow in finally to preserve the original failure after cleanup.
-@SuppressWarnings({
-        "PMD.AvoidCatchingGenericException",
-        "PMD.DoNotThrowExceptionInFinally"
-})
 @Isolated("Mutates globally shared module and theme settings")
 @Tag("regression")
 @DisplayName("PrestaShop back office - Modules and design")
@@ -40,18 +34,12 @@ class ModulesDesignTest extends BaseTest {
         ModuleManagerPage modules = loginToBackoffice(page).openModuleManager();
         modules.checkStructure().search(TOGGLE_MODULE);
         boolean originalState = modules.isEnabled(TOGGLE_MODULE);
-        Throwable exception = null;
         try {
             modules.toggle(TOGGLE_MODULE);
             // Refresh clears the confirmation modal left mounted by the AUT - workaround.
             modules.search(TOGGLE_MODULE);
             Assertions.assertNotEquals(originalState, modules.isEnabled(TOGGLE_MODULE), "Module state should change after toggling");
-        } catch (Throwable t) {
-            exception = t;
         } finally {
-            if (exception != null) {
-                AllureArtifacts.attachStackTrace("Original test failure", exception);
-            }
             // enabling and then immediately disabling the module without re-opening the screen does not trigger opening the modal window for disable action,
             // so we need to re-open the module manager to restore the original state.
             modules = modules.openModuleManager();
@@ -62,9 +50,6 @@ class ModulesDesignTest extends BaseTest {
                 modules.search(TOGGLE_MODULE);
             }
             Assertions.assertEquals(originalState, modules.isEnabled(TOGGLE_MODULE), "Module state should be restored");
-            if (exception != null) {
-                throw new RuntimeException("Test failed with exception", exception);
-            }
         }
 
         modules.search(CONFIGURABLE_MODULE).openConfiguration(CONFIGURABLE_MODULE);
@@ -78,7 +63,6 @@ class ModulesDesignTest extends BaseTest {
         theme.checkStructure();
         // Logo update is verified by comparing the image src returned by the AUT.
         String originalLogoSource = theme.headerLogoSource();
-        Throwable exception = null;
         try {
             theme.uploadHeaderLogo(UPDATED_LOGO).saveLogo();
             String updatedLogoSource = theme.headerLogoSource();
@@ -89,16 +73,8 @@ class ModulesDesignTest extends BaseTest {
             theme.uploadHeaderLogo(INITIAL_LOGO).saveLogo();
             Assertions.assertNotEquals(updatedLogoSource, theme.headerLogoSource(), "Restoration should upload a new logo resource");
             theme.verifyLayoutConfiguration();
-        } catch (Throwable t) {
-            exception = t;
         } finally {
-            if (exception != null) {
-                AllureArtifacts.attachStackTrace("Original test failure", exception);
-            }
             theme.uploadHeaderLogo(INITIAL_LOGO).saveLogo();
-            if (exception != null) {
-                throw new RuntimeException("Test failed with exception", exception);
-            }
         }
     }
 }

@@ -11,8 +11,6 @@ import org.slf4j.LoggerFactory;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.io.PrintWriter;
-import java.io.StringWriter;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
@@ -91,12 +89,6 @@ public final class AllureArtifacts {
 
     public static void attachPng(byte[] bytes, String name) {
         Allure.attachment(name, "image/png", new ByteArrayInputStream(bytes), AttachmentOptions.withFileExtension(".png"));
-    }
-
-    public static void attachStackTrace(String name, Throwable exception) {
-        StringWriter writer = new StringWriter();
-        exception.printStackTrace(new PrintWriter(writer));
-        Allure.attachment(name, "text/plain", writer.toString(), AttachmentOptions.withFileExtension(".txt"));
     }
 
     private record Attempt(boolean retainArtifacts) {
