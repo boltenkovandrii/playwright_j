@@ -51,40 +51,43 @@ class CatalogTest extends BaseTest {
         ProductListPage products = loginToBackoffice(page).openProducts();
 
         String uniqueName = "QA_SCENARIO_CAT02_" + UUID.randomUUID().toString().substring(0, 8);
+        boolean productCreated = false;
+        try {
+            products.clickNewProduct();
+            products.clickAddNewProduct();
 
-        products.clickNewProduct();
-        products.clickAddNewProduct();
+            ProductEditPage editor = new ProductEditPage(page, "en");
+            editor.verifyLoaded()
+                    .fillName(uniqueName)
+                    .fillPrice("12.5")
+                    .fillQuantity("5")
+                    .save();
+            productCreated = true;
 
-        ProductEditPage editor = new ProductEditPage(page, "en");
-        editor.verifyLoaded()
-                .fillName(uniqueName)
-                .fillPrice("12.5")
-                .fillQuantity("5")
-                .save();
+            // reopen created product
+            products = editor.openProducts();
+            products.filterByName(uniqueName);
+            products.clickEditFirstProduct();
 
-        // reopen created product
-        products = editor.openProducts();
-        products.filterByName(uniqueName);
-        products.clickEditFirstProduct();
+            editor = new ProductEditPage(page, "en");
+            editor.verifyLoaded();
+            String originalPrice = editor.getPrice();
+            editor.fillPrice("15.0").save();
+            Assertions.assertEquals(0, new BigDecimal("15.0").compareTo(new BigDecimal(editor.getPrice())), "Price should be saved");
 
-        editor = new ProductEditPage(page, "en");
-        editor.verifyLoaded();
-        String originalPrice = editor.getPrice();
-        editor.fillPrice("15.0").save();
-        Assertions.assertEquals(0, new BigDecimal("15.0").compareTo(new BigDecimal(editor.getPrice())), "Price should be saved");
-
-        // restore
-        editor.fillPrice(originalPrice).save();
-        Assertions.assertEquals(0, new BigDecimal(originalPrice).compareTo(new BigDecimal(editor.getPrice())), "Price should be restored");
-
-        // delete
-        // If previous test failed, the product deletion might not be executed and the product will be present in the list.
-        // It is acceptable so far since app is basically reset after each AUT container restart.
-        products = editor.openProducts();
-        products.filterByName(uniqueName);
-        products.deleteFirstProduct();
-
-        // verify deletion
-        products.verifyProductDeleted(uniqueName);
+            // restore
+            editor.fillPrice(originalPrice).save();
+            Assertions.assertEquals(0, new BigDecimal(originalPrice).compareTo(new BigDecimal(editor.getPrice())), "Price should be restored");
+        } finally {
+            // Delete the created product
+            ProductListPage cleanup = new ProductListPage(page, "en").openProducts();
+            boolean deleted = cleanup.deleteProductByName(uniqueName);
+            if (productCreated) {
+                Assertions.assertTrue(deleted, "The created product should be available for cleanup");
+            }
+            if (deleted) {
+                cleanup.verifyProductDeleted(uniqueName);
+            }
+        }
     }
 }

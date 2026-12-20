@@ -87,13 +87,22 @@ public class ProductListPage extends BaseBackofficePage {
         new ProductEditPage(page, locale).verifyLoaded();
     }
 
-    public void deleteFirstProduct() {
-        AllureArtifacts.screenshot(page, "Deleting first product");
-        // Operate on the first row explicitly so the action is not affected by
-        // other rows that may still be present while/after filtering.
-        Locator firstRow = page.getByTestId("product_grid_table").locator("tbody tr").first();
-        firstRow.locator(".dropdown-toggle").click();
-        firstRow.getByRole(LINK, new Locator.GetByRoleOptions().setName(Texts.get(locale, "delete"))).click();
+    public boolean deleteProductByName(String name) {
+        AllureArtifacts.screenshot(page, "Deleting product: " + name);
+        filterByName(name);
+        Locator row = page.getByTestId("product_grid_table").locator("tbody tr")
+                .filter(new Locator.FilterOptions().setHasText(name));
+        if (row.count() == 0) {
+            return false;
+        }
+        AllureArtifacts.screenshot(page, "Deleting product: " + name);
+        deleteRow(row.first());
+        return true;
+    }
+
+    private void deleteRow(Locator row) {
+        row.locator(".dropdown-toggle").click();
+        row.getByRole(LINK, new Locator.GetByRoleOptions().setName(Texts.get(locale, "delete"))).click();
         page.getByRole(BUTTON, new Page.GetByRoleOptions().setName(Texts.get(locale, "delete"))).click();
         // Wait for the confirmation dialog to close and the grid to settle after
         // the (possibly asynchronous) deletion request completes.

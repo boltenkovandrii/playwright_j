@@ -3,6 +3,7 @@ package com.prestashop.test.pages.backoffice;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Response;
+import com.microsoft.playwright.assertions.LocatorAssertions;
 import com.microsoft.playwright.options.SelectOption;
 import com.prestashop.test.base.AllureArtifacts;
 import com.prestashop.test.data.Texts;
@@ -20,6 +21,10 @@ import static com.microsoft.playwright.options.WaitForSelectorState.VISIBLE;
 public class CustomersPage extends BaseBackofficePage {
 
     private static final String EMPTY_VALUE = "--"; // The back office grid uses this value to represent an empty field.
+    private static final int REDIRECT_STATUS_MIN = 300;
+    private static final int REDIRECT_STATUS_MAX = 399;
+    // The grid script disables the Search button on page initialisation; slower CI runs can take longer to get there.
+    private static final long GRID_SETTLE_TIMEOUT = 15000L;
     private static final DateTimeFormatter GRID_DATE = DateTimeFormatter.ofPattern("M/d/yyyy");
     private static final DateTimeFormatter FILTER_DATE = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
@@ -184,7 +189,9 @@ public class CustomersPage extends BaseBackofficePage {
         // tooltip from 'edit' button can cover the reset button and prevent clicking it, so we hover over the search button to hide the tooltip.
         searchButton.hover();
         page.waitForResponse(this::isCustomersDocument, resetButton::click);
+        page.waitForLoadState();
         table.waitFor(new Locator.WaitForOptions().setState(VISIBLE));
+        awaitGridSettled();
         return this;
     }
 
@@ -259,12 +266,28 @@ public class CustomersPage extends BaseBackofficePage {
 
     private CustomersPage applySearch() {
         page.waitForResponse(this::isCustomersDocument, searchButton::click);
+        // The filtered grid is a new document: its scripts re-disable the search button until a filter
+        // field changes. Waiting for the load state keeps the next filter action on a fully loaded page.
+        page.waitForLoadState();
         table.waitFor(new Locator.WaitForOptions().setState(VISIBLE));
+        awaitGridSettled();
         return this;
     }
 
+    // Filter inputs are wired to the Search button only after the grid script has initialised. Acting on
+    // filters before that (while the button is still enabled from the browser default) can produce a click
+    // that the grid ignores. A disabled Search button shows that initialisation has completed.
+    private void awaitGridSettled() {
+        assertThat(searchButton).isDisabled(new LocatorAssertions.IsDisabledOptions().setTimeout(GRID_SETTLE_TIMEOUT));
+    }
+
     private boolean isCustomersDocument(Response response) {
-        return "document".equals(response.request().resourceType()) && response.url().contains("/sell/customers/");
+        // Submitting the filter form redirects (302) to the filtered grid, so redirects are not the
+        // final document and must not complete the wait before the filtered page has been requested.
+        int status = response.status();
+        return "document".equals(response.request().resourceType())
+                && response.url().contains("/sell/customers/")
+                && (status < REDIRECT_STATUS_MIN || status > REDIRECT_STATUS_MAX);
     }
 
     private void fillDate(Locator input, String isoDate) {
@@ -287,6 +310,7 @@ public class CustomersPage extends BaseBackofficePage {
         Locator nextPage = page.getByRole(LINK, new Page.GetByRoleOptions().setName(Texts.get(locale, "next")).setExact(true));
         while (row.count() == 0 && nextPage.count() > 0) {
             page.waitForResponse(this::isCustomersDocument, nextPage::click);
+            page.waitForLoadState();
             table.waitFor(new Locator.WaitForOptions().setState(VISIBLE));
         }
         return row;
@@ -297,6 +321,7 @@ public class CustomersPage extends BaseBackofficePage {
         if (pageNumber.count() > 0 && !"1".equals(pageNumber.inputValue())) {
             pageNumber.fill("1");
             page.waitForResponse(this::isCustomersDocument, () -> pageNumber.press("Enter"));
+            page.waitForLoadState();
             table.waitFor(new Locator.WaitForOptions().setState(VISIBLE));
         }
     }

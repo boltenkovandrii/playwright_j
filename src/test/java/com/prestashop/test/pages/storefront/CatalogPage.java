@@ -243,7 +243,11 @@ public class CatalogPage extends BaseStorefrontPage {
         if (viewportWidth() < BOOTSTRAP_MD) {
             AllureArtifacts.screenshot(page, "Opening filters for mobile");
             page.getByTestId("search_filter_toggler").click();
-            page.locator(".facet[data-name='" + filterName + "']").click();
+            Locator facet = page.locator(".facet[data-name='" + filterName + "']");
+            facet.click();
+            // Bootstrap 4 alpha adds the "in" class only after the collapse transition completes.
+            // Clicking a facet option while the panel is still animating can miss the option.
+            assertThat(facet.locator(".collapse.in")).isVisible();
         }
     }
 

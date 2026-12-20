@@ -17,6 +17,8 @@ import static java.util.regex.Pattern.compile;
 
 public class ThemeLogoPage extends BaseBackofficePage {
 
+    private static final long LOGO_RESOURCE_SECOND_MILLIS = 1000L;
+
     private final Locator heading;
     private final Locator headerLogo;
     private final Locator logoFileInput;
@@ -59,7 +61,12 @@ public class ThemeLogoPage extends BaseBackofficePage {
     }
 
     public ThemeLogoPage saveLogo() {
+        String previousLogoSource = headerLogoSource();
+        // The AUT names an uploaded logo file after the current Unix second (e.g. logo-1797429192.jpg).
+        // Saving another logo within the same second reuses the file name and leaves the logo resource missing.
+        page.waitForTimeout(LOGO_RESOURCE_SECOND_MILLIS);
         saveButton.click();
+        assertThat(headerLogo).not().hasAttribute("src", previousLogoSource);
         assertThat(successAlert).isVisible();
         return this;
     }

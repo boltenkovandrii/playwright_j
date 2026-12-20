@@ -73,6 +73,7 @@ Verify that theme and logo settings can be viewed and updated.
 
 - State change: updates the shop logo (global, visible on storefront). 
 - Logo restoration is basically treated as an update, and 'restored' logo is treated as new file. So restoration is also a state change and corresponding step just checks that logo is changed again.
+- The AUT names an uploaded logo file after the current Unix timestamp in seconds (for example `logo-1797429192.jpg`). Saving another logo within the same second reuses the same file name and leaves the logo resource missing, so the test pauses for one second before saving a logo.
 - Cleanup: restore the original shop logo.
 - Parallel execution: theme/logo settings are global shared state; run with exclusive access.
 - Logo verification is performed by checking the logo image `src` after each upload - both for the backoffice and for the storefront.
