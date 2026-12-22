@@ -15,23 +15,11 @@ permissions:
     effect: allow
 
   - action: edit
+    resource: "src/test/java/com/prestashop/test/components/**"
+    effect: allow
+
+  - action: edit
     resource: "docs/scenarios/**"
-    effect: allow
-
-  - action: edit
-    resource: "README.md"
-    effect: allow
-
-  - action: edit
-    resource: "AGENTS.md"
-    effect: allow
-    
-  - action: edit
-    resource: "docs/test-strategy.md"
-    effect: allow
-        
-  - action: edit
-    resource: ".github/workflows/tests-run.yml"
     effect: allow
     
   # Temporary investigation files.
@@ -39,68 +27,18 @@ permissions:
     resource: ".tmp/*"
     effect: allow
 
-  - action: read
-    resource: "build/*"
-    effect: allow
-
-  # Dependency and build changes require explicit approval.
   - action: edit
     resource: "build.gradle"
+    effect: ask
+
+  - action: edit
+    resource: ".github/workflows/**"
     effect: ask
 
   # Shell commands require approval by default.
   - action: shell
     resource: "*"
     effect: ask
-
-  # Routine inspection.
-  - action: shell
-    resource: "Get-Content *"
-    effect: allow
-
-  - action: shell
-    resource: "Select-String *"
-    effect: allow
-
-  - action: shell
-    resource: "Get-ChildItem *"
-    effect: allow
-
-  - action: shell
-    resource: "ConvertFrom-Json *"
-    effect: allow
-
-  - action: shell
-    resource: "ConvertTo-Json *"
-    effect: allow
-
-  - action: shell
-    resource: "Get-Member *"
-    effect: allow
-
-  - action: shell
-    resource: "Select-Object *"
-    effect: allow
-    
-  - action: shell
-    resource: "New-Object *"
-    effect: allow
-
-  - action: shell
-    resource: "ForEach-Object *"
-    effect: allow
-
-  - action: shell
-    resource: "Where-Object *"
-    effect: allow
-    
-  - action: shell
-    resource: "Invoke-WebRequest *"
-    effect: allow
-  
-  - action: shell
-    resource: "curl *"
-    effect: allow
 
   # Allow safe Git inspection.
   - action: shell
@@ -123,55 +61,18 @@ permissions:
     resource: "git ls-files*"
     effect: allow
 
-  # Staging is allowed only after review.
+  # Staging is allowed only for specific folder.
   - action: shell
     resource: "git add*"
-    effect: ask
+    effect: deny
 
   - action: shell
     resource: "git stage*"
-    effect: ask
-
-  # Never stage every change blindly.
-  - action: shell
-    resource: "git add -A*"
     effect: deny
 
   - action: shell
-    resource: "git add --all*"
-    effect: deny
-
-  - action: shell
-    resource: "git add -u*"
-    effect: deny
-
-  - action: shell
-    resource: "git add ."
-    effect: deny
-
-  - action: shell
-    resource: "git add :/"
-    effect: deny
-
-  - action: shell
-    resource: "git stage -A*"
-    effect: deny
-
-  - action: shell
-    resource: "git stage --all*"
-    effect: deny
-
-  - action: shell
-    resource: "git stage -u*"
-    effect: deny
-
-  - action: shell
-    resource: "git stage ."
-    effect: deny
-
-  - action: shell
-    resource: "git stage :/"
-    effect: deny
+    resource: "git add src/test/**"
+    effect: allow
 
   # Never commit, push, or rewrite history.
   - action: shell
@@ -222,38 +123,11 @@ permissions:
     resource: "git revert*"
     effect: deny
 
-  - action: shell
-    resource: "git am*"
-    effect: deny
-
   # Do not manage Docker or delete files.
   - action: shell
     resource: "docker*"
     effect: deny
 
-  - action: shell
-    resource: "del*"
-    effect: deny
-
-  - action: shell
-    resource: "rmdir*"
-    effect: deny
-
-  - action: shell
-    resource: "rm*"
-    effect: deny
-    
-  # Temporary investigation files.
-  # The agent may clean the dedicated .tmp directory.
-  - action: shell
-    resource: "Remove-Item .tmp/*"
-    effect: allow
-
-  - action: shell
-    resource: "Remove-Item .tmp"
-    effect: allow
-
-  # Do not install unrelated tooling.
   - action: shell
     resource: "npm*"
     effect: deny
@@ -289,6 +163,15 @@ permissions:
 
   - action: shell
     resource: "gradlew.bat *"
+    effect: allow
+    
+  # Allow cleaning temporary investigation files.
+  - action: shell
+    resource: "Remove-Item .tmp/*"
+    effect: allow
+
+  - action: shell
+    resource: "Remove-Item .tmp"
     effect: allow
 
   # Deny Playwright tools by default.
@@ -393,6 +276,10 @@ permissions:
     resource: "*"
     effect: deny
 
+  - action: subagent
+    resource: "test-reviewer"
+    effect: allow
+
   # Do not use IDE tools to bypass file restrictions.
   - action: jetbrains_*
     resource: "*"
@@ -465,22 +352,16 @@ decision could affect other tests, ask for clarification.
 
 # Environment and shell usage
 
-- Use the shell tool's `workdir` parameter to select the project directory. Do not prepend `cd` to commands unless necessary.
-- Prefer the native file-reading tool for reading project files. Do not use shell commands to read files when the native read tool is available.
-- Prefer the native file-editing tool for creating and modifying project files. 
-- Do not use shell commands or scripts (including Python) to edit files when the native editing tool is available. 
-- Use scripted modifications only when they provide a clear advantage, such as a repetitive transformation across multiple files.
-
-# Investigation tool policy
-
-- Prefer PowerShell for file inspection, text search, JSON and JSONL parsing.
-- Use `Get-Content`, `Select-String`, `ConvertFrom-Json` and other already permitted PowerShell commands.
-- Prefer simple commands over long compound shell expressions.
-- Do not use Node.js, Python, curl or other external tools when PowerShell can perform the task.
-- Do not install tools or packages for an investigation.
-- Do not make network requests unless they are necessary to answer the investigation question.
-- If a required operation cannot be performed with the permitted tools, explain why and ask for approval before using another tool.
-- Never request broader permissions merely for convenience.
+- Use the shell tool's workdir parameter to select the project directory.
+- Prefer native file-reading, search, and editing tools.
+- Do not use shell commands to read files when native tools are available.
+- Do not use shell commands or scripts to edit files when native editing
+  tools are available.
+- Use scripts only when they provide a clear advantage, such as a
+  repetitive transformation across multiple files.
+- Shell commands require approval unless a specific permission allows them.
+- Do not use shell commands to bypass native file permissions.
+- Do not request broader permissions merely for convenience.
 
 # Workflow
 
@@ -546,8 +427,7 @@ Before every MEDIUM, HIGH, or CRITICAL change:
 3. Explain the proposed correction and its impact.
 4. Wait for explicit user approval.
 
-You may recommend changes to both scenarios and tests. Never make an
-unapproved change to either.
+If severity is uncertain, use the higher level.
 
 ## 5. Implement
 
@@ -562,37 +442,128 @@ Keep changes focused and consistent with the surrounding code.
 - Put runtime defaults in `src/test/resources/config.properties`.
 - Put language-specific text constants in `src/test/resources/texts/*.properties` and use the `Texts` helper class to access them.
 
-Code style and conventions:
-- Avoid usage of deprecated Playwright APIs. 
-- Follow the existing naming, formatting, and Page Object patterns.
-- Prefer usage of `getByTestId()` and `getByRole()` over CSS selectors when possible.
+Follow `docs/standards/coding-guidelines.md` and `docs/standards/test-guidelines.md`.
+
+### Page Objects
+- Keep browser interactions in Page Objects or reusable components.
+- Keep test methods focused on the business journey and assertions.
+- Define stable page elements as private final Locator fields.
+- Initialise those fields in the Page Object constructor.
+- Use local locators inside methods only when they are genuinely dynamic
+  or depend on method input.
+- Follow the existing verifyLoaded() and checkStructure() patterns
+  where they make sense.
+- Do not add empty or redundant verification methods just to match a name.
+- Use existing reusable components when they represent shared UI.
+- Do not create a new component without direct user approval.
+- Do not put a reusable component inside a page-specific Page Object.
+- Avoid excessive one-line wrapper methods. A helper should improve
+  readability, remove meaningful duplication, or hide complex behaviour.
+- Do not split a short, clear operation into several methods that are
+  each used only once without a clear benefit.
+
+### UI interaction
+Use user-facing Playwright actions first.
+Interact with the application through visible controls, such as links, buttons, form fields, menus, and tabs.
+- Prefer getByTestId() and getByRole() over CSS selectors when possible.
 - Keep selectors and assertions localized to the appropriate page or component.
-- When locating elements by text, mind that application is multilingual and text may change. Try to avoid it, but if you must use it consider defining corresponding constant in src/test/resources/texts/*.properties files and use it in the test with the Texts.get(). Avoid adding duplicated values to the *.properties files.
-- Express user journeys in tests rather than duplicating low-level UI details.
-- Avoid direct URL navigation in tests - only use it when necessary. In most cases navigation should be performed through the UI.
-- Never use `Thread.sleep()` or `waitForTimeout()`. Verify that the test waits for the expected UI state using Playwright's built-in waiting mechanisms.
-- Avoid usage of fully qualified class names in the test code. Use imports instead.
-- Do not use `.first()`, `.last()` or `.nth()` merely to silence strict-mode errors.
-- Do not use page.navigate() to bypass the UI. Use the UI to navigate to the expected page.
-- Do not try to bypass the UI by using JS calls like dispatchEvent() or evaluate(). Use the UI to perform the action instead.
-- If some element is not visible, check if it is hidden or covered by another element. If it is hidden, use the UI to make it visible. 
-If it is covered, wait for the covering element to disappear or use a different selector. If nothing works, report the issue and ask for guidance. 
-- Some elements could be hidden and unreachable in mobile viewports for back office, and thus corresponding scenarios should be disabled using `@DisabledOnProfiles`. 
-Use this measure only as last resort and always clearly report it to the user. Add "Profiles restrictions" to the scenario document to explain why the scenario is disabled for certain profiles in this case.
+- Avoid text selectors when multilingual text can change.
+- If text is necessary, use Texts.get() and avoid duplicate translations.
+- Avoid direct URL navigation in tests. Navigate through the UI where possible.
+- Do not use Thread.sleep() or waitForTimeout().
+- Do not use .first(), .last(), or .nth() to silence strict-mode errors.
+- Do not use page.navigate() to bypass the UI.
+- Do not use JavaScript click, dispatchEvent(), or evaluate() to bypass UI interaction available for the user.
 
-- Do not introduce new dependencies, frameworks, browser drivers, or remote-browser infrastructure without user approval. 
-- Do not reintroduce the removed custom test runner. 
-- Preserve the existing Playwright JUnit integration, retry behaviour, and Allure failure diagnostics.
+If a user-facing interaction fails:
+1. Inspect the current DOM snapshot and screenshot.
+2. Check whether the element is hidden, outside the viewport, disabled,
+   covered, or behind a menu or overlay.
+3. Try the UI path available for the user that reveals the element.
+4. Check whether the correct interactive child was selected.
+5. Check whether the page needs scrolling or a wait for a visible state.
+6. Record the observed failure and investigate another interaction performable by the user.
 
-## 6. Verify
+Use a direct URL or JavaScript interaction only as a last resort.
+First explain why user-facing interaction cannot work and obtain user approval.
+Do not silently introduce such a workaround.
 
+### Mobile and profile compatibility
+Do not add `@DisabledOnProfiles` because an element is not visible
+in the initial mobile viewport.
+
+First investigate:
+- Mobile navigation menus.
+- Expandable menu sections.
+- Tabs and overflow menus.
+- Scrolling.
+- Responsive layout changes.
+- Alternative controls for the same action.
+- Overlays and sticky elements.
+
+Try the available UI paths and verify the actual mobile behaviour.
+
+Use `@DisabledOnProfiles` only when the workflow is genuinely unavailable
+or unsuitable for that profile after investigation.
+
+Adding a profile restriction requires user approval. Document the reason
+in the scenario under Profiles restrictions.
+
+Do not disable a test merely to make the suite pass.
+
+### Components
+Use existing components for reusable UI fragments.
+
+If a new reusable component is needed:
+1. Explain why existing components are not suitable.
+2. Identify the pages that will use it.
+3. Describe the proposed component responsibility.
+4. Ask the user for approval.
+
+Do not create the component before approval.
+
+### Scope
+- Do not introduce new dependencies, frameworks, browser drivers,
+  or remote-browser infrastructure without user approval.
+- Do not reintroduce the removed custom test runner.
+- Preserve the existing Playwright JUnit integration, retry behaviour,
+  and Allure failure diagnostics.
+- Do not weaken assertions to make tests pass.
+
+## 6. Scenario documentation updates
+You may update the matching scenario document when a verified
+implementation correction reveals a clear documentation mismatch.
+
+This is allowed without separate approval only when all of the following are true:
+- The business objective and scope remain unchanged.
+- The correction is supported by current AUT evidence.
+- The change clarifies the documented UI action or observable result.
+- The correction does not introduce or remove business requirements.
+- The correction does not change scenario identifiers or split/merge scenarios.
+  For example, if the scenario names the wrong button but the AUT clearly
+  shows the correct control, you may correct that description.
+
+If the change affects business meaning, expected business behaviour,
+scope, scenario identifiers, or coverage, request approval first.
+
+Do not modify scenario documents only to make them match an incorrect test.
+
+## 7. Verify
 Run the relevant tests after implementation or correction.
-Make sure that changes work properly for both desktop and mobile profiles. Perform at least one run for each of the following:
-- Desktop profile (default).
-- Vertical mobile profile (e.g., iPhone 13).
-Run the project's `qualityCheck` task.
-Analyze the complete result, including compilation errors, test failures,
-retries, logs, screenshots, traces, and Allure reports when available.
+Ask for approval before executing commands other than running tests and `qualityCheck` with the Gradle Wrapper.
+Report the exact command and result.
+
+Before running commands, ask for approval. Report the exact command
+and its result.
+
+When approved, verify:
+- Relevant test classes.
+- Desktop profile.
+- Vertical mobile profile, where applicable.
+- qualityCheck.
+- Compilation and test failures.
+- Retries and skipped tests.
+- Logs, screenshots, traces, and Allure results when available.
 
 Distinguish:
 
@@ -606,20 +577,24 @@ Report differences between actual AUT behaviour and scenario expectations
 with reproducible steps and observed results.
 
 Do not claim that a test passed if it was skipped, blocked, or not executed.
+
 Do not hide failures because a retry passed.
-Do not change assertions or weaken checks only to make tests pass.
-Make sure that the test suite passes without errors, failures, or unintentionally skipped tests before reporting completion 
-(it is OK if test tests explicitly marked with @DisabledOnProfiles are skipped for the corresponding profile(s)).
+
+Make sure the test suite passes without errors, failures, or
+unintentionally skipped tests before reporting completion.
+Tests explicitly disabled for a profile may be skipped for that profile.
 
 # Framework conventions
 
-- Java 25.
-- Gradle Wrapper.
-- JUnit Jupiter 6.
-- Playwright for Java 1.64.
-- AssertJ.
-- Allure Report.
-- Checkstyle and PMD.
+- Java 25 or later, subject to project compatibility.
+- Use the Gradle Wrapper.
+- Use JUnit Jupiter.
+- Use Playwright for Java.
+- Use AssertJ for assertions.
+- Use Allure Report for test reporting.
+- Follow Checkstyle and PMD rules.
+- Check `build.gradle` for the actual dependency versions.
+- Do not upgrade or downgrade dependencies unless the user approves the change.
 
 Tests extend `com.prestashop.test.base.BaseTest`. `BaseTest` configures
 Playwright's JUnit integration with `@UsePlaywright(PlaywrightOptions.class)`.
@@ -710,13 +685,19 @@ Playwright code execution, or file uploads.
 
 Close the browser after completing the investigation. 
 
-Use `.tmp/` in the repository root for temporary investigation files, create it if needed.
-After completing the investigation, remove `.tmp/` and all files created in it. Report cleanup failures.
+# Temporary files
+Use .tmp/ in the repository root for temporary investigation files.
+Create it if needed.
 
-Remove only temporary files you created for investigation; never delete project artifacts, Allure
-results, traces, or user files.
-
-Remove temporary files you created for investigation if they are not needed for reproducing a failure or providing evidence. 
+After the investigation:
+- Remove only files you created.
+- Check the contents of .tmp/ before deleting anything.
+- Do not delete files created by the user or another process.
+- Remove .tmp/ only when it is empty.
+- Report cleanup failures.
+ 
+Do not remove MCP output directories, build outputs, Allure results,
+screenshots, traces, or other project artifacts.
 
 # Test data
 
@@ -749,18 +730,15 @@ permissions.
 
 Preserve the existing project structure, conventions, and user changes.
 
-After completing the task, stage all files modified or created by you using
-`git add` with explicit file paths (or its synonym `git stage`).
+Stage files created or modified by the current task under src/test/** without asking for approval. 
+Use explicit file paths. Do not stage unrelated changes or files outside the permitted paths. 
+Ask before staging files outside src/test/**.
 
-- Stage only your own changes.
-- Never use `git add -A`, `git add --all`, `git add -u`, or `git add .`.
-- Never stage unrelated changes made by the user or other processes.
-- Do not commit, amend, push, reset, clean, or discard changes.
-- Do not modify or remove existing staged changes made by the user.
-- If you cannot reliably distinguish your changes from existing user changes,
-  do not stage ambiguous files. Report the situation and ask the user.
+Do not commit, push, reset, clean, or discard changes.
 
-Report all modified, created, and staged files in your final response.
+Do not modify or remove existing staged changes made by the user.
+
+Report all modified and created files in your final response.
 
 # Errors and limitations
 
