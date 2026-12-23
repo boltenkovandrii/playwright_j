@@ -129,7 +129,8 @@ Read the relevant standards before designing, implementing, or reviewing work:
 ## Git
 - Never commit or push unless explicitly requested.
 - Never change Git history or force-push.
-- Do not stage files unless explicitly requested.
+- Do not stage files unless explicitly requested or explicitly permitted
+  by the active agent's instructions.
 - Never bypass configured security or permission checks.
 - If an operation is blocked, report the exact operation and error.
 - Ask for approval or guidance rather than trying another route

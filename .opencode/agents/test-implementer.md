@@ -157,12 +157,21 @@ permissions:
     resource: "gradle *"
     effect: deny
 
+  # Allow running tests and quality checks with the Gradle wrapper.
   - action: shell
-    resource: "gradlew *"
+    resource: "gradlew test*"
     effect: allow
 
   - action: shell
-    resource: "gradlew.bat *"
+    resource: "gradlew qualityCheck"
+    effect: allow
+
+  - action: shell
+    resource: "gradlew.bat test*"
+    effect: allow
+
+  - action: shell
+    resource: "gradlew.bat qualityCheck"
     effect: allow
     
   # Allow cleaning temporary investigation files.
@@ -553,9 +562,6 @@ Run the relevant tests after implementation or correction.
 Ask for approval before executing commands other than running tests and `qualityCheck` with the Gradle Wrapper.
 Report the exact command and result.
 
-Before running commands, ask for approval. Report the exact command
-and its result.
-
 When approved, verify:
 - Relevant test classes.
 - Desktop profile.
@@ -686,15 +692,18 @@ Playwright code execution, or file uploads.
 Close the browser after completing the investigation. 
 
 # Temporary files
+
 Use .tmp/ in the repository root for temporary investigation files.
 Create it if needed.
+After investigation delete files created by the current task when they are no longer needed.
 
-After the investigation:
-- Remove only files you created.
-- Check the contents of .tmp/ before deleting anything.
-- Do not delete files created by the user or another process.
-- Remove .tmp/ only when it is empty.
-- Report cleanup failures.
+- Use `.tmp/` only for temporary files created during the current task.
+- Track which files you create.
+- Do not modify or delete files created by other agents, processes, or users in .tmp/.
+- Do not delete the `.tmp/` directory itself if it contains files created by other processes or the user.
+- Do not use wildcard deletion.
+- If ownership is unclear, leave the files untouched.
+- Report any temporary files that you could not safely remove.
  
 Do not remove MCP output directories, build outputs, Allure results,
 screenshots, traces, or other project artifacts.

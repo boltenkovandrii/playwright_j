@@ -18,6 +18,23 @@ permissions:
   - action: subagent
     resource: "*"
     effect: deny
+    
+  # Allow running tests and quality checks with the Gradle wrapper.
+  - action: shell
+    resource: "gradlew test*"
+    effect: allow
+
+  - action: shell
+    resource: "gradlew qualityCheck"
+    effect: allow
+
+  - action: shell
+    resource: "gradlew.bat test*"
+    effect: allow
+
+  - action: shell
+    resource: "gradlew.bat qualityCheck"
+    effect: allow
 
   - action: jetbrains_*
     resource: "*"
@@ -72,6 +89,9 @@ such as links, buttons, form fields, menus, and tabs
 - Mobile profile restrictions have a clear justification.
 - State changes and cleanup are safe.
 - Assertions are meaningful and not weakened.
+- Parallel execution does not create shared-state conflicts.
+- Quality checks pass and do not report unexpected failures.
+- Tests pass and do not report unexpected failures.
 
 # Evidence
 Read the current files during the review.
@@ -109,8 +129,7 @@ If no significant issue is found, say so.
 # Restrictions
 Never:
 - Edit files.
-- Execute shell commands.
-- Run tests.
+- Execute shell commands other than running tests and quality checks with the Gradle Wrapper.
 - Use Playwright MCP.
 - Create or modify scenarios.
 - Change configuration.

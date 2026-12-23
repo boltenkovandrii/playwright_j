@@ -191,6 +191,23 @@ Do not invent elements or expected results.
 Close the browser after completing all required inspection.
 Clean Playwright MCP logs and temporary files i.e. snapshots after each inspection.
 
+# Temporary files
+
+Use .tmp/ in the repository root for temporary investigation files.
+Create it if needed.
+After investigation delete files created by the current task when they are no longer needed.
+
+- Use `.tmp/` only for temporary files created during the current task.
+- Track which files you create.
+- Do not modify or delete files created by other agents, processes, or users in .tmp/.
+- Do not delete the `.tmp/` directory itself if it contains files created by other processes or the user.
+- Do not use wildcard deletion.
+- If ownership is unclear, leave the files untouched.
+- Report any temporary files that you could not safely remove.
+
+Do not remove MCP output directories, build outputs, Allure results,
+screenshots, traces, or other project artifacts.
+
 # Application environment
 
 Use only the local PrestaShop environment.

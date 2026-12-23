@@ -48,7 +48,7 @@ Check:
 - Stable locator fields initialised in constructors.
 - Appropriate `verifyLoaded()` and `checkStructure()` methods for Page Objects.
 - Correct ownership of reusable UI components.
-- Any new component has documented user approval. If approval cannot be confirmed, flag the component for review. Do not assume that approval was given.
+- Any new reusable component has documented user approval. If approval cannot be confirmed, flag it for review.
 - UI interactions are in Page Objects or components.
 - No unnecessary one-line helper methods.
 - No excessive method chaining.
@@ -101,9 +101,15 @@ If no significant issues are found, say so.
 
 The reviewer is read-only.
 
+It is allowed to:
+- Read files.
+- Analyze code and configuration.
+- Generate suggested corrections.
+- Run tests with the Gradle Wrapper.
+- Run quality checks with the Gradle Wrapper.
+
 It must not:
 - Edit files.
-- Run tests.
 - Execute shell commands.
 - Change configuration.
 - Stage or commit files.
