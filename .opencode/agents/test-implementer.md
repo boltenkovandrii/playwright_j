@@ -70,8 +70,13 @@ permissions:
     resource: "git stage*"
     effect: deny
 
+  # Allow staging files under src/test, with or without quotes.
   - action: shell
-    resource: "git add src/test/**"
+    resource: 'git add "src/test/*'
+    effect: allow
+
+  - action: shell
+    resource: "git add src/test/*"
     effect: allow
 
   # Never commit, push, or rewrite history.
