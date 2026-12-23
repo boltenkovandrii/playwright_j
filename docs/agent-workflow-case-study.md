@@ -6,7 +6,7 @@
 
 **Workflow:** Payment methods management  
 **Scenario ID:** BO-PAY-01  
-**Source scenario:** `docs/scenarios/backoffice/payment.md`
+**Source scenario:** `docs/scenarios/backoffice/shipping-payment.md`
 
 The goal is to review the existing BO-PAY-01 scenario and verify that it is correct, complete, and implementable. 
 Then make any necessary corrections to the scenario and implement them as an automated test.
@@ -181,5 +181,22 @@ Review updated scenarios and modify them if necessary.
 
 ## 9. Human review gate
 
-Verify the implementation report and test results. Confirm that the result is correct.
-Commit and push the changes to the repository if everything is correct.
+The human reviews the implementation report and test results, then confirms whether the implementation is correct.
+
+If everything is correct, the human commits and pushes the changes to the repository.
+
+
+## 10. What this workflow demonstrates
+
+This example demonstrates how multiple agents can support a controlled QA automation workflow:
+
+1. **Independent review:** The reviewer examines an existing scenario and identifies issues with its scope, expected results, coverage and implementation.
+2. **Evidence-based recommendations:** Findings include supporting evidence, impact and proposed corrections.
+3. **Human control of test design:** The human decides which findings to accept and defines the scope of the changes.
+4. **Focused scenario updates:** The designer updates the documentation without making unrelated changes or claiming new runtime verification.
+5. **Separate implementation:** The implementer converts the approved scenarios into independent automated tests.
+6. **Implementation feedback:** The implementer identifies and corrects an issue exposed by splitting the original test: each test must establish its own back-office session.
+7. **Automated verification:** The implementer runs the relevant tests and quality checks and reports the results and remaining limitations.
+8. **Human review:** The human reviews the changes and execution evidence before accepting the result.
+
+The value of this workflow is not the number of agents. It is the separation of responsibilities, evidence-based decisions, controlled changes and human oversight.
