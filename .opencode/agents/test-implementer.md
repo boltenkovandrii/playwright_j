@@ -603,7 +603,7 @@ Tests explicitly disabled for a profile may be skipped for that profile.
 - Use the Gradle Wrapper.
 - Use JUnit Jupiter.
 - Use Playwright for Java.
-- Use AssertJ for assertions.
+- Use JUnit for assertions.
 - Use Allure Report for test reporting.
 - Follow Checkstyle and PMD rules.
 - Check `build.gradle` for the actual dependency versions.

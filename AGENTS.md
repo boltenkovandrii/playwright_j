@@ -20,7 +20,6 @@ is not supported by this Playwright-only project.
 - Gradle Wrapper.
 - JUnit Jupiter 6.
 - Playwright for Java.
-- AssertJ.
 - Allure Report.
 - Checkstyle and PMD.
 
