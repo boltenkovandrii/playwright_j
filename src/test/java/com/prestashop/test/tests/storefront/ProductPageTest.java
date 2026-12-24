@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import static com.prestashop.test.data.TestData.PRODUCT_T_SHIRT;
-import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 @Tag("regression")
 @DisplayName("PrestaShop storefront - Product details.")
@@ -81,7 +81,7 @@ class ProductPageTest extends BaseTest {
         product.selectColor("Black")
                 .verifySelectedColor("Black")
                 .verifyProductContextVisible();
-        assertThat(product.imageSource()).isNotEqualTo(original);
+        assertNotEquals(original, product.imageSource(), "Product image should change when selecting a different color.");
     }
 
     @Test

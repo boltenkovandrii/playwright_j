@@ -30,8 +30,6 @@ dependencies {
 
     testImplementation 'com.microsoft.playwright:playwright:1.66.0'
 
-    testImplementation 'org.assertj:assertj-core:3.27.7'
-
     testImplementation 'org.apache.commons:commons-configuration2:2.15.1'
     testImplementation 'commons-beanutils:commons-beanutils:1.11.0'
 

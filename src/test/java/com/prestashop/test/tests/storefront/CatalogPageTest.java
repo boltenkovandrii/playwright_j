@@ -8,10 +8,14 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 
 import static com.prestashop.test.data.TestData.PRODUCT_T_SHIRT;
-import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @Tag("regression")
 @DisplayName("PrestaShop storefront - Navigation and catalog")
@@ -31,7 +35,11 @@ class CatalogPageTest extends BaseTest {
         catalog.verifyCategoryName("Accessories");
         catalog.products().productAt(0).checkStructure();
         catalog.products().productAt(1).checkStructure();
-        assertThat(catalog.products().names()).hasSizeGreaterThanOrEqualTo(2).doesNotHaveDuplicates();
+
+        //check that product names are unique in the catalog
+        List<String> names = catalog.products().names();
+        assertTrue(names.size() >= 2, "Expected at least two products");
+        assertEquals(names.size(), new HashSet<>(names).size(),  "Product names must not contain duplicates");
     }
 
     @Test
@@ -51,7 +59,9 @@ class CatalogPageTest extends BaseTest {
         CatalogPage catalog = new HomePage(page, "en").open().openCategory("Accessories");
         List<Double> initial = catalog.products().prices();
         List<Double> sorted = catalog.sortBy("Price, high to low").products().prices();
-        assertThat(sorted).isNotEqualTo(initial).isSortedAccordingTo(java.util.Comparator.reverseOrder());
+        // check that the order of products has changed and that they are sorted correctly
+        assertNotEquals(initial, sorted, "Product order should change");
+        assertEquals(sorted.stream().sorted(Comparator.reverseOrder()).toList(), sorted, "Products should be sorted by price, high to low");
     }
 
     @Test
