@@ -168,6 +168,21 @@ Agent permissions restrict access to project files and potentially risky operati
 
 AI-generated scenarios and code are not considered verified until they have been reviewed and the relevant tests have been executed.
 
+### Git staging by the test implementer
+
+The `test-implementer` agent can stage files that it creates or modifies under `src/test/`. This prepares its changes for human review.
+
+OpenCode shell permissions cannot reliably enforce this directory boundary. A staging command that starts with `git add src/test/` can also include files outside that directory.
+
+The project accepts this limitation because staging does not publish changes. The agent must stage only files related to its current task and must not stage unrelated user changes. The human reviews the staged diff before committing.
+
+Commit and push operations remain prohibited for the agent. The human retains control over both operations.
+
+If stricter enforcement becomes necessary, two options are available:
+
+- Require human approval for every `git add` command. This provides stronger control but adds an approval step to routine staging.
+- Use a dedicated staging script. The script validates every file path and stages only files under `src/test/`. This allows automatic staging but adds a script that must be maintained and protected from agent modification.
+
 ## Reviewing design choices
 
 The current architecture is intended to remain practical for a focused portfolio project.
