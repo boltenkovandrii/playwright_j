@@ -17,6 +17,8 @@ import org.junit.jupiter.api.parallel.Isolated;
 
 import static com.prestashop.test.helpers.BackofficeSession.loginToBackoffice;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @Isolated("Mutates globally shared shipping and payment settings")
 @Tag("regression")
@@ -71,23 +73,23 @@ class ShippingPaymentTest extends BaseTest {
         //checking initial state of the Cash on delivery module
         ModuleManagerPage modules = loginToBackoffice(page).openModuleManager();
         modules.checkStructure().search(BackofficeModule.CASH_ON_DELIVERY);
-        assertEquals(true, modules.isEnabled(BackofficeModule.CASH_ON_DELIVERY), "Cash on delivery module should be enabled before the test");
+        assertTrue(modules.isEnabled(BackofficeModule.CASH_ON_DELIVERY), "Cash on delivery module should be enabled before the test");
 
         // toggling the module twice to verify that both enable and disable actions work and are reflected in the UI
         try {
             modules.toggleAndVerifyNotification(BackofficeModule.CASH_ON_DELIVERY);
             modules.search(BackofficeModule.CASH_ON_DELIVERY);
-            assertEquals(false, modules.isEnabled(BackofficeModule.CASH_ON_DELIVERY), "Cash on delivery module should be disabled");
+            assertFalse(modules.isEnabled(BackofficeModule.CASH_ON_DELIVERY), "Cash on delivery module should be disabled");
 
             modules.toggleAndVerifyNotification(BackofficeModule.CASH_ON_DELIVERY);
             modules.search(BackofficeModule.CASH_ON_DELIVERY);
-            assertEquals(true, modules.isEnabled(BackofficeModule.CASH_ON_DELIVERY), "Cash on delivery module should be enabled again");
+            assertTrue(modules.isEnabled(BackofficeModule.CASH_ON_DELIVERY), "Cash on delivery module should be enabled again");
         } finally {
             ModuleManagerPage restored = new ModuleManagerPage(page, LOCALE)
                     .refreshIfConfirmationRemains()
                     .openModuleManager()
                     .ensureEnabled(BackofficeModule.CASH_ON_DELIVERY);
-            assertEquals(true, restored.isEnabled(BackofficeModule.CASH_ON_DELIVERY), "Cash on delivery module should be enabled after cleanup");
+            assertTrue(restored.isEnabled(BackofficeModule.CASH_ON_DELIVERY), "Cash on delivery module should be enabled after cleanup");
         }
     }
 
