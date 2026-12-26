@@ -21,20 +21,21 @@ import static com.prestashop.test.helpers.BackofficeSession.loginToBackoffice;
 class CustomerServiceTest extends BaseTest {
 
     @Test
-    // Layout is malformed for tablets. Actually a bug candidate. Don't bother with workarounds so far.
     // The legacy Customer Service page keeps its thread table at a fixed width. At 1194x834 the
-    // emulated tablet shrinks the page to fit (layout viewport 1569x1096, visual viewport 1194x834),
-    // so the thread "View" action and the "Customer service options" save button end up outside the
-    // area where pointer clicks can be dispatched. See docs/scenarios/backoffice/customer-service.md.
+    // emulated tablet shrinks the page to fit, and pointer clicks on the thread "View" action are
+    // intercepted by surrounding layout elements. See docs/scenarios/backoffice/customer-service.md.
     @DisabledOnProfiles("iPad Pro 11 landscape Chromium")
-    @DisplayName("BO-CS-01 - Customer service threads and configuration.")
-    void customerServiceThreadsAndConfiguration(Page page) {
+    @DisplayName("BO-CS-01 - Customer service threads.")
+    void customerServiceThreads(Page page) {
         String unique = UUID.randomUUID().toString();
         String email = "qa_scenario_bo_cs_01_" + unique + "@example.com";
         String message = "QA_SCENARIO_BO_CS_01 customer message " + unique;
         String reply = "QA_SCENARIO_BO_CS_01 reply " + unique;
 
-        createThreadThroughStorefront(page, email, message);
+        new HomePage(page, "en").open()
+                .openContactPage()
+                .submitCustomerServiceMessage(email, message)
+                .verifySuccessMessage();
 
         CustomerServicePage service = loginToBackoffice(page).openCustomerService();
         service.checkStructure()
@@ -44,24 +45,16 @@ class CustomerServiceTest extends BaseTest {
 
         CustomerThreadPage thread = service.openThread(email);
         thread.verifyLoaded().verifyCustomerEmail(email).reply(reply).verifyReplyRecorded(reply);
-
-        service = thread.openCustomerService();
-        verifyDefaultMessage(service, unique);
-        verifyCustomerServiceOptions(service);
-
-        service.openOrderMessages().checkStructure();
     }
 
-    private void createThreadThroughStorefront(Page page, String email, String message) {
-        new HomePage(page, "en").open()
-                .openContactPage()
-                .submitCustomerServiceMessage(email, message)
-                .verifySuccessMessage();
-    }
+    @Test
+    @DisplayName("BO-CS-02 - Customer service default reply message configuration.")
+    void customerServiceDefaultReplyMessage(Page page) {
+        String unique = UUID.randomUUID().toString();
 
-    private void verifyDefaultMessage(CustomerServicePage service, String unique) {
+        CustomerServicePage service = loginToBackoffice(page).openCustomerService();
         String originalMessage = service.getDefaultMessage();
-        String updatedMessage = "QA_SCENARIO_BO_CS_01 default message " + unique;
+        String updatedMessage = "QA_SCENARIO_BO_CS_02 default message " + unique;
         try {
             service.setDefaultMessage(updatedMessage).saveContactOptions().verifySuccessConfirmation();
             Assertions.assertEquals(updatedMessage, service.getDefaultMessage(), "Default message should be updated");
@@ -71,7 +64,16 @@ class CustomerServiceTest extends BaseTest {
         }
     }
 
-    private void verifyCustomerServiceOptions(CustomerServicePage service) {
+    @Test
+    // The legacy Customer Service page keeps its thread table at a fixed width. At 1194x834 the
+    // emulated tablet shrinks the page to fit, and pointer clicks on the customer service options
+    // "Save" button are intercepted by surrounding layout elements. See
+    // docs/scenarios/backoffice/customer-service.md.
+    @DisabledOnProfiles("iPad Pro 11 landscape Chromium")
+    @DisplayName("BO-CS-03 - Customer service options and order messages list.")
+    void customerServiceOptionsAndOrderMessages(Page page) {
+        CustomerServicePage service = loginToBackoffice(page).openCustomerService();
+
         String originalPort = service.getImapPort();
         String updatedPort = "143".equals(originalPort) ? "144" : "143";
         try {
@@ -81,5 +83,8 @@ class CustomerServiceTest extends BaseTest {
             service.setImapPort(originalPort).saveServiceOptions().verifySuccessConfirmation();
             Assertions.assertEquals(originalPort, service.getImapPort(), "IMAP port should be restored");
         }
+
+        service.openOrderMessages().checkStructure();
     }
+
 }
