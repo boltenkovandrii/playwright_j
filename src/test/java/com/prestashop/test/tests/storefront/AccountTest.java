@@ -14,6 +14,7 @@ import com.prestashop.test.pages.storefront.LoginPage;
 import com.prestashop.test.pages.storefront.OrderConfirmationPage;
 import com.prestashop.test.pages.storefront.ProductPage;
 import com.prestashop.test.pages.storefront.RegistrationPage;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -55,7 +56,7 @@ class AccountTest extends BaseTest {
     }
 
     @Test
-    @DisplayName("ACCT-04 - Registration validation.")
+    @DisplayName("ACCT-04 - Registration validation and recovery after validation errors.")
     @SuppressWarnings("checkstyle:MagicNumber")
     void registrationValidation(Page page) {
         RegistrationPage registration = new HomePage(page, "en")
@@ -105,7 +106,7 @@ class AccountTest extends BaseTest {
                 .asRegistrationPage()
                 .verifyBirthdateFormatError();
 
-        // Fill in all fields with valid, unique data, check mandatory consent checkboxes and submit.
+        // Correct the validation errors and confirm registration succeeds after validation errors.
         registration.fillWith("Jane", "Doe", uniqueEmail, "ValidPass123!", "01/01/1990")
                 .submit()
                 .asHomePage()
@@ -260,6 +261,27 @@ class AccountTest extends BaseTest {
                 .verifyLoaded()
                 .verifyLoggedIn();
 
+    }
+
+    @Test
+    @DisplayName("ACCT-10 - Successful registration.")
+    @SuppressWarnings("checkstyle:MagicNumber")
+    void successfulRegistration(Page page) {
+        String uniqueEmail = "qa_scenario_acct10_" + UUID.randomUUID().toString().substring(0, 8) + "@example.com";
+
+        HomePage home = new HomePage(page, "en")
+                .open()
+                .openLoginPage()
+                .openRegistrationPage()
+                .fillWith("Jane", "Doe", uniqueEmail, "ValidPass123!", "01/01/1990")
+                .submit()
+                .asHomePage();
+
+        home.verifyLoggedIn().verifySignOutVisible();
+        Assertions.assertEquals("Jane Doe", home.accountName(), "Header should show the registered customer name");
+
+        // Verify that the user is logged in by navigating to the account dashboard.
+        home.openAccountPage().verifyLoggedIn();
     }
 
 }
