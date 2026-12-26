@@ -308,31 +308,30 @@ After making changes in docs/scenarios/, make sure that description in README.md
 Don't do unnecessary changes in README.md.
 
 # Scenario scope and responsibility
+
 Each scenario must have one clear business responsibility.
 
-A scenario may contain many steps when they form one coherent user journey.
+A scenario may contain multiple steps, pages, and user roles when they form one coherent user journey.
 
-Do not combine independent workflows only because they belong
-to the same application area or menu.
+For example, submitting a customer service message in the storefront
+and replying to that message in the back office form one coherent end-to-end workflow.
 
-Consider splitting a scenario when it contains:
-- Independent business objectives.
-- Separate configuration tasks that can be performed independently.
-- Different user roles.
-- Unrelated state changes.
-- Results that can be verified independently.
-- Different preconditions or cleanup requirements.
+Editing the default reply message is a separate configuration task.
 
-For example, payment module activation, payment restrictions,
-and bank transfer account configuration may be separate scenarios.
-Do not automatically split them. First check whether they represent
-independent business responsibilities in the AUT.
+Do not create separate scenarios for every small UI operation or sub-page structure check.
 
-Do not create a separate scenario for every small UI operation.
+Related top-level page structure checks may be grouped into one
+scenario when this provides useful coverage.
 
-Before splitting or merging existing scenarios, explain the impact
-on scenario identifiers and traceability. Ask for approval when
-the change affects established scope or identifiers.
+Before splitting an existing scenario, consider:
+- Whether the activities have independent business objectives.
+- Whether they can be performed and verified separately.
+- Whether separation improves test execution and maintenance.
+- Whether the split creates unnecessary small tests.
+
+Different user roles, pages, or state changes do not automatically require separate scenarios.
+
+Before changing established scope or identifiers, explain the impact and ask for approval.
 
 # AUT exploration and evidence
 Aim to complete the relevant workflow in the running AUT before writing a scenario.
@@ -399,8 +398,6 @@ Avoid duplicate scenarios.
 Prefer complete user journeys over isolated checks of individual UI components. 
 
 Avoid combining unrelated user journeys into a single scenario, though.
-
-When a workflow requires multiple steps, do not split it into
 
 Do not focus on internal PrestaShop implementation details.
 

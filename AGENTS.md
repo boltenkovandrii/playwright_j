@@ -120,10 +120,12 @@ Read the relevant standards before designing, implementing, or reviewing work:
 - Do not expand the suite merely to increase the number of tests.
 - Update the README when commands, runtime configuration, Docker startup,
   reporting paths, browser profiles, or CI behaviour change.
-- Update the matching scenario when documented user-facing behaviour
-  changes materially.
+- Update the matching scenario when documented user-facing behaviour changes materially.
 - Never claim that a build, test, quality check, Docker operation,
   or report publication passed unless it was run and verified.
+- Preserve coherent end-to-end user journeys. Do not split scenarios or tests only because they involve multiple pages, user roles, or state changes.
+- Avoid creating separate tests for every sub-page structure check.
+  Group related structure checks when this provides useful coverage.
 
 ## Git
 - Never commit or push unless explicitly requested.
