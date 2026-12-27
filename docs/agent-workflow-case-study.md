@@ -2,7 +2,7 @@
 
 > **Illustrative example only.** This is a sample of the agents usage in the project. 
 
-## Scenario
+## Scenario 1 - Test scenario review, update and implementation
 
 **Workflow:** Payment methods management  
 **Scenario ID:** BO-PAY-01  
@@ -200,3 +200,167 @@ This example demonstrates how multiple agents can support a controlled QA automa
 8. **Human review:** The human reviews the changes and execution evidence before accepting the result.
 
 The value of this workflow is not the number of agents. It is the separation of responsibilities, evidence-based decisions, controlled changes and human oversight.
+
+
+
+## Scenario 2 - Investigation of a flaky CI test and implementation of a fix
+
+**Workflow:** Bank transfer configuration. 
+**Scenario ID:** BO-PAY-03  
+**Source scenario:** `docs/scenarios/backoffice/shipping-payment.md`
+
+The goal is to investigate the failed BO-PAY-03 scenario from CI, identify the root cause, and implement a fix.
+
+## 1. Retrieving the failed test report from CI
+
+Human manually downloads the failed combined test report and relevant allure results from the CI, places it to .tmp folder and unpacks it. The report contains information about the flaky test.
+
+## 2. Human request to `test-implementer` agent
+
+Ask the `test-implementer` to investigate the flaky test
+
+```
+Investigate flaky test BO-PAY-03  
+Fail occurred on "iPad Mini" profile:
+- Failed report from CI here: .tmp\combined-allure-report (test passed on retry).
+- Allure results for the failed profile: .tmp\allure-results-5
+
+
+
+----------------------------
+com.microsoft.playwright.TimeoutError: Error {
+  message='Timeout 30000ms exceeded.
+  name='TimeoutError
+  stack='TimeoutError: Timeout 30000ms exceeded.
+    at _ProgressController.run (/tmp/playwright-java-17670144357687930162/package/lib/coreBundle.js:13597:32)
+    at DispatcherConnection.dispatch (/tmp/playwright-java-17670144357687930162/package/lib/coreBundle.js:20976:44)
+}
+Call log:
+-   - waiting for locator("#search-input-group").getByRole(AriaRole.TEXTBOX)
+-     - locator resolved to <input type="text" class="form-control" id="module-search-bar"/>
+-     - fill("")
+-   - attempting fill action
+-     2 × waiting for element to be visible, enabled and editable
+-       - element is not visible
+-     - retrying fill action
+-     - waiting 20ms
+-     2 × waiting for element to be visible, enabled and editable
+-       - element is not visible
+-     - retrying fill action
+-       - waiting 100ms
+-     58 × waiting for element to be visible, enabled and editable
+-        - element is not visible
+-      - retrying fill action
+-        - waiting 500ms
+
+	at com.microsoft.playwright.impl.WaitableResult.get(WaitableResult.java:52)
+	at com.microsoft.playwright.impl.Connection.sendMessage(Connection.java:555)
+	at com.microsoft.playwright.impl.ChannelOwner.sendMessage(ChannelOwner.java:341)
+	at com.microsoft.playwright.impl.ChannelOwner.sendMessage(ChannelOwner.java:352)
+	at com.microsoft.playwright.impl.ChannelOwner.sendMessage(ChannelOwner.java:360)
+	at com.microsoft.playwright.impl.protocol.FrameChannel.fill(FrameChannel.java:93)
+	at com.microsoft.playwright.impl.FrameImpl.fill(FrameImpl.java:523)
+	at com.microsoft.playwright.impl.LocatorImpl.fill(LocatorImpl.java:207)
+	at com.microsoft.playwright.impl.LocatorImpl.lambda$clear$6(LocatorImpl.java:212)
+	at com.microsoft.playwright.impl.ChannelOwner.lambda$wrapApiCall$0(ChannelOwner.java:282)
+	at com.microsoft.playwright.impl.ChannelOwner.wrapApiCall(ChannelOwner.java:227)
+	at com.microsoft.playwright.impl.ChannelOwner.wrapApiCall(ChannelOwner.java:281)
+	at com.microsoft.playwright.impl.ChannelOwner.withTitle(ChannelOwner.java:289)
+	at com.microsoft.playwright.impl.LocatorImpl.clear(LocatorImpl.java:212)
+	at com.microsoft.playwright.Locator.clear(Locator.java:2912)
+	at com.prestashop.test.pages.backoffice.ModuleManagerPage.clearSearch(ModuleManagerPage.java:152)
+	at com.prestashop.test.pages.backoffice.ModuleManagerPage.search(ModuleManagerPage.java:68)
+	at com.prestashop.test.pages.backoffice.BaseBackofficePage.openBankTransferConfiguration(BaseBackofficePage.java:97)
+	at com.prestashop.test.tests.backoffice.ShippingPaymentTest.bankTransferConfiguration(ShippingPaymentTest.java:131)
+Caused by: com.microsoft.playwright.TimeoutError: Error {
+  message='Timeout 30000ms exceeded.
+  name='TimeoutError
+  stack='TimeoutError: Timeout 30000ms exceeded.
+    at _ProgressController.run (/tmp/playwright-java-17670144357687930162/package/lib/coreBundle.js:13597:32)
+    at DispatcherConnection.dispatch (/tmp/playwright-java-17670144357687930162/package/lib/coreBundle.js:20976:44)
+}
+Call log:
+-   - waiting for locator("#search-input-group").getByRole(AriaRole.TEXTBOX)
+-     - locator resolved to <input type="text" class="form-control" id="module-search-bar"/>
+-     - fill("")
+-   - attempting fill action
+-     2 × waiting for element to be visible, enabled and editable
+-       - element is not visible
+-     - retrying fill action
+-     - waiting 20ms
+-     2 × waiting for element to be visible, enabled and editable
+-       - element is not visible
+-     - retrying fill action
+-       - waiting 100ms
+-     58 × waiting for element to be visible, enabled and editable
+-        - element is not visible
+-      - retrying fill action
+-        - waiting 500ms
+
+	at com.microsoft.playwright.impl.Errors.parseError(Errors.java:85)
+	at com.microsoft.playwright.impl.Connection.dispatch(Connection.java:359)
+	at com.microsoft.playwright.impl.Connection.processOneMessage(Connection.java:566)
+	at com.microsoft.playwright.impl.Connection.sendMessage(Connection.java:550)
+	... 17 more
+---------------------------------------------
+
+Investigate possible root cause and try to fix it.
+Avoid unnecessary changes.
+```
+
+## 2. Implementer output
+
+```
+## 1. Root cause
+
+Confirmed automation race in `ModuleManagerPage.clearSearch()` (not an AUT defect, not profile-specific).
+
+Evidence from the failed "iPad Mini" attempt trace (`.tmp/allure-results-5` trace `b2bef498...`):
+
+- `#search-input-group` initially exposes the server-rendered `<input id="module-search-bar" class="form-control">`.
+- The page's `pstagger` plugin (`jquery.pstagger.js`) asynchronously replaces it: it sets the original input to `style="display: none;"` and inserts `.pstaggerWrapper` containing the visible `.pstaggerAddTagInput`.
+- `clearSearch()` resolved `searchGroup.getByRole(TEXTBOX)` to the original `#module-search-bar` just before the plugin hid it. Playwright then kept waiting on that now-hidden, still-connected element and timed out after 30s.
+- The retry passed because the plugin was already initialized, so `getByRole(TEXTBOX)` resolved to `<input class="pstaggerAddTagInput">`.
+
+The same race can occur on any profile.
+
+## 2. Change made
+
+File: `src/test/java/com/prestashop/test/pages/backoffice/ModuleManagerPage.java`
+
+- Added `pstaggerWrapper` locator (`#search-input-group .pstaggerWrapper`).
+- In `clearSearch()`, wait for `pstaggerWrapper` to be visible before resolving/clearing the search text box, so the pstagger-replaced input is always used.
+
+Scenario documentation was not changed; business behaviour and scope are unchanged.
+
+## 3. Verification
+
+- `.\gradlew.bat test --tests "com.prestashop.test.tests.backoffice.ShippingPaymentTest.bankTransferConfiguration" --tests "com.prestashop.test.tests.backoffice.ShippingPaymentTest.paymentModuleEnableAndDisable" --tests "com.prestashop.test.tests.backoffice.ModulesDesignTest.moduleManager" -Dprofile="iPad Mini"`
+  - BUILD SUCCESSFUL; all three passed first attempt (no retry reliance).
+- `.\gradlew.bat test --tests "com.prestashop.test.tests.backoffice.ShippingPaymentTest.bankTransferConfiguration" --tests "com.prestashop.test.tests.backoffice.ShippingPaymentTest.paymentModuleEnableAndDisable" --tests "com.prestashop.test.tests.backoffice.ModulesDesignTest.moduleManager" -Dprofile="Desktop Chrome"`
+  - BUILD SUCCESSFUL; all three passed first attempt.
+- `.\gradlew.bat qualityCheck`
+  - BUILD SUCCESSFUL (Checkstyle and PMD passed).
+
+Temporary investigation files I created under `.tmp/` were removed; pre-existing `.tmp/` artifacts and the user's other modified files were left untouched. No blockers.
+```
+
+## 3. Human review gate
+
+The human reviews the implementation report and test results, then confirms whether the implementation is correct.
+
+If everything is correct, the human commits and pushes the changes to the repository.
+
+
+## 4. What this workflow demonstrates
+
+This example demonstrates how the `test-implementer` agent can investigate a flaky CI test, identify its root cause, implement a focused fix and verify the result:
+
+1. **CI failure investigation:** The implementer analyses the failed test report, Allure results and Playwright trace supplied by the human.
+2. **Evidence-based diagnosis:** The implementer identifies an asynchronous UI change that causes a race condition. It distinguishes the automation issue from an application defect.
+3. **Focused implementation:** The implementer makes a targeted change to the affected Page Object without changing scenario scope or business behaviour.
+4. **Automated verification:** The implementer runs the affected tests on the failing profile and another profile. It also runs the project quality checks.
+5. **Human review:** The human reviews the diagnosis, code changes and execution results before accepting the implementation and committing the changes.
+
+The value of this workflow is the use of CI evidence to guide a focused investigation, followed by targeted implementation, verification and human oversight.
+

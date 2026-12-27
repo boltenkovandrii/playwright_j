@@ -18,6 +18,7 @@ public class ModuleManagerPage extends BaseBackofficePage {
 
     private final Locator heading;
     private final Locator searchGroup;
+    private final Locator pstaggerWrapper;
     private final Locator textBox;
     private final Locator searchButton;
     private final Locator growlNotifications;
@@ -28,6 +29,7 @@ public class ModuleManagerPage extends BaseBackofficePage {
         super(page, locale);
         heading = page.getByRole(HEADING, new Page.GetByRoleOptions().setName(Texts.get(locale, "moduleManagerHeading")).setLevel(1));
         searchGroup = page.locator("#search-input-group");
+        pstaggerWrapper = searchGroup.locator(".pstaggerWrapper");
         textBox = searchGroup.getByRole(TEXTBOX);
         searchButton = page.locator("#module-search-button");
         growlNotifications = page.locator("#growls-default .growl-message");
@@ -144,6 +146,9 @@ public class ModuleManagerPage extends BaseBackofficePage {
 
     private void clearSearch() {
         AllureArtifacts.screenshot(page, "Clearing search");
+        // The pstagger plugin asynchronously replaces the original search input with a wrapped text box.
+        // Wait for it before resolving the text box, otherwise the locator can resolve to the original input just before it is hidden.
+        pstaggerWrapper.waitFor(new Locator.WaitForOptions().setState(VISIBLE));
         // If tags are present, click the first one to transform search to the text box, then clear the text box.
         // If no tags are present, the search is already in the text box.
         if (searchGroup.locator(".pstaggerTag").count() > 0) {
