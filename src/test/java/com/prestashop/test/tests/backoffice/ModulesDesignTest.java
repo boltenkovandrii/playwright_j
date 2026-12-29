@@ -32,7 +32,7 @@ class ModulesDesignTest extends BaseTest {
     @DisplayName("BO-MOD-01 - Module manager.")
     void moduleManager(Page page) {
         ModuleManagerPage modules = loginToBackoffice(page).openModuleManager();
-        modules.checkStructure().search(TOGGLE_MODULE);
+        modules.search(TOGGLE_MODULE);
         boolean originalState = modules.isEnabled(TOGGLE_MODULE);
         try {
             modules.toggle(TOGGLE_MODULE);

@@ -29,12 +29,11 @@ class OrdersTest extends BaseTest {
 
 
     @Test
-    @DisplayName("BO-ORD-01 - Orders list structure and filtering.")
-    void ordersListStructureAndFiltering(Page page) {
+    @DisplayName("BO-ORD-01 - Orders list filtering and navigation.")
+    void ordersListFilteringAndNavigation(Page page) {
         OrdersPage orders = loginToBackoffice(page)
                 .openOrders()
-                .clearFilters()
-                .checkStructure();
+                .clearFilters();
 
         // verify that the predefined demo orders are present and have the expected summary data
         List<OrdersPage.OrderSummary> summaries = List.of(

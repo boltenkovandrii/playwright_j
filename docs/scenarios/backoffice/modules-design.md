@@ -13,17 +13,14 @@ Verify that the Module Manager lists modules and supports enabling/disabling and
 **Scenario**
 
 1. Navigate to Improve > Modules.
-2. Inspect the Module Manager page and the module list.
-3. Search for a module by name.
-4. Record the current enabled/disabled state of a non-critical module.
-5. Enable/disable the module and observe the change.
-6. Restore the module to its original enabled/disabled state.
-7. Open a module's configuration page.
+2. Search for a module by name.
+3. Record the current enabled/disabled state of a non-critical module.
+4. Enable/disable the module and observe the change.
+5. Restore the module to its original enabled/disabled state.
+6. Open a module's configuration page.
 
 **Expected result**
 
-- The "Module manager" page is displayed.
-- Modules are listed with their name, category and status.
 - Search filters the module list.
 - A module can be enabled or disabled.
 - The module's enabled/disabled state is restored to its original value.

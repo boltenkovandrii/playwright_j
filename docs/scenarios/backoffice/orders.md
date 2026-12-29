@@ -1,8 +1,8 @@
-### BO-ORD-01 - Orders list structure and filtering
+### BO-ORD-01 - Orders list filtering and navigation
 
 **Purpose**
 
-Verify that the Orders list displays the predefined demo orders, supports filtering, and allows navigation to an order.
+Verify that the Orders list filters orders by ID and status, restores the unfiltered list, and opens an order from its row.
 
 **Preconditions**
 
@@ -13,21 +13,19 @@ Verify that the Orders list displays the predefined demo orders, supports filter
 **Scenario**
 
 1. Navigate to **Sell > Orders** using the back-office menu.
-2. Verify that the Orders page and the `Orders (XXX)` list are displayed.
-3. Inspect the rows for order IDs 1, 2 and 3 and record their displayed reference, customer, total and status.
-4. In the ID filter, enter `1` and apply the filter using the row's **Search** control.
-5. Verify that order 1 is displayed and orders 2 and 3 are not displayed.
-6. Clear the ID filter and apply the search.
-7. Use the status filter with the displayed status of order 2 and apply the search.
-8. Verify that the result only contains orders matching that status, including order 2.
-9. Clear the filters and apply the search again.
-10. Use the view icon in the row for order 3.
+2. Inspect the rows for order IDs 1, 2 and 3 and record their displayed reference, customer, total and status.
+3. In the ID filter, enter `1` and apply the filter using the row's **Search** control.
+4. Verify that order 1 is displayed and orders 2 and 3 are not displayed.
+5. Clear the ID filter and apply the search.
+6. Use the status filter with the displayed status of order 2 and apply the search.
+7. Verify that the result only contains orders matching that status, including order 2.
+8. Clear the filters and apply the search again.
+9. Use the view icon in the row for order 3.
+10. Verify that the order detail page for order 3 is displayed.
 
 **Expected result**
 
-- The Orders page displays the `Orders (XXX)` list and the **Add new order** control.
-- The order table exposes controls for ID, reference, new client, delivery, customer, total, payment, status and date filtering, together with a view action.
-- The rows for orders 1, 2 and 3 show their reference, customer, total and status.
+- The rows for orders 1, 2 and 3 show the reference, customer, total and status recorded in step 2.
 - Applying the ID filter for `1` narrows the list to order 1.
 - Applying the status filter for order 2 returns orders with that status.
 - Clearing the filters restores the unfiltered list.

@@ -25,6 +25,15 @@ permissions:
   - action: playwright_*
     resource: "*"
     effect: deny
+    
+  # Allow cleaning temporary investigation files.
+  - action: shell
+    resource: "Remove-Item .tmp/*"
+    effect: allow
+
+  - action: shell
+    resource: "Remove-Item .tmp"
+    effect: allow
 
   # Allow normal browser exploration and interaction.
   - action: playwright_browser_navigate

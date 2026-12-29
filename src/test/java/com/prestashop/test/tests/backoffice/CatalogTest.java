@@ -24,7 +24,6 @@ class CatalogTest extends BaseTest {
     @DisplayName("BO-CAT-01 - Products list structure and filtering.")
     void productsListStructureAndFiltering(Page page) {
         ProductListPage products = loginToBackoffice(page).openProducts();
-        products.checkStructure();
 
         products.filterByName("mug");
 

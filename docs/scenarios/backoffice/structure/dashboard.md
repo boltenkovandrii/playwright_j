@@ -1,4 +1,4 @@
-### BO-DASH-01 - Back office dashboard overview
+### BO-STRUCT-DASH-01 - Back office dashboard overview
 
 **Purpose**
 

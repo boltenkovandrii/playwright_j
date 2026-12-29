@@ -1,4 +1,4 @@
-package com.prestashop.test.tests.backoffice;
+package com.prestashop.test.tests.backoffice.structure;
 
 import com.microsoft.playwright.Page;
 import com.prestashop.test.base.BaseTest;
@@ -14,7 +14,7 @@ import static com.prestashop.test.helpers.BackofficeSession.loginToBackoffice;
 class DashboardTest extends BaseTest {
 
     @Test
-    @DisplayName("BO-DASH-01 - Back office dashboard overview.")
+    @DisplayName("BO-STRUCT-DASH-01 - Back office dashboard overview.")
     void dashboardOverview(Page page) {
         DashboardPage dashboard = loginToBackoffice(page);
 
