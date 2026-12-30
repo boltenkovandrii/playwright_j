@@ -6,11 +6,19 @@ import com.prestashop.test.components.BackofficeMenu;
 import com.prestashop.test.data.BackofficeModule;
 import com.prestashop.test.data.Texts;
 import com.prestashop.test.pages.BasePage;
-import com.prestashop.test.pages.backoffice.sell.CreditSlipsPage;
-import com.prestashop.test.pages.backoffice.sell.DeliverySlipsPage;
-import com.prestashop.test.pages.backoffice.sell.InvoicesPage;
-import com.prestashop.test.pages.backoffice.sell.OrdersPage;
-import com.prestashop.test.pages.backoffice.sell.ShoppingCartsPage;
+import com.prestashop.test.pages.backoffice.catalog.AttributesPage;
+import com.prestashop.test.pages.backoffice.catalog.BrandsPage;
+import com.prestashop.test.pages.backoffice.catalog.CategoriesPage;
+import com.prestashop.test.pages.backoffice.catalog.DiscountsPage;
+import com.prestashop.test.pages.backoffice.catalog.FilesPage;
+import com.prestashop.test.pages.backoffice.catalog.MonitoringPage;
+import com.prestashop.test.pages.backoffice.catalog.ProductListPage;
+import com.prestashop.test.pages.backoffice.catalog.StockPage;
+import com.prestashop.test.pages.backoffice.orders.CreditSlipsPage;
+import com.prestashop.test.pages.backoffice.orders.DeliverySlipsPage;
+import com.prestashop.test.pages.backoffice.orders.InvoicesPage;
+import com.prestashop.test.pages.backoffice.orders.OrdersPage;
+import com.prestashop.test.pages.backoffice.orders.ShoppingCartsPage;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static com.microsoft.playwright.options.AriaRole.ALERT;
@@ -40,6 +48,41 @@ public class BaseBackofficePage extends BasePage<BaseBackofficePage> {
     public ProductListPage openProducts() {
         menu.openProducts();
         return new ProductListPage(page, locale).verifyLoaded();
+    }
+
+    public CategoriesPage openCategories() {
+        menu.openCategories();
+        return new CategoriesPage(page, locale).verifyLoaded();
+    }
+
+    public MonitoringPage openMonitoring() {
+        menu.openMonitoring();
+        return new MonitoringPage(page, locale).verifyLoaded();
+    }
+
+    public AttributesPage openAttributesFeatures() {
+        menu.openAttributesFeatures();
+        return new AttributesPage(page, locale).verifyLoaded();
+    }
+
+    public BrandsPage openBrands() {
+        menu.openBrands();
+        return new BrandsPage(page, locale).verifyLoaded();
+    }
+
+    public FilesPage openFiles() {
+        menu.openFiles();
+        return new FilesPage(page, locale).verifyLoaded();
+    }
+
+    public DiscountsPage openDiscounts() {
+        menu.openDiscounts();
+        return new DiscountsPage(page, locale).verifyLoaded();
+    }
+
+    public StockPage openStock() {
+        menu.openStock();
+        return new StockPage(page, locale).verifyLoaded();
     }
 
     public OrdersPage openOrders() {

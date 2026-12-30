@@ -1,4 +1,4 @@
-package com.prestashop.test.pages.backoffice.sell;
+package com.prestashop.test.pages.backoffice.orders;
 
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;

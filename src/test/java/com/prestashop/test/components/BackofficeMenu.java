@@ -189,6 +189,51 @@ public class BackofficeMenu {
         openMenuItem(CATALOG_MENU, PRODUCTS_ITEM);
     }
 
+    public void openCategories() {
+        openMenuItem(CATALOG_MENU, CATEGORIES_ITEM);
+    }
+
+    public void openMonitoring() {
+        openMenuItem(CATALOG_MENU, MONITORING_ITEM);
+    }
+
+    public void openAttributesFeatures() {
+        openMenuItem(CATALOG_MENU, ATTRIBUTES_FEATURES_ITEM);
+    }
+
+    public void openBrands() {
+        openMenuItem(CATALOG_MENU, BRANDS_SUPPLIERS_ITEM);
+    }
+
+    public void openFiles() {
+        openMenuItem(CATALOG_MENU, FILES_ITEM);
+    }
+
+    public void openDiscounts() {
+        openMenuItem(CATALOG_MENU, DISCOUNTS_ITEM);
+    }
+
+    public void openStock() {
+        openMenuItem(CATALOG_MENU, STOCK_ITEM);
+    }
+
+    public void expandCatalogMenu() {
+        setSidebarMenuExpanded(true);
+        assertSidebarLink(CATALOG_MENU, "catalog");
+        expandMenuIfNeeded(CATALOG_MENU, PRODUCTS_ITEM);
+    }
+
+    public void checkCatalogSubmenu() {
+        assertSidebarLink(PRODUCTS_ITEM, "products");
+        assertSidebarLink(CATEGORIES_ITEM, "categories");
+        assertSidebarLink(MONITORING_ITEM, "monitoring");
+        assertSidebarLink(ATTRIBUTES_FEATURES_ITEM, "attributesFeatures");
+        assertSidebarLink(BRANDS_SUPPLIERS_ITEM, "brandsSuppliers");
+        assertSidebarLink(FILES_ITEM, "files");
+        assertSidebarLink(DISCOUNTS_ITEM, "discounts");
+        assertSidebarLink(STOCK_ITEM, "stock");
+    }
+
     public void openOrders() {
         openMenuItem(ORDERS_MENU, ORDERS_ITEM);
     }

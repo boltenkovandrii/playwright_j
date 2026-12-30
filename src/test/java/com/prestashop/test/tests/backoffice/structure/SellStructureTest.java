@@ -2,7 +2,7 @@ package com.prestashop.test.tests.backoffice.structure;
 
 import com.microsoft.playwright.Page;
 import com.prestashop.test.base.BaseTest;
-import com.prestashop.test.pages.backoffice.sell.OrdersPage;
+import com.prestashop.test.pages.backoffice.orders.OrdersPage;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 import static com.prestashop.test.helpers.BackofficeSession.loginToBackoffice;
 
 @Tag("regression")
-@DisplayName("PrestaShop back office - Orders structure")
+@DisplayName("PrestaShop back office - Sell structure")
 class SellStructureTest extends BaseTest {
 
     @Test
@@ -25,5 +25,35 @@ class SellStructureTest extends BaseTest {
                 .openCreditSlips().checkStructure()
                 .openDeliverySlips().checkStructure()
                 .openShoppingCarts().checkStructure();
+    }
+
+    @Test
+    @DisplayName("BO-STRUCT-CAT-01 - Sell > Catalog menu pages structure.")
+    void catalogMenuPagesStructure(Page page) {
+        loginToBackoffice(page)
+                .expandCatalogMenu()
+                .checkCatalogSubmenu()
+                .openProducts()
+                .checkStructure()
+                .openCategories()
+                .checkStructure()
+                .openMonitoring()
+                .checkStructure()
+                .openAttributesFeatures()
+                .checkStructure()
+                .openFeaturesTab()
+                .checkStructure()
+                .openBrands()
+                .checkStructure()
+                .openSuppliersTab()
+                .checkStructure()
+                .openFiles()
+                .checkStructure()
+                .openDiscounts()
+                .checkStructure()
+                .openStock()
+                .checkStructure()
+                .openMovementsTab()
+                .checkStructure();
     }
 }
