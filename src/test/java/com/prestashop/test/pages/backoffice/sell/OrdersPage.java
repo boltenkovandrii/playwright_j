@@ -1,4 +1,4 @@
-package com.prestashop.test.pages.backoffice;
+package com.prestashop.test.pages.backoffice.sell;
 
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
@@ -6,6 +6,8 @@ import com.microsoft.playwright.Response;
 import com.microsoft.playwright.options.SelectOption;
 import com.prestashop.test.base.AllureArtifacts;
 import com.prestashop.test.data.Texts;
+import com.prestashop.test.pages.backoffice.BaseBackofficePage;
+import com.prestashop.test.pages.backoffice.OrderDetailsPage;
 
 import java.util.List;
 
@@ -27,8 +29,22 @@ public class OrdersPage extends BaseBackofficePage {
     private final Locator searchButton;
     private final Locator resetButton;
     private final Locator addNewOrder;
+    private final Locator helpLink;
     private final Locator floatingAddButton;
-    private final Locator floatingMenuOverlay;
+    private final Locator conversionRateKpi;
+    private final Locator abandonedCartsKpi;
+    private final Locator averageOrderValueKpi;
+    private final Locator netProfitPerVisitKpi;
+    private final Locator settingsButton;
+    private final Locator bulkActionsButton;
+    private final Locator referenceFilter;
+    private final Locator newClientFilter;
+    private final Locator deliveryFilter;
+    private final Locator customerFilter;
+    private final Locator totalFilter;
+    private final Locator paymentFilter;
+    private final Locator dateFromFilter;
+    private final Locator dateToFilter;
 
     public OrdersPage(Page page, String locale) {
         super(page, locale);
@@ -36,12 +52,26 @@ public class OrdersPage extends BaseBackofficePage {
         ordersHeading = page.getByRole(HEADING, new Page.GetByRoleOptions().setName(compile(".*" + Texts.get(locale, "orders") + " \\(.*")).setLevel(3));
         table = page.getByTestId("order_grid_table");
         idFilter = page.locator("#order_id_order");
+        referenceFilter = page.locator("#order_reference");
+        newClientFilter = page.locator("#order_new");
+        deliveryFilter = page.locator("#order_country_name");
+        customerFilter = page.locator("#order_customer");
+        totalFilter = page.locator("#order_total_paid_tax_incl");
+        paymentFilter = page.locator("#order_payment");
         statusFilter = page.locator("#order_osname");
+        dateFromFilter = page.locator("#order_date_add_from");
+        dateToFilter = page.locator("#order_date_add_to");
         searchButton = table.getByRole(BUTTON, new Locator.GetByRoleOptions().setName(Texts.get(this.locale, "backofficeSearch")));
         resetButton = table.getByRole(BUTTON, new Locator.GetByRoleOptions().setName(Texts.get(this.locale, "reset")));
         addNewOrder = page.getByRole(LINK, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "addNewOrder")));
+        helpLink = page.getByRole(LINK, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "help")).setExact(true));
         floatingAddButton = page.locator("div.btn-floating button");
-        floatingMenuOverlay = page.locator("div.btn-floating-menu");
+        conversionRateKpi = page.getByText(Texts.get(this.locale, "conversionRate"), new Page.GetByTextOptions().setExact(true));
+        abandonedCartsKpi = page.getByText(Texts.get(this.locale, "abandonedCarts"), new Page.GetByTextOptions().setExact(true));
+        averageOrderValueKpi = page.getByText(Texts.get(this.locale, "averageOrderValue"), new Page.GetByTextOptions().setExact(true));
+        netProfitPerVisitKpi = page.getByText(Texts.get(this.locale, "netProfitPerVisit"), new Page.GetByTextOptions().setExact(true));
+        settingsButton = page.getByRole(BUTTON, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "settings")));
+        bulkActionsButton = page.getByRole(BUTTON, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "bulkActions")));
     }
 
     @Override
@@ -56,23 +86,62 @@ public class OrdersPage extends BaseBackofficePage {
     public OrdersPage checkStructure() {
         AllureArtifacts.screenshot(page, "Checking orders list structure");
         assertThat(heading).isVisible();
-        if (page.viewportSize() == null || page.viewportSize().width >= BOOTSTRAP_MD) {
-            assertThat(addNewOrder).isVisible();
+        verifyPageActions();
+        verifyKpi(conversionRateKpi, "conversionRate");
+        verifyKpi(abandonedCartsKpi, "abandonedCarts");
+        verifyKpi(averageOrderValueKpi, "averageOrderValue");
+        verifyKpi(netProfitPerVisitKpi, "netProfitPerVisit");
+        assertThat(ordersHeading).isVisible();
+        assertThat(settingsButton).isVisible();
+        assertThat(table).isVisible();
+        assertThat(bulkActionsButton).isVisible();
+        assertThat(bulkActionsButton).isDisabled();
+        verifyColumn("id");
+        verifyColumn("reference");
+        verifyColumn("newClient");
+        verifyColumn("delivery");
+        verifyColumn("customer");
+        verifyColumn("total");
+        verifyColumn("payment");
+        verifyColumn("status");
+        verifyColumn("date");
+        verifyColumn("actions");
+        assertThat(idFilter).isVisible();
+        assertThat(referenceFilter).isVisible();
+        assertThat(newClientFilter).isVisible();
+        assertThat(deliveryFilter).isVisible();
+        assertThat(customerFilter).isVisible();
+        assertThat(totalFilter).isVisible();
+        assertThat(paymentFilter).isVisible();
+        assertThat(statusFilter).isVisible();
+        assertThat(dateFromFilter).isVisible();
+        assertThat(dateToFilter).isVisible();
+        assertThat(searchButton).isVisible();
+        assertThat(resetButton).isVisible();
+        return this;
+    }
+
+    private void verifyPageActions() {
+        if (addNewOrder.isVisible()) {
+            assertThat(helpLink).isVisible();
         } else {
-            AllureArtifacts.screenshot(page, "Opening floating add menu for Add new order");
+            AllureArtifacts.screenshot(page, "Opening floating Orders actions");
             floatingAddButton.click();
-            floatingMenuOverlay.hover();
             assertThat(addNewOrder).isVisible();
-            AllureArtifacts.screenshot(page, "Closing floating add menu for Add new order");
+            assertThat(helpLink).isVisible();
+            AllureArtifacts.screenshot(page, "Closing floating Orders actions");
             floatingAddButton.click();
         }
-        assertThat(ordersHeading).isVisible();
-        assertThat(table).containsText(Texts.get(locale, "id"));
-        assertThat(table).containsText(Texts.get(locale, "reference"));
-        assertThat(table).containsText(Texts.get(locale, "customer"));
-        assertThat(table).containsText(Texts.get(locale, "total"));
-        assertThat(table).containsText(Texts.get(locale, "status"));
-        return this;
+    }
+
+    private void verifyKpi(Locator kpi, String textKey) {
+        assertThat(kpi).isVisible();
+        assertThat(kpi).containsText(Texts.get(locale, textKey));
+    }
+
+    private void verifyColumn(String textKey) {
+        assertThat(table.getByRole(COLUMNHEADER,
+                new Locator.GetByRoleOptions().setName(Texts.get(locale, textKey)).setExact(true))).isVisible();
     }
 
     public OrderSummary readOrderById(String id) {

@@ -52,7 +52,7 @@ None. Viewport-specific expectations are listed in the Viewport differences sect
     - KPI block is displayed: Conversion Rate, Abandoned Carts, Average Order Value, Net Profit per Visitor.
     - `Shopping Carts (XXX)` list and its table are displayed, with columns ID, Order ID, Customer, Total, Carrier, Date and Online.
     - Filter row is displayed with a **Search** control.
-    - Each row exposes a **View** action and a selection checkbox.
+     - Each row exposes a **View** action; abandoned cart rows also expose a selection checkbox.
 
 **Expected result**
 
@@ -432,4 +432,3 @@ None. Viewport-specific action placement is listed in the Viewport differences s
 - State change: none.
 - Cleanup: none required.
 - Parallel execution: read-only.
-

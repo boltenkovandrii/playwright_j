@@ -193,6 +193,36 @@ public class BackofficeMenu {
         openMenuItem(ORDERS_MENU, ORDERS_ITEM);
     }
 
+    public void openInvoices() {
+        openMenuItem(ORDERS_MENU, INVOICES_ITEM);
+    }
+
+    public void openCreditSlips() {
+        openMenuItem(ORDERS_MENU, CREDIT_SLIPS_ITEM);
+    }
+
+    public void openDeliverySlips() {
+        openMenuItem(ORDERS_MENU, DELIVERY_SLIPS_ITEM);
+    }
+
+    public void openShoppingCarts() {
+        openMenuItem(ORDERS_MENU, SHOPPING_CARTS_ITEM);
+    }
+
+    public void expandOrdersMenu() {
+        setSidebarMenuExpanded(true);
+        assertSidebarLink(ORDERS_MENU, "orders");
+        expandMenuIfNeeded(ORDERS_MENU, ORDERS_ITEM);
+    }
+
+    public void checkOrdersSubmenu() {
+        assertSidebarLink(ORDERS_ITEM, "orders");
+        assertSidebarLink(INVOICES_ITEM, "invoices");
+        assertSidebarLink(CREDIT_SLIPS_ITEM, "creditSlips");
+        assertSidebarLink(DELIVERY_SLIPS_ITEM, "deliverySlips");
+        assertSidebarLink(SHOPPING_CARTS_ITEM, "shoppingCarts");
+    }
+
     public void openShopPreferences() {
         openMenuItem(SHOP_PARAMETERS_MENU, GENERAL_ITEM);
     }

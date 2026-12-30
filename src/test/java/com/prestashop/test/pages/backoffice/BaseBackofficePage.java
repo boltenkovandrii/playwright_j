@@ -6,6 +6,11 @@ import com.prestashop.test.components.BackofficeMenu;
 import com.prestashop.test.data.BackofficeModule;
 import com.prestashop.test.data.Texts;
 import com.prestashop.test.pages.BasePage;
+import com.prestashop.test.pages.backoffice.sell.CreditSlipsPage;
+import com.prestashop.test.pages.backoffice.sell.DeliverySlipsPage;
+import com.prestashop.test.pages.backoffice.sell.InvoicesPage;
+import com.prestashop.test.pages.backoffice.sell.OrdersPage;
+import com.prestashop.test.pages.backoffice.sell.ShoppingCartsPage;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static com.microsoft.playwright.options.AriaRole.ALERT;
@@ -40,6 +45,26 @@ public class BaseBackofficePage extends BasePage<BaseBackofficePage> {
     public OrdersPage openOrders() {
         menu.openOrders();
         return new OrdersPage(page, locale).verifyLoaded();
+    }
+
+    public InvoicesPage openInvoices() {
+        menu.openInvoices();
+        return new InvoicesPage(page, locale).verifyLoaded();
+    }
+
+    public CreditSlipsPage openCreditSlips() {
+        menu.openCreditSlips();
+        return new CreditSlipsPage(page, locale).verifyLoaded();
+    }
+
+    public DeliverySlipsPage openDeliverySlips() {
+        menu.openDeliverySlips();
+        return new DeliverySlipsPage(page, locale).verifyLoaded();
+    }
+
+    public ShoppingCartsPage openShoppingCarts() {
+        menu.openShoppingCarts();
+        return new ShoppingCartsPage(page, locale).verifyLoaded();
     }
 
     public ShopPreferencesPage openShopPreferences() {
