@@ -37,8 +37,10 @@ public class MonitoringPage extends BaseBackofficePage {
         learnMoreLink = focusOnCatalogBlock.getByRole(LINK, new Locator.GetByRoleOptions().setName(Texts.get(this.locale, "learnMore")).setExact(true));
         closeControl = focusOnCatalogBlock.getByText(Texts.get(this.locale, "close"));
         emptyCategoriesHeading = page.getByRole(HEADING, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "listEmptyCategories")));
-        combinationsWithoutQuantityHeading = page.getByRole(HEADING, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "listCombinationsWithoutQuantity")));
-        productsWithoutCombinationsHeading = page.getByRole(HEADING, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "listWithoutCombinationsOrQuantity")));
+        combinationsWithoutQuantityHeading = page.getByRole(HEADING,
+                new Page.GetByRoleOptions().setName(Texts.get(this.locale, "listCombinationsWithoutQuantity")));
+        productsWithoutCombinationsHeading = page.getByRole(HEADING,
+                new Page.GetByRoleOptions().setName(Texts.get(this.locale, "listWithoutCombinationsOrQuantity")));
         disabledProductsHeading = page.getByRole(HEADING, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "listDisabledProducts")));
         emptyCategoriesGrid = gridFor(emptyCategoriesHeading);
         combinationsWithoutQuantityGrid = gridFor(combinationsWithoutQuantityHeading);
