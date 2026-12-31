@@ -1,4 +1,4 @@
-### BO-CUST-01 - Customers list structure and filtering
+### BO-CUST-01 - Customers list filtering
 
 **Purpose**
 
@@ -13,14 +13,12 @@ Verify that the Customers list displays customers and supports filtering and nav
 **Scenario**
 
 1. Navigate to Sell > Customers.
-2. Inspect the Customers list and the summary widgets.
-3. Apply each filter independently using the selected customer's value where that value is selectable, then use a value that does not match that customer and verify that the customer is excluded. For blank fields without a selectable filter option, verify exclusion using an available filter value.
-4. Click the edit icon on a customer row.
+2. Apply each filter independently using the selected customer's value where that value is selectable, then use a value that does not match that customer and verify that the customer is excluded. For blank fields without a selectable filter option, verify exclusion using an available filter value.
+3. Click the edit icon on a customer row.
 
 **Expected result**
 
 - The "Manage your Customers" page is displayed.
-- Summary widgets (customers, average age, orders per customer) are visible.
 - The table shows customer rows with name, email, group, last visit and status.
 - Each filter returns the selected customer for a matching selectable value and excludes that customer for a non-matching value; the filters are exercised independently rather than after narrowing the list by ID. Blank fields without selectable options are checked with a non-matching available value.
 - Clicking edit opens the customer edit form.

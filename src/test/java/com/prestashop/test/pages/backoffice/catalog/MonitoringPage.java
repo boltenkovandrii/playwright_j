@@ -27,6 +27,7 @@ public class MonitoringPage extends BaseBackofficePage {
     private final Locator combinationsWithoutQuantityGrid;
     private final Locator productsWithoutCombinationsGrid;
     private final Locator disabledProductsGrid;
+    private final Locator disabledProductsEmptyState;
     private final Locator disabledProductsBulkActions;
 
     public MonitoringPage(Page page, String locale) {
@@ -46,6 +47,7 @@ public class MonitoringPage extends BaseBackofficePage {
         combinationsWithoutQuantityGrid = gridFor(combinationsWithoutQuantityHeading);
         productsWithoutCombinationsGrid = gridFor(productsWithoutCombinationsHeading);
         disabledProductsGrid = gridFor(disabledProductsHeading);
+        disabledProductsEmptyState = disabledProductsGrid.getByText(Texts.get(this.locale, "noRecordsFound"), new Locator.GetByTextOptions().setExact(true));
         disabledProductsBulkActions = disabledProductsGrid.getByRole(BUTTON, new Locator.GetByRoleOptions().setName(Texts.get(this.locale, "bulkActions")));
     }
 
@@ -67,7 +69,11 @@ public class MonitoringPage extends BaseBackofficePage {
         checkList(combinationsWithoutQuantityHeading, combinationsWithoutQuantityGrid);
         checkList(productsWithoutCombinationsHeading, productsWithoutCombinationsGrid);
         checkList(disabledProductsHeading, disabledProductsGrid);
-        assertThat(disabledProductsBulkActions).isVisible();
+        if (disabledProductsEmptyState.count() > 0) {
+            assertThat(disabledProductsEmptyState).isVisible();
+        } else {
+            assertThat(disabledProductsBulkActions).isVisible();
+        }
         return this;
     }
 
@@ -80,8 +86,10 @@ public class MonitoringPage extends BaseBackofficePage {
         assertThat(grid.getByRole(BUTTON, new Locator.GetByRoleOptions().setName(Texts.get(locale, "settings")))).isVisible();
         Locator table = grid.getByRole(TABLE);
         Locator emptyState = grid.getByText(Texts.get(locale, "noRecordsFound"), new Locator.GetByTextOptions().setExact(true));
-        if (!table.isVisible()) {
+        if (emptyState.count() > 0) {
             assertThat(emptyState).isVisible();
+        } else {
+            assertThat(table).isVisible();
         }
     }
 }

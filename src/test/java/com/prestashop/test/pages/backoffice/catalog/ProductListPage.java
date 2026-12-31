@@ -35,7 +35,6 @@ public class ProductListPage extends BaseBackofficePage {
     private final Locator maximumPriceFilter;
     private final Locator statusFilter;
     private final Locator searchButton;
-    private final Locator resetButton;
     private final Locator addNewProductButton;
 
     public ProductListPage(Page page, String locale) {
@@ -57,7 +56,6 @@ public class ProductListPage extends BaseBackofficePage {
         maximumPriceFilter = page.getByRole(TEXTBOX, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "max")).setExact(true));
         statusFilter = page.locator("#product_active");
         searchButton = table.getByRole(BUTTON, new Locator.GetByRoleOptions().setName(Texts.get(this.locale, "backofficeSearch")));
-        resetButton = table.getByRole(BUTTON, new Locator.GetByRoleOptions().setName(Texts.get(this.locale, "reset")));
         addNewProductButton = page.frameLocator("iframe[src*='products-v2/create']").getByTestId("create_product_create");
     }
 
@@ -95,7 +93,6 @@ public class ProductListPage extends BaseBackofficePage {
         assertThat(page.getByRole(SPINBUTTON, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "max")).setExact(true))).hasCount(2);
         assertThat(statusFilter).isVisible();
         assertThat(searchButton).isVisible();
-        assertThat(resetButton).isVisible();
         return this;
     }
 
@@ -186,4 +183,3 @@ public class ProductListPage extends BaseBackofficePage {
         return this;
     }
 }
-

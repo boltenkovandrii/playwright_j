@@ -148,9 +148,10 @@ public class CustomersPage extends BaseBackofficePage {
         assertThat(registrationFromFilter).isVisible();
         assertThat(registrationToFilter).isVisible();
         assertThat(searchButton).isVisible();
-        assertThat(paginationBlock).isVisible();
-        assertThat(itemsPerPageControl).isVisible();
-        assertThat(itemsPerPageLabel).containsText(Texts.get(locale, "itemsPerPage"));
+        if (paginationBlock.isVisible()) {
+            assertThat(itemsPerPageControl).isVisible();
+            assertThat(itemsPerPageLabel).containsText(Texts.get(locale, "itemsPerPage"));
+        }
         return this;
     }
 

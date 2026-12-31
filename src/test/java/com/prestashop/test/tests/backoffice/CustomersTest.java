@@ -26,12 +26,10 @@ class CustomersTest extends BaseTest {
     private static final String INVALID_EMAIL = "not-an-email";
 
     @Test
-    @DisplayName("BO-CUST-01 - Customers list structure and filtering.")
-    void customersListStructureAndFiltering(Page page) {
+    @DisplayName("BO-CUST-01 - Customers list filtering.")
+    void customersListFiltering(Page page) {
         CustomersPage customers = loginToBackoffice(page).openCustomers().resetFilters();
         try {
-            customers.checkStructure();
-
             // Customers 1 and 2 are stable demo records. Reading them through the ID
             // filter also proves that the test does not depend on the current page.
             CustomersPage.CustomerSummary anonymous = customers.readCustomerById("1");
@@ -89,8 +87,6 @@ class CustomersTest extends BaseTest {
 
         CustomersPage customers = loginToBackoffice(page).openCustomers().resetFilters();
         try {
-            customers.checkStructure();
-
             customers = customers
                     .openNewCustomer()
                     .submitEmptyExpectingBlocked()

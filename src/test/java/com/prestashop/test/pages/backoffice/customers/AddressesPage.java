@@ -70,8 +70,9 @@ public class AddressesPage extends BaseBackofficePage {
         verifyColumn("country");
         verifyColumn("actions");
         assertThat(searchButton).isVisible();
-        assertThat(paginationBlock).isVisible();
-        assertThat(itemsPerPageControl).isVisible();
+        if (paginationBlock.isVisible()) {
+            assertThat(itemsPerPageControl).isVisible();
+        }
         return this;
     }
 

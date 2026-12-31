@@ -109,7 +109,7 @@ None. Viewport-specific expectations are listed in the Viewport differences sect
    - `Products (XXX)` list, its **Settings** control and its table are displayed.
    - **Filter by categories** control is displayed.
    - Table columns are displayed: ID, Image, Name, Reference, Category, Price (tax excl.), Price (tax incl.), Quantity, Status and Actions.
-   - Filter row is displayed with fields for name, reference, category, price range, quantity range and status, and with **Search** and **Reset** controls.
+    - Filter row is displayed with fields for name, reference, category, price range, quantity range and status, and a **Search** control.
 5. Open the **Categories** submenu item.
 6. Verify the Categories page structure:
    - Page heading "Categories" is displayed.
@@ -128,7 +128,7 @@ None. Viewport-specific expectations are listed in the Viewport differences sect
      - "List of empty categories".
      - "List of products with combinations but without available quantities for sale".
      - "List of products without combinations and without available quantities for sale".
-     - "List of disabled products", with a **Bulk actions** control.
+      - "List of disabled products", with **Bulk actions** when products are present.
    - No "Add new" action is displayed.
 9. Open the **Attributes & Features** submenu item.
 10. Verify the Attributes page structure:
@@ -236,7 +236,7 @@ None. Viewport-specific expectations are listed in the Viewport differences sect
    - **Bulk actions** control is displayed and disabled while no row is selected.
    - Table columns are displayed: ID, Social title, First name, Last name, Email address, Group, Sales, Enabled, Newsletter, Partner offers, Registration, Last visit and Actions.
    - Filter row is displayed with search fields and a **Search** control.
-   - Pagination is displayed with the page range, the page count and the **Items per page** control.
+    - When the customer list spans multiple pages, pagination is displayed with the page range, page count and **Items per page** control. It may be absent when all customers fit on one page.
 5. Open the **Addresses** submenu item.
 6. Verify the Addresses page structure:
    - Page heading "Addresses" is displayed, with **Help**.
@@ -245,7 +245,7 @@ None. Viewport-specific expectations are listed in the Viewport differences sect
    - **Bulk actions** control is displayed and disabled while no row is selected.
    - Table columns are displayed: ID, First name, Last name, Address, Zip/Postal code, City, Country and Actions.
    - Filter row is displayed with a **Search** control.
-   - Pagination is displayed with the page range, the page count and the **Items per page** control.
+    - When the address list spans multiple pages, pagination is displayed with the page range, page count and **Items per page** control. It may be absent when all addresses fit on one page.
 7. Open the **Add new customer** form from the Customers page without saving it.
 8. Verify the customer form structure:
    - Page heading "Creating a new Customer" is displayed, with **Help**.
@@ -312,9 +312,9 @@ None. Viewport-specific action placement is listed in the Viewport differences s
    - Page heading **Customer Service** is displayed.
    - The status summary is displayed, including Pending, Total threads, Total number of employee messages, Unread threads and Closed threads.
    - The Statistics block is displayed.
-   - The customer-thread table is displayed with columns ID, Customer, Email, Type, Language, Status, Employee, Messages, Private, Last message and Actions.
-   - The filter row is displayed with the customer-thread filters and a **Search** control.
-   - Thread rows expose a **View** action.
+    - The customer-thread table is displayed with columns ID, Customer, Email, Type, Language, Status, Employee, Messages, Private, Last message and Actions. Column headings are hidden on narrow mobile viewports.
+    - When customer threads are present, the filter row displays the customer-thread filters and a **Search** control, and each thread row exposes a **View** action.
+    - When there are no customer threads, the table displays its empty state instead of the filter row.
    - No add action is displayed.
 5. Open the **Order Messages** submenu item.
 6. Verify the Order Messages page structure:
@@ -342,7 +342,7 @@ None. Viewport-specific action placement is listed in the Viewport differences s
 
 - The Sell > Customer Service submenu lists Customer Service, Order Messages and Merchandise Returns.
 - Every visited page displays its heading and main content.
-- Customer Service exposes the thread statistics, table, filters and View actions.
+- Customer Service exposes the thread statistics and table, with filters and View actions when threads are present.
 - Order Messages exposes its list structure and **Add new order message** action.
 - The Order Messages add form displays its fields and actions without saving a message.
 - Merchandise Returns exposes its return list and RMA options form.

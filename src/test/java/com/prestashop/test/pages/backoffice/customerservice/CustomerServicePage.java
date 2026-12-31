@@ -4,6 +4,7 @@ import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.prestashop.test.base.AllureArtifacts;
 import com.prestashop.test.data.Texts;
+import com.prestashop.test.pages.BasePage;
 import com.prestashop.test.pages.backoffice.BaseBackofficePage;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
@@ -32,6 +33,7 @@ public class CustomerServicePage extends BaseBackofficePage {
     private final Locator statistics;
     private final Locator contacts;
     private final Locator threadTable;
+    private final Locator threadEmptyState;
     private final Locator threadSearchButton;
     private final Locator threadFilterRow;
     private final Locator addAction;
@@ -53,6 +55,7 @@ public class CustomerServicePage extends BaseBackofficePage {
         statistics = page.getByText(Texts.get(this.locale, "customerServiceStatistics"), new Page.GetByTextOptions().setExact(true));
         contacts = page.getByTestId("CustomerThreadContacts");
         threadTable = page.getByTestId("table-customer_thread");
+        threadEmptyState = threadTable.locator("tbody td[colspan]");
         threadSearchButton = threadTable.getByRole(BUTTON, new Locator.GetByRoleOptions().setName(Texts.get(this.locale, "backofficeSearch")));
         threadFilterRow = threadTable.locator("thead tr").filter(new Locator.FilterOptions().setHasText(Texts.get(this.locale, "backofficeSearch")));
         addAction = page.getByRole(LINK, new Page.GetByRoleOptions().setName(compile("^add(?:\\s.*)?$", CASE_INSENSITIVE)));
@@ -93,20 +96,26 @@ public class CustomerServicePage extends BaseBackofficePage {
     }
 
     private void verifyThreadTableStructure() {
-        verifyThreadColumn("id");
-        verifyThreadColumn("customer");
-        verifyThreadColumn("email");
-        verifyThreadColumn("type");
-        verifyThreadColumn("threadLanguage");
-        verifyThreadColumn("status");
-        verifyThreadColumn("employee");
-        verifyThreadColumn("messages");
-        verifyThreadColumn("threadPrivate");
-        verifyThreadColumn("lastMessage");
-        assertThat(threadFilterRow).isVisible();
-        assertThat(threadSearchButton).isVisible();
-        for (Locator row : threadTable.locator("tbody tr").all()) {
-            assertThat(row.getByRole(LINK, new Locator.GetByRoleOptions().setName(Texts.get(locale, "view")))).isVisible();
+        if (page.viewportSize() == null || page.viewportSize().width >= BasePage.BOOTSTRAP_MD) {
+            verifyThreadColumn("id");
+            verifyThreadColumn("customer");
+            verifyThreadColumn("email");
+            verifyThreadColumn("type");
+            verifyThreadColumn("threadLanguage");
+            verifyThreadColumn("status");
+            verifyThreadColumn("employee");
+            verifyThreadColumn("messages");
+            verifyThreadColumn("threadPrivate");
+            verifyThreadColumn("lastMessage");
+        }
+        if (threadEmptyState.count() > 0) {
+            assertThat(threadEmptyState).isVisible();
+        } else {
+            assertThat(threadFilterRow).isVisible();
+            assertThat(threadSearchButton).isVisible();
+            for (Locator row : threadTable.locator("tbody tr").all()) {
+                assertThat(row.getByRole(LINK, new Locator.GetByRoleOptions().setName(Texts.get(locale, "view")))).isVisible();
+            }
         }
         assertThat(addAction).hasCount(0);
     }
