@@ -109,6 +109,16 @@ public class DashboardPage extends BaseBackofficePage {
         return this;
     }
 
+    public DashboardPage expandCustomerServiceMenu() {
+        menu.expandCustomerServiceMenu();
+        return this;
+    }
+
+    public DashboardPage checkCustomerServiceSubmenu() {
+        menu.checkCustomerServiceSubmenu();
+        return this;
+    }
+
     public DashboardPage openStorefrontInNewContext() {
         AllureArtifacts.screenshot(page, "Opening storefront from back office header");
         try (Page storefront = page.waitForPopup(() -> viewStoreLink.click())) {

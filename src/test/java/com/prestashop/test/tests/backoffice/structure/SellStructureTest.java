@@ -75,4 +75,21 @@ class SellStructureTest extends BaseTest {
                 .openNewAddress()
                 .checkStructure();
     }
+
+    @Test
+    @DisplayName("BO-STRUCT-CS-01 - Sell > Customer Service menu pages structure.")
+    void customerServicePageOpensFromSubmenu(Page page) {
+        loginToBackoffice(page)
+                .expandCustomerServiceMenu()
+                .checkCustomerServiceSubmenu()
+                .openCustomerService()
+                .checkStructure()
+                .openOrderMessages()
+                .checkStructure()
+                .openMerchandiseReturns()
+                .checkStructure()
+                .openOrderMessages()
+                .openNewOrderMessage()
+                .checkStructure();
+    }
 }

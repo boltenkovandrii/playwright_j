@@ -7,9 +7,11 @@ import com.prestashop.test.data.Texts;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static com.microsoft.playwright.options.AriaRole.BUTTON;
+import static com.microsoft.playwright.options.AriaRole.COLUMNHEADER;
 import static com.microsoft.playwright.options.AriaRole.HEADING;
 import static com.microsoft.playwright.options.AriaRole.LINK;
 import static com.microsoft.playwright.options.AriaRole.ROW;
+import static java.util.regex.Pattern.CASE_INSENSITIVE;
 import static java.util.regex.Pattern.compile;
 
 public class CustomerServicePage extends BaseBackofficePage {
@@ -21,8 +23,17 @@ public class CustomerServicePage extends BaseBackofficePage {
 
     private final String locale;
     private final Locator heading;
+    private final Locator pendingSummary;
+    private final Locator totalThreadsSummary;
+    private final Locator employeeMessagesSummary;
+    private final Locator unreadThreadsSummary;
+    private final Locator closedThreadsSummary;
+    private final Locator statistics;
     private final Locator contacts;
     private final Locator threadTable;
+    private final Locator threadSearchButton;
+    private final Locator threadFilterRow;
+    private final Locator addAction;
     private final Locator contactFieldset;
     private final Locator serviceFieldset;
     private final Locator defaultMessage;
@@ -33,8 +44,17 @@ public class CustomerServicePage extends BaseBackofficePage {
         super(page, locale);
         this.locale = locale == null ? "en" : locale;
         heading = page.getByRole(HEADING, new Page.GetByRoleOptions().setName(Texts.get(this.locale, CUSTOMER_SERVICE)).setLevel(1));
+        pendingSummary = page.getByText(Texts.get(this.locale, "customerServicePending"));
+        totalThreadsSummary = page.getByText(Texts.get(this.locale, "customerServiceTotalThreads"));
+        employeeMessagesSummary = page.getByText(Texts.get(this.locale, "customerServiceEmployeeMessages"));
+        unreadThreadsSummary = page.getByText(Texts.get(this.locale, "customerServiceUnreadThreads"));
+        closedThreadsSummary = page.getByText(Texts.get(this.locale, "customerServiceClosedThreads"));
+        statistics = page.getByText(Texts.get(this.locale, "customerServiceStatistics"), new Page.GetByTextOptions().setExact(true));
         contacts = page.getByTestId("CustomerThreadContacts");
         threadTable = page.getByTestId("table-customer_thread");
+        threadSearchButton = threadTable.getByRole(BUTTON, new Locator.GetByRoleOptions().setName(Texts.get(this.locale, "backofficeSearch")));
+        threadFilterRow = threadTable.locator("thead tr").filter(new Locator.FilterOptions().setHasText(Texts.get(this.locale, "backofficeSearch")));
+        addAction = page.getByRole(LINK, new Page.GetByRoleOptions().setName(compile("^add(?:\\s.*)?$", CASE_INSENSITIVE)));
         contactFieldset = page.getByTestId("customer_thread_fieldset_contact");
         serviceFieldset = page.getByTestId("customer_thread_fieldset_general");
         defaultMessage = contactFieldset.locator("textarea:visible");
@@ -52,15 +72,47 @@ public class CustomerServicePage extends BaseBackofficePage {
 
     public CustomerServicePage checkStructure() {
         AllureArtifacts.screenshot(page, "Checking customer service page structure");
+        assertThat(heading).isVisible();
+        assertThat(pendingSummary).isVisible();
+        assertThat(totalThreadsSummary).isVisible();
+        assertThat(employeeMessagesSummary).isVisible();
+        assertThat(unreadThreadsSummary).isVisible();
+        assertThat(closedThreadsSummary).isVisible();
+        assertThat(statistics).isVisible();
         assertThat(contacts).isVisible();
         assertThat(group(WEBMASTER)).isVisible();
         assertThat(group(Texts.get(locale, CUSTOMER_SERVICE))).isVisible();
         assertThat(threadTable).isVisible();
+        verifyThreadTableStructure();
         assertThat(contactFieldset).isVisible();
         assertThat(serviceFieldset).isVisible();
         assertThat(defaultMessage).isVisible();
         assertThat(imapPort).isVisible();
         return this;
+    }
+
+    private void verifyThreadTableStructure() {
+        verifyThreadColumn("id");
+        verifyThreadColumn("customer");
+        verifyThreadColumn("email");
+        verifyThreadColumn("type");
+        verifyThreadColumn("threadLanguage");
+        verifyThreadColumn("status");
+        verifyThreadColumn("employee");
+        verifyThreadColumn("messages");
+        verifyThreadColumn("threadPrivate");
+        verifyThreadColumn("lastMessage");
+        assertThat(threadFilterRow).isVisible();
+        assertThat(threadSearchButton).isVisible();
+        for (Locator row : threadTable.locator("tbody tr").all()) {
+            assertThat(row.getByRole(LINK, new Locator.GetByRoleOptions().setName(Texts.get(locale, "view")))).isVisible();
+        }
+        assertThat(addAction).hasCount(0);
+    }
+
+    private void verifyThreadColumn(String textKey) {
+        assertThat(threadTable.getByRole(COLUMNHEADER, new Locator.GetByRoleOptions()
+                .setName(compile("^" + Texts.get(locale, textKey) + ".*")))).isVisible();
     }
 
     public CustomerServicePage verifyNoNewMessages(String groupName) {

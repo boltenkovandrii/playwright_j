@@ -137,6 +137,11 @@ public class BaseBackofficePage extends BasePage<BaseBackofficePage> {
         return new OrderMessagesPage(page, locale).verifyLoaded();
     }
 
+    public MerchandiseReturnsPage openMerchandiseReturns() {
+        menu.openMerchandiseReturns();
+        return new MerchandiseReturnsPage(page, locale).verifyLoaded();
+    }
+
     public AdvancedParametersInformationPage openAdvancedInformation() {
         menu.openAdvancedInformation();
         return new AdvancedParametersInformationPage(page, locale).verifyLoaded();

@@ -353,6 +353,7 @@ None. Viewport-specific action placement is listed in the Viewport differences s
 | Element | Desktop (1280px) | Tablet (768px) | Mobile (375px) |
 |---|---|---|---|
 | Order Messages page actions | **Add new order message** and **Help** in the header | **Add new order message** and **Help** in the header | Floating **add** menu contains **Add new order message** and **Help** |
+| Merchandise Returns table headers | Visible | Visible | Hidden; the table and empty state remain visible |
 | Customer Service sidebar | Sidebar | Sidebar | Drawer opened with the **menu** control |
 
 **Notes**

@@ -279,6 +279,18 @@ public class BackofficeMenu {
         assertSidebarLink(ADDRESSES_ITEM, "addresses");
     }
 
+    public void expandCustomerServiceMenu() {
+        setSidebarMenuExpanded(true);
+        assertSidebarLink(CUSTOMER_SERVICE_MENU, "customerService");
+        expandMenuIfNeeded(CUSTOMER_SERVICE_MENU, CUSTOMER_SERVICE_ITEM);
+    }
+
+    public void checkCustomerServiceSubmenu() {
+        assertSidebarLink(CUSTOMER_SERVICE_ITEM, "customerService");
+        assertSidebarLink(ORDER_MESSAGES_ITEM, "orderMessages");
+        assertSidebarLink(MERCHANDISE_RETURNS_ITEM, "merchandiseReturns");
+    }
+
     public void openShopPreferences() {
         openMenuItem(SHOP_PARAMETERS_MENU, GENERAL_ITEM);
     }
@@ -313,6 +325,10 @@ public class BackofficeMenu {
 
     public void openOrderMessages() {
         openMenuItem(CUSTOMER_SERVICE_MENU, ORDER_MESSAGES_ITEM);
+    }
+
+    public void openMerchandiseReturns() {
+        openMenuItem(CUSTOMER_SERVICE_MENU, MERCHANDISE_RETURNS_ITEM);
     }
 
     public void openAdvancedInformation() {
