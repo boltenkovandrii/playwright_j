@@ -28,6 +28,7 @@ is not supported by this Playwright-only project.
 - Tests: `src/test/java/com/prestashop/test/tests`
 - Page Objects: `src/test/java/com/prestashop/test/pages`
 - Reusable UI components: `src/test/java/com/prestashop/test/components`
+- Shared helpers: `src/test/java/com/prestashop/test/helpers`
 - Test data: `src/test/java/com/prestashop/test/data`
 - Base and shared test configuration: `src/test/java/com/prestashop/test/base`
 - Playwright profiles and diagnostics: `src/test/java/com/prestashop/test/runner`

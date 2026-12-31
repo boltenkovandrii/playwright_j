@@ -72,7 +72,7 @@ permissions:
 
   # Allow staging files under src/test, with or without quotes.
   # NOTE: it still could lead to unexpected staging with the commands like: 'git add src/test/* other-file'
-  # It is considered acceptable for the current workflow - see architecture-decision.md for details.
+  # It is considered acceptable for the current workflow - see docs/architecture-decisions.md for details.
   - action: shell
     resource: 'git add "src/test/*'
     effect: allow
