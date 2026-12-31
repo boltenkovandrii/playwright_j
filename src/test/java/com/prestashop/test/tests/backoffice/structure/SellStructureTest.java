@@ -86,10 +86,9 @@ class SellStructureTest extends BaseTest {
                 .checkStructure()
                 .openOrderMessages()
                 .checkStructure()
-                .openMerchandiseReturns()
-                .checkStructure()
-                .openOrderMessages()
                 .openNewOrderMessage()
+                .checkStructure()
+                .openMerchandiseReturns()
                 .checkStructure();
     }
 }

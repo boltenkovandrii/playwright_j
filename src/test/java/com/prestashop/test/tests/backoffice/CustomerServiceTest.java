@@ -2,8 +2,8 @@ package com.prestashop.test.tests.backoffice;
 
 import com.microsoft.playwright.Page;
 import com.prestashop.test.base.BaseTest;
-import com.prestashop.test.pages.backoffice.CustomerServicePage;
-import com.prestashop.test.pages.backoffice.CustomerThreadPage;
+import com.prestashop.test.pages.backoffice.customerservice.CustomerServicePage;
+import com.prestashop.test.pages.backoffice.customerservice.CustomerThreadPage;
 import com.prestashop.test.pages.storefront.HomePage;
 import com.prestashop.test.runner.DisabledOnProfiles;
 import java.util.UUID;

@@ -1,10 +1,11 @@
-package com.prestashop.test.pages.backoffice;
+package com.prestashop.test.pages.backoffice.customerservice;
 
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.prestashop.test.base.AllureArtifacts;
 import com.prestashop.test.data.Texts;
 import com.prestashop.test.pages.BasePage;
+import com.prestashop.test.pages.backoffice.BaseBackofficePage;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static com.microsoft.playwright.options.AriaRole.BUTTON;

@@ -324,19 +324,19 @@ None. Viewport-specific action placement is listed in the Viewport differences s
    - **Bulk actions** control is displayed and disabled while no row is selected.
    - Table columns are displayed: ID, Name, Message and Actions.
    - The filter row and its **Search** control are displayed.
-7. Open the **Merchandise Returns** submenu item.
-8. Verify the Merchandise Returns page structure:
-   - Page heading **Merchandise Returns** is displayed.
-   - The returns table is displayed with columns ID, Order ID, Status and Date issued.
-   - The empty state is displayed when there are no return records.
-   - The **Merchandise return (RMA) options** section is displayed with Enable returns, Time limit of validity, Returns prefix and a **Save** action.
-   - No add action is displayed.
-9. Open the **Add new order message** form without saving it.
-10. Verify the Order Messages form structure:
-    - Page heading **Add new** is displayed.
-    - The **Order messages** section is displayed.
-    - Required **Name** and **Message** fields are displayed.
-    - **Cancel** link and **Save** button are displayed.
+7. Open the **Add new order message** form without saving it.
+8. Verify the Order Messages form structure:
+   - Page heading **Add new** is displayed.
+   - The **Order messages** section is displayed.
+   - Required **Name** and **Message** fields are displayed.
+   - **Cancel** link and **Save** button are displayed.
+9. Open the **Merchandise Returns** submenu item.
+10. Verify the Merchandise Returns page structure:
+    - Page heading **Merchandise Returns** is displayed.
+    - The returns table is displayed with columns ID, Order ID, Status and Date issued.
+    - The empty state is displayed when there are no return records.
+    - The **Merchandise return (RMA) options** section is displayed with Enable returns, Time limit of validity, Returns prefix and a **Save** action.
+    - No add action is displayed.
 
 **Expected result**
 
@@ -344,8 +344,8 @@ None. Viewport-specific action placement is listed in the Viewport differences s
 - Every visited page displays its heading and main content.
 - Customer Service exposes the thread statistics, table, filters and View actions.
 - Order Messages exposes its list structure and **Add new order message** action.
-- Merchandise Returns exposes its return list and RMA options form.
 - The Order Messages add form displays its fields and actions without saving a message.
+- Merchandise Returns exposes its return list and RMA options form.
 - Navigation between the pages and the form completes without an error.
 
 **Viewport differences**
