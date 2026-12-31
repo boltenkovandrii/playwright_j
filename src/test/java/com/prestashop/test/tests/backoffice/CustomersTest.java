@@ -2,8 +2,8 @@ package com.prestashop.test.tests.backoffice;
 
 import com.microsoft.playwright.Page;
 import com.prestashop.test.base.BaseTest;
-import com.prestashop.test.pages.backoffice.CustomerFormPage;
-import com.prestashop.test.pages.backoffice.CustomersPage;
+import com.prestashop.test.pages.backoffice.customers.CustomerFormPage;
+import com.prestashop.test.pages.backoffice.customers.CustomersPage;
 import java.time.LocalDate;
 import java.util.UUID;
 import org.junit.jupiter.api.Assertions;

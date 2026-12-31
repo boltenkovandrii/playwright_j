@@ -19,9 +19,8 @@ import static java.util.regex.Pattern.compile;
 public class CategoriesPage extends BaseBackofficePage {
 
     private final Locator heading;
-    private final Locator addCategoryLink;
+    private final Locator addCategoryAction;
     private final Locator floatingActionsButton;
-    private final Locator floatingAddCategoryLink;
     private final Locator setCategoriesBlock;
     private final Locator learnMoreLink;
     private final Locator homeCategory;
@@ -36,9 +35,8 @@ public class CategoriesPage extends BaseBackofficePage {
     public CategoriesPage(Page page, String locale) {
         super(page, locale);
         heading = page.getByRole(HEADING, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "categories")).setLevel(1));
-        addCategoryLink = page.locator("#page-header-desc-configuration-add");
+        addCategoryAction = page.getByRole(LINK, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "addNewCategory")));
         floatingActionsButton = page.locator("div.btn-floating > button");
-        floatingAddCategoryLink = page.locator("#page-header-desc-floating-configuration-add");
         setCategoriesBlock = page.getByText(Texts.get(this.locale, "setCategories"), new Page.GetByTextOptions().setExact(true));
         learnMoreLink = page.getByRole(LINK, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "learnMore")).setExact(true));
         homeCategory = page.getByText(Texts.get(this.locale, "home"), new Page.GetByTextOptions().setExact(true));
@@ -88,11 +86,11 @@ public class CategoriesPage extends BaseBackofficePage {
 
     private void verifyAddCategoryAction() {
         if (page.viewportSize() == null || page.viewportSize().width >= BasePage.BOOTSTRAP_MD) {
-            assertThat(addCategoryLink).isVisible();
+            assertThat(addCategoryAction).isVisible();
         } else {
             AllureArtifacts.screenshot(page, "Opening floating Categories action");
             floatingActionsButton.click();
-            assertThat(floatingAddCategoryLink).isVisible();
+            assertThat(addCategoryAction).isVisible();
             AllureArtifacts.screenshot(page, "Closing floating Categories action");
             floatingActionsButton.click();
         }

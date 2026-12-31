@@ -56,4 +56,23 @@ class SellStructureTest extends BaseTest {
                 .openMovementsTab()
                 .checkStructure();
     }
+
+    @Test
+    @DisplayName("BO-STRUCT-CUST-01 - Sell > Customers menu pages structure.")
+    void customersPagesAndFormsStructure(Page page) {
+        loginToBackoffice(page)
+                .expandCustomersMenu()
+                .checkCustomersSubmenu()
+                .openCustomers()
+                .checkStructure()
+                .openAddresses()
+                .checkStructure()
+                .openCustomers()
+                .openNewCustomer()
+                .checkStructure()
+                .openAddresses()
+                .checkStructure()
+                .openNewAddress()
+                .checkStructure();
+    }
 }

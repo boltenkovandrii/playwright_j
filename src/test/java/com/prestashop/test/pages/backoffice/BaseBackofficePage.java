@@ -14,6 +14,8 @@ import com.prestashop.test.pages.backoffice.catalog.FilesPage;
 import com.prestashop.test.pages.backoffice.catalog.MonitoringPage;
 import com.prestashop.test.pages.backoffice.catalog.ProductListPage;
 import com.prestashop.test.pages.backoffice.catalog.StockPage;
+import com.prestashop.test.pages.backoffice.customers.AddressesPage;
+import com.prestashop.test.pages.backoffice.customers.CustomersPage;
 import com.prestashop.test.pages.backoffice.orders.CreditSlipsPage;
 import com.prestashop.test.pages.backoffice.orders.DeliverySlipsPage;
 import com.prestashop.test.pages.backoffice.orders.InvoicesPage;
@@ -118,6 +120,11 @@ public class BaseBackofficePage extends BasePage<BaseBackofficePage> {
     public CustomersPage openCustomers() {
         menu.openCustomers();
         return new CustomersPage(page, locale).verifyLoaded();
+    }
+
+    public AddressesPage openAddresses() {
+        menu.openAddresses();
+        return new AddressesPage(page, locale).verifyLoaded();
     }
 
     public CustomerServicePage openCustomerService() {

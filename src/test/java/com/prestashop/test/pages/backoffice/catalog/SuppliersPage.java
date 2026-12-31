@@ -21,7 +21,6 @@ public class SuppliersPage extends BaseBackofficePage {
     private final Locator heading;
     private final Locator addSupplierAction;
     private final Locator floatingActionsButton;
-    private final Locator floatingAddSupplierAction;
     private final Locator tabBar;
     private final Locator brandsTab;
     private final Locator suppliersTab;
@@ -34,9 +33,8 @@ public class SuppliersPage extends BaseBackofficePage {
     public SuppliersPage(Page page, String locale) {
         super(page, locale);
         heading = page.getByRole(HEADING, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "suppliers")).setLevel(1));
-        addSupplierAction = page.locator("#page-header-desc-configuration-add");
+        addSupplierAction = page.getByRole(LINK, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "addNewSupplier")));
         floatingActionsButton = page.locator("div.btn-floating > button");
-        floatingAddSupplierAction = page.locator("#page-header-desc-floating-configuration-add");
         tabBar = page.getByTestId("head_tabs");
         brandsTab = tabBar.getByRole(LINK, new Locator.GetByRoleOptions().setName(Texts.get(this.locale, "brands")).setExact(true));
         suppliersTab = tabBar.getByRole(LINK, new Locator.GetByRoleOptions().setName(Texts.get(this.locale, "suppliers")).setExact(true));
@@ -79,7 +77,7 @@ public class SuppliersPage extends BaseBackofficePage {
         } else {
             AllureArtifacts.screenshot(page, "Opening floating Suppliers action");
             floatingActionsButton.click();
-            assertThat(floatingAddSupplierAction).isVisible();
+            assertThat(addSupplierAction).isVisible();
             AllureArtifacts.screenshot(page, "Closing floating Suppliers action");
             floatingActionsButton.click();
         }

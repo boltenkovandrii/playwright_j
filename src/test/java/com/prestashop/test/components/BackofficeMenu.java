@@ -163,7 +163,7 @@ public class BackofficeMenu {
                 new MenuEntry(ADVANCED_INFORMATION_ITEM, "information"),
                 new MenuEntry(ADVANCED_PERFORMANCE_ITEM, "performance"),
                 new MenuEntry(ADMINISTRATION_ITEM, "administration"),
-                new MenuEntry(ADVANCED_EMAIL_ITEM, "email"),
+                new MenuEntry(ADVANCED_EMAIL_ITEM, "e-mail"),
                 new MenuEntry(ADVANCED_IMPORT_ITEM, "import"),
                 new MenuEntry(TEAM_ITEM, "team"),
                 new MenuEntry(DATABASE_ITEM, "database"),
@@ -268,6 +268,17 @@ public class BackofficeMenu {
         assertSidebarLink(SHOPPING_CARTS_ITEM, "shoppingCarts");
     }
 
+    public void expandCustomersMenu() {
+        setSidebarMenuExpanded(true);
+        assertSidebarLink(CUSTOMERS_MENU, "customers");
+        expandMenuIfNeeded(CUSTOMERS_MENU, CUSTOMERS_ITEM);
+    }
+
+    public void checkCustomersSubmenu() {
+        assertSidebarLink(CUSTOMERS_ITEM, "customers");
+        assertSidebarLink(ADDRESSES_ITEM, "addresses");
+    }
+
     public void openShopPreferences() {
         openMenuItem(SHOP_PARAMETERS_MENU, GENERAL_ITEM);
     }
@@ -290,6 +301,10 @@ public class BackofficeMenu {
 
     public void openCustomers() {
         openMenuItem(CUSTOMERS_MENU, CUSTOMERS_ITEM);
+    }
+
+    public void openAddresses() {
+        openMenuItem(CUSTOMERS_MENU, ADDRESSES_ITEM);
     }
 
     public void openCustomerService() {
