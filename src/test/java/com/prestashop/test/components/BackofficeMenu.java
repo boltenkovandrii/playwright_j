@@ -343,6 +343,16 @@ public class BackofficeMenu {
         openMenuItem(ADVANCED_PARAMETERS_MENU, ADVANCED_EMAIL_ITEM);
     }
 
+    public void expandModulesMenu() {
+        setSidebarMenuExpanded(true);
+        assertSidebarLink(MODULES_MENU, "modules");
+        expandMenuIfNeeded(MODULES_MENU, MODULE_MANAGER_ITEM);
+    }
+
+    public void checkModulesSubmenu() {
+        assertSidebarLink(MODULE_MANAGER_ITEM, "moduleManager");
+    }
+
     public void openModuleManager() {
         openMenuItem(MODULES_MENU, MODULE_MANAGER_ITEM);
     }

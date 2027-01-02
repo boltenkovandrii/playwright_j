@@ -19,6 +19,7 @@ import com.prestashop.test.pages.backoffice.customers.CustomersPage;
 import com.prestashop.test.pages.backoffice.customerservice.CustomerServicePage;
 import com.prestashop.test.pages.backoffice.customerservice.MerchandiseReturnsPage;
 import com.prestashop.test.pages.backoffice.customerservice.OrderMessagesPage;
+import com.prestashop.test.pages.backoffice.modules.ModuleManagerPage;
 import com.prestashop.test.pages.backoffice.orders.CreditSlipsPage;
 import com.prestashop.test.pages.backoffice.orders.DeliverySlipsPage;
 import com.prestashop.test.pages.backoffice.orders.InvoicesPage;

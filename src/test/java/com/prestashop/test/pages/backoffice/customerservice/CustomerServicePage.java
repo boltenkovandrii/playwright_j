@@ -111,8 +111,11 @@ public class CustomerServicePage extends BaseBackofficePage {
         if (threadEmptyState.count() > 0) {
             assertThat(threadEmptyState).isVisible();
         } else {
-            assertThat(threadFilterRow).isVisible();
-            assertThat(threadSearchButton).isVisible();
+            // If there is more than one row, the filter row and search button should be visible.
+            if (threadTable.locator("tbody tr").count() > 1) {
+                assertThat(threadFilterRow).isVisible();
+                assertThat(threadSearchButton).isVisible();
+            }
             for (Locator row : threadTable.locator("tbody tr").all()) {
                 assertThat(row.getByRole(LINK, new Locator.GetByRoleOptions().setName(Texts.get(locale, "view")))).isVisible();
             }

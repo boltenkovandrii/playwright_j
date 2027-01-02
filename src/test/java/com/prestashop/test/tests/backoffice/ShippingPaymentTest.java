@@ -7,7 +7,7 @@ import com.prestashop.test.data.Texts;
 import com.prestashop.test.pages.backoffice.BankTransferConfigPage;
 import com.prestashop.test.pages.backoffice.CarrierWizardPage;
 import com.prestashop.test.pages.backoffice.CarriersPage;
-import com.prestashop.test.pages.backoffice.ModuleManagerPage;
+import com.prestashop.test.pages.backoffice.modules.ModuleManagerPage;
 import com.prestashop.test.pages.backoffice.PaymentPreferencesPage;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;

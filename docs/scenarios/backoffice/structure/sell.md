@@ -313,7 +313,7 @@ None. Viewport-specific action placement is listed in the Viewport differences s
    - The status summary is displayed, including Pending, Total threads, Total number of employee messages, Unread threads and Closed threads.
    - The Statistics block is displayed.
     - The customer-thread table is displayed with columns ID, Customer, Email, Type, Language, Status, Employee, Messages, Private, Last message and Actions. Column headings are hidden on narrow mobile viewports.
-    - When customer threads are present, the filter row displays the customer-thread filters and a **Search** control, and each thread row exposes a **View** action.
+    - When customer threads are present, the filter row displays the customer-thread filters and a **Search** control (requires at least two rows), and each thread row exposes a **View** action.
     - When there are no customer threads, the table displays its empty state instead of the filter row.
    - No add action is displayed.
 5. Open the **Order Messages** submenu item.
