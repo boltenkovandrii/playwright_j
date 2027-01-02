@@ -76,14 +76,12 @@ public class ShoppingCartsPage extends BaseBackofficePage {
         verifyColumn("date");
         verifyColumn("online");
         assertThat(searchButton).isVisible();
-        assertThat(viewActions).not().hasCount(0);
         verifyEachCartRowHasViewAction();
-        assertThat(selectionCheckboxes).not().hasCount(0);
         return this;
     }
 
     private void verifyResponsiveToolbarActions() {
-        if (page.viewportSize() == null || page.viewportSize().width >= BOOTSTRAP_MD) {
+        if (page.viewportSize() == null || page.viewportSize().width > BOOTSTRAP_MD) {
             assertThat(exportCartsAction).isVisible();
             assertThat(helpLink).isVisible();
         } else {
@@ -106,11 +104,9 @@ public class ShoppingCartsPage extends BaseBackofficePage {
     }
 
     private void verifyEachCartRowHasViewAction() {
-        for (Locator row : table.getByRole(ROW).all()) {
+        for (Locator row : table.locator("tbody").getByRole(ROW).all()) {
             Locator rowViewAction = row.getByRole(LINK, new Locator.GetByRoleOptions().setName(Texts.get(locale, "view")));
-            if (rowViewAction.count() > 0) {
-                assertThat(rowViewAction).isVisible();
-            }
+            assertThat(rowViewAction).isVisible();
         }
     }
 

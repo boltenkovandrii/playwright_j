@@ -140,8 +140,7 @@ public class OrdersPage extends BaseBackofficePage {
     }
 
     private void verifyColumn(String textKey) {
-        assertThat(table.getByRole(COLUMNHEADER,
-                new Locator.GetByRoleOptions().setName(Texts.get(locale, textKey)).setExact(true))).isVisible();
+        assertThat(table.getByRole(COLUMNHEADER, new Locator.GetByRoleOptions().setName(Texts.get(locale, textKey)).setExact(true))).isVisible();
     }
 
     public OrderSummary readOrderById(String id) {

@@ -746,7 +746,7 @@ permissions.
 
 Preserve the existing project structure, conventions, and user changes.
 
-Stage files created or modified by the current task under src/test/** without asking for approval. Allowed command format: 'git add "src/test/*"'.  
+Stage files created or modified by the current task under src/test/** without asking for approval. Use git add with those explicit file paths, never a wildcard pathspec.
 Use explicit file paths. Do not stage unrelated changes or files outside the permitted paths. 
 Ask before staging files outside src/test/**.
 
