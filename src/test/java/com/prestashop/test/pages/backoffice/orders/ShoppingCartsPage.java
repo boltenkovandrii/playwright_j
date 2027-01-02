@@ -28,8 +28,6 @@ public class ShoppingCartsPage extends BaseBackofficePage {
     private final Locator listHeading;
     private final Locator table;
     private final Locator searchButton;
-    private final Locator viewActions;
-    private final Locator selectionCheckboxes;
 
     public ShoppingCartsPage(Page page, String locale) {
         super(page, locale);
@@ -45,8 +43,6 @@ public class ShoppingCartsPage extends BaseBackofficePage {
         table = page.locator("#table-cart");
         listHeading = page.locator(".panel-heading").filter(new Locator.FilterOptions().setHasText(Texts.get(this.locale, "shoppingCarts")));
         searchButton = table.getByRole(BUTTON, new Locator.GetByRoleOptions().setName(Texts.get(this.locale, "backofficeSearch")));
-        viewActions = table.getByRole(LINK, new Locator.GetByRoleOptions().setName(Texts.get(this.locale, "view")));
-        selectionCheckboxes = table.locator("input[name='cartBox[]']");
     }
 
     @Override
