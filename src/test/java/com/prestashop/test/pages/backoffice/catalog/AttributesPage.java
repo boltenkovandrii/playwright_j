@@ -4,7 +4,6 @@ import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.prestashop.test.base.AllureArtifacts;
 import com.prestashop.test.data.Texts;
-import com.prestashop.test.pages.BasePage;
 import com.prestashop.test.pages.backoffice.BaseBackofficePage;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
@@ -65,7 +64,7 @@ public class AttributesPage extends BaseBackofficePage {
     }
 
     private void verifyToolbarActions() {
-        if (page.viewportSize() == null || page.viewportSize().width >= BasePage.TABLET) {
+        if (page.viewportSize() == null || page.viewportSize().width > BOOTSTRAP_MD) {
             assertThat(addAttributeAction).isVisible();
             assertThat(addValueAction).isVisible();
         } else {

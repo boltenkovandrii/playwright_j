@@ -4,7 +4,6 @@ import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.prestashop.test.base.AllureArtifacts;
 import com.prestashop.test.data.Texts;
-import com.prestashop.test.pages.BasePage;
 import com.prestashop.test.pages.backoffice.BaseBackofficePage;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
@@ -61,7 +60,7 @@ public class MerchandiseReturnsPage extends BaseBackofficePage {
         AllureArtifacts.screenshot(page, "Checking merchandise returns page structure");
         assertThat(heading).isVisible();
         assertThat(table).isVisible();
-        if (page.viewportSize() == null || page.viewportSize().width >= BasePage.BOOTSTRAP_MD) {
+        if (page.viewportSize() == null || page.viewportSize().width >= BOOTSTRAP_MD) {
             verifyColumn("id");
             verifyColumn("orderId");
             verifyColumn("status");

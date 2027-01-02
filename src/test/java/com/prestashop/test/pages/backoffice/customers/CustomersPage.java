@@ -7,7 +7,6 @@ import com.microsoft.playwright.assertions.LocatorAssertions;
 import com.microsoft.playwright.options.SelectOption;
 import com.prestashop.test.base.AllureArtifacts;
 import com.prestashop.test.data.Texts;
-import com.prestashop.test.pages.BasePage;
 import com.prestashop.test.pages.backoffice.BaseBackofficePage;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -156,7 +155,7 @@ public class CustomersPage extends BaseBackofficePage {
     }
 
     private void verifyPageActions() {
-        if (page.viewportSize() == null || page.viewportSize().width >= BasePage.BOOTSTRAP_MD) {
+        if (page.viewportSize() == null || page.viewportSize().width >= BOOTSTRAP_MD) {
             assertThat(addNewCustomerAction).isVisible();
             assertThat(helpLink).isVisible();
         } else {
@@ -295,7 +294,7 @@ public class CustomersPage extends BaseBackofficePage {
 
     public CustomerFormPage openNewCustomer() {
         AllureArtifacts.screenshot(page, "Opening new customer form");
-        if (page.viewportSize() == null || page.viewportSize().width >= BasePage.BOOTSTRAP_MD) {
+        if (page.viewportSize() == null || page.viewportSize().width >= BOOTSTRAP_MD) {
             addNewCustomerAction.click();
         } else {
             floatingActionsButton.click();

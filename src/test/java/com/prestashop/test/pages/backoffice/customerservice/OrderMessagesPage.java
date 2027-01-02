@@ -4,7 +4,6 @@ import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.prestashop.test.base.AllureArtifacts;
 import com.prestashop.test.data.Texts;
-import com.prestashop.test.pages.BasePage;
 import com.prestashop.test.pages.backoffice.BaseBackofficePage;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
@@ -57,7 +56,7 @@ public class OrderMessagesPage extends BaseBackofficePage {
         AllureArtifacts.screenshot(page, "Checking order messages page structure");
         assertThat(heading).isVisible();
         assertThat(listHeading).isVisible();
-        if (page.viewportSize() == null || page.viewportSize().width >= BasePage.BOOTSTRAP_MD) {
+        if (page.viewportSize() == null || page.viewportSize().width >= BOOTSTRAP_MD) {
             assertThat(addNewLink).isVisible();
             assertThat(helpLink).isVisible();
         } else {
@@ -81,7 +80,7 @@ public class OrderMessagesPage extends BaseBackofficePage {
 
     public OrderMessageFormPage openNewOrderMessage() {
         AllureArtifacts.screenshot(page, "Opening new order message form");
-        if (page.viewportSize() != null && page.viewportSize().width < BasePage.BOOTSTRAP_MD && !addNewLink.isVisible()) {
+        if (page.viewportSize() != null && page.viewportSize().width < BOOTSTRAP_MD && !addNewLink.isVisible()) {
             floatingMenuButton.click();
             assertThat(floatingActionsMenu).containsClass("show");
         }

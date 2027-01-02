@@ -4,7 +4,6 @@ import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.prestashop.test.base.AllureArtifacts;
 import com.prestashop.test.data.Texts;
-import com.prestashop.test.pages.BasePage;
 import com.prestashop.test.pages.backoffice.BaseBackofficePage;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
@@ -85,7 +84,7 @@ public class CategoriesPage extends BaseBackofficePage {
     }
 
     private void verifyAddCategoryAction() {
-        if (page.viewportSize() == null || page.viewportSize().width >= BasePage.BOOTSTRAP_MD) {
+        if (page.viewportSize() == null || page.viewportSize().width >= BOOTSTRAP_MD) {
             assertThat(addCategoryAction).isVisible();
         } else {
             AllureArtifacts.screenshot(page, "Opening floating Categories action");
