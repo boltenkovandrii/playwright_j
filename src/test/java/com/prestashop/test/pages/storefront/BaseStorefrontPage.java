@@ -154,7 +154,11 @@ public class BaseStorefrontPage extends BasePage<BaseStorefrontPage> {
     }
 
     public BaseStorefrontPage verifySignOutVisible() {
-        header.verifySignOutVisible();
+        if (viewportWidth() < BOOTSTRAP_MD) {
+            footer.verifySignOutVisible();
+        } else {
+            header.verifySignOutVisible();
+        }
         return this;
     }
 

@@ -7,7 +7,7 @@ import com.prestashop.test.data.Texts;
 import com.prestashop.test.pages.backoffice.BankTransferConfigPage;
 import com.prestashop.test.pages.backoffice.CarrierWizardPage;
 import com.prestashop.test.pages.backoffice.CarriersPage;
-import com.prestashop.test.pages.backoffice.ModuleManagerPage;
+import com.prestashop.test.pages.backoffice.modules.ModuleManagerPage;
 import com.prestashop.test.pages.backoffice.PaymentPreferencesPage;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
@@ -16,7 +16,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Isolated;
 
 import static com.prestashop.test.helpers.BackofficeSession.loginToBackoffice;
-import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @Isolated("Mutates globally shared shipping and payment settings")
 @Tag("regression")
@@ -57,7 +59,7 @@ class ShippingPaymentTest extends BaseTest {
             carriers.verifySuccessAlert(Texts.get(LOCALE, "successfulUpdate")).verifyCarrierVisible(carrierName);
 
             CarrierWizardPage reopened = carriers.openCarrierForEdit(carrierName);
-            assertThat(reopened.speedGrade()).as("Updated speed grade should be displayed after reopening the carrier").isEqualTo("3");
+            assertEquals("3", reopened.speedGrade(), "Updated speed grade should be displayed after reopening the carrier");
 
             reopened.openCarriers().deleteCarrier(carrierName);
         } finally {
@@ -71,23 +73,23 @@ class ShippingPaymentTest extends BaseTest {
         //checking initial state of the Cash on delivery module
         ModuleManagerPage modules = loginToBackoffice(page).openModuleManager();
         modules.checkStructure().search(BackofficeModule.CASH_ON_DELIVERY);
-        assertThat(modules.isEnabled(BackofficeModule.CASH_ON_DELIVERY)).as("Cash on delivery module should be enabled before the test").isTrue();
+        assertTrue(modules.isEnabled(BackofficeModule.CASH_ON_DELIVERY), "Cash on delivery module should be enabled before the test");
 
         // toggling the module twice to verify that both enable and disable actions work and are reflected in the UI
         try {
             modules.toggleAndVerifyNotification(BackofficeModule.CASH_ON_DELIVERY);
             modules.search(BackofficeModule.CASH_ON_DELIVERY);
-            assertThat(modules.isEnabled(BackofficeModule.CASH_ON_DELIVERY)).as("Cash on delivery module should be disabled").isFalse();
+            assertFalse(modules.isEnabled(BackofficeModule.CASH_ON_DELIVERY), "Cash on delivery module should be disabled");
 
             modules.toggleAndVerifyNotification(BackofficeModule.CASH_ON_DELIVERY);
             modules.search(BackofficeModule.CASH_ON_DELIVERY);
-            assertThat(modules.isEnabled(BackofficeModule.CASH_ON_DELIVERY)).as("Cash on delivery module should be enabled again").isTrue();
+            assertTrue(modules.isEnabled(BackofficeModule.CASH_ON_DELIVERY), "Cash on delivery module should be enabled again");
         } finally {
             ModuleManagerPage restored = new ModuleManagerPage(page, LOCALE)
                     .refreshIfConfirmationRemains()
                     .openModuleManager()
                     .ensureEnabled(BackofficeModule.CASH_ON_DELIVERY);
-            assertThat(restored.isEnabled(BackofficeModule.CASH_ON_DELIVERY)).as("Cash on delivery module should be enabled after cleanup").isTrue();
+            assertTrue(restored.isEnabled(BackofficeModule.CASH_ON_DELIVERY), "Cash on delivery module should be enabled after cleanup");
         }
     }
 
@@ -102,13 +104,11 @@ class ShippingPaymentTest extends BaseTest {
             preferences.toggleCurrencyRestriction(CURRENCY, BackofficeModule.BANK_TRANSFER)
                     .saveCurrencyRestrictions()
                     .verifySuccessAlert();
-            assertThat(preferences.currencyRestrictionChecked(CURRENCY, BackofficeModule.BANK_TRANSFER))
-                    .as("Changed Bank transfer currency restriction should be saved")
-                    .isNotEqualTo(originalRestriction);
+            assertEquals(!originalRestriction, preferences.currencyRestrictionChecked(CURRENCY, BackofficeModule.BANK_TRANSFER),
+                    "Changed Bank transfer currency restriction should be saved");
 
-            assertThat(preferences.currencyRestrictionChecked(CURRENCY, BackofficeModule.BANK_TRANSFER))
-                    .as("Changed Bank transfer currency restriction should persist after reload")
-                    .isNotEqualTo(originalRestriction);
+            assertEquals(!originalRestriction, preferences.currencyRestrictionChecked(CURRENCY, BackofficeModule.BANK_TRANSFER),
+                    "Changed Bank transfer currency restriction should persist after reload");
         } finally {
             PaymentPreferencesPage prefRestoration = new PaymentPreferencesPage(page, LOCALE).openPaymentPreferences();
             if (prefRestoration.currencyRestrictionChecked(CURRENCY, BackofficeModule.BANK_TRANSFER) != originalRestriction) {
@@ -116,9 +116,8 @@ class ShippingPaymentTest extends BaseTest {
                         .saveCurrencyRestrictions()
                         .verifySuccessAlert();
             }
-            assertThat(prefRestoration.currencyRestrictionChecked(CURRENCY, BackofficeModule.BANK_TRANSFER))
-                    .as("Bank transfer currency restriction should be restored to its original state")
-                    .isEqualTo(originalRestriction);
+            assertEquals(originalRestriction, prefRestoration.currencyRestrictionChecked(CURRENCY, BackofficeModule.BANK_TRANSFER),
+                    "Bank transfer currency restriction should be restored to its original state");
         }
     }
 
@@ -136,9 +135,9 @@ class ShippingPaymentTest extends BaseTest {
         String address = "QA_SCENARIO_Address_" + suffix;
 
         bankTransfer.setAccountFields(owner, details, address).save().verifySettingsUpdated();
-        assertThat(bankTransfer.accountOwner()).as("Changed account owner should be displayed after reload").isEqualTo(owner);
-        assertThat(bankTransfer.accountDetails()).as("Changed account details should be displayed after reload").isEqualTo(details);
-        assertThat(bankTransfer.bankAddress()).as("Changed bank address should be displayed after reload").isEqualTo(address);
+        assertEquals(owner, bankTransfer.accountOwner(), "Changed account owner should be displayed after reload");
+        assertEquals(details, bankTransfer.accountDetails(), "Changed account details should be displayed after reload");
+        assertEquals(address, bankTransfer.bankAddress(), "Changed bank address should be displayed after reload");
     }
 
     @SuppressWarnings("checkstyle:MagicNumber")

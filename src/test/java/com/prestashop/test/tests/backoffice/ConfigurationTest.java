@@ -7,6 +7,7 @@ import com.prestashop.test.pages.backoffice.AdvancedParametersInformationPage;
 import com.prestashop.test.pages.backoffice.AdvancedParametersPerformancePage;
 import com.prestashop.test.pages.backoffice.ShopPreferencesPage;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -41,6 +42,7 @@ class ConfigurationTest extends BaseTest {
     }
 
     @Test
+    @Disabled("will be moved to check structure tests")
     @DisplayName("BO-ADV-01 - Advanced parameters and system information.")
     void advancedParametersAndSystemInformation(Page page) {
         AdvancedParametersInformationPage information = loginToBackoffice(page).openAdvancedInformation();

@@ -2,8 +2,8 @@ package com.prestashop.test.tests.backoffice;
 
 import com.microsoft.playwright.Page;
 import com.prestashop.test.base.BaseTest;
-import com.prestashop.test.pages.backoffice.ProductEditPage;
-import com.prestashop.test.pages.backoffice.ProductListPage;
+import com.prestashop.test.pages.backoffice.catalog.ProductEditPage;
+import com.prestashop.test.pages.backoffice.catalog.ProductListPage;
 import com.prestashop.test.runner.DisabledOnProfiles;
 import java.math.BigDecimal;
 import java.util.UUID;
@@ -24,7 +24,6 @@ class CatalogTest extends BaseTest {
     @DisplayName("BO-CAT-01 - Products list structure and filtering.")
     void productsListStructureAndFiltering(Page page) {
         ProductListPage products = loginToBackoffice(page).openProducts();
-        products.checkStructure();
 
         products.filterByName("mug");
 

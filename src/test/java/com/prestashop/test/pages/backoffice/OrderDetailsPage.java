@@ -75,7 +75,9 @@ public class OrderDetailsPage extends BaseBackofficePage {
         assertThat(page.getByTestId("orderProductsPanel").getByRole(STRONG)
                 .filter(new Locator.FilterOptions().setHasText(Texts.get(locale, "total")))).isVisible();
         assertThat(statusSelect).hasCount(1);
+        assertThat(orderNoteAddButton).isVisible();
         assertThat(printButton).isVisible();
+        assertThat(printButton).isEnabled();
         return this;
     }
 
@@ -121,6 +123,7 @@ public class OrderDetailsPage extends BaseBackofficePage {
 
     public OrderDetailsPage addInternalNote(String note) {
         AllureArtifacts.screenshot(page, "Adding internal order note");
+        assertThat(orderNoteAddButton).isVisible();
         if (!orderNoteInput.isVisible()) {
             orderNoteAddButton.click();
         }
@@ -131,12 +134,6 @@ public class OrderDetailsPage extends BaseBackofficePage {
 
     public OrderDetailsPage verifyInternalNote(String note) {
         assertThat(page.getByText(note, new Page.GetByTextOptions().setExact(true))).isVisible();
-        return this;
-    }
-
-    public OrderDetailsPage verifyPrintButton() {
-        assertThat(printButton).isVisible();
-        assertThat(printButton).isEnabled();
         return this;
     }
 

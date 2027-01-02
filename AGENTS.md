@@ -20,7 +20,6 @@ is not supported by this Playwright-only project.
 - Gradle Wrapper.
 - JUnit Jupiter 6.
 - Playwright for Java.
-- AssertJ.
 - Allure Report.
 - Checkstyle and PMD.
 
@@ -29,6 +28,7 @@ is not supported by this Playwright-only project.
 - Tests: `src/test/java/com/prestashop/test/tests`
 - Page Objects: `src/test/java/com/prestashop/test/pages`
 - Reusable UI components: `src/test/java/com/prestashop/test/components`
+- Shared helpers: `src/test/java/com/prestashop/test/helpers`
 - Test data: `src/test/java/com/prestashop/test/data`
 - Base and shared test configuration: `src/test/java/com/prestashop/test/base`
 - Playwright profiles and diagnostics: `src/test/java/com/prestashop/test/runner`
@@ -121,10 +121,12 @@ Read the relevant standards before designing, implementing, or reviewing work:
 - Do not expand the suite merely to increase the number of tests.
 - Update the README when commands, runtime configuration, Docker startup,
   reporting paths, browser profiles, or CI behaviour change.
-- Update the matching scenario when documented user-facing behaviour
-  changes materially.
+- Update the matching scenario when documented user-facing behaviour changes materially.
 - Never claim that a build, test, quality check, Docker operation,
   or report publication passed unless it was run and verified.
+- Preserve coherent end-to-end user journeys. Do not split scenarios or tests only because they involve multiple pages, user roles, or state changes.
+- Avoid creating separate tests for every sub-page structure check.
+  Group related structure checks when this provides useful coverage.
 
 ## Git
 - Never commit or push unless explicitly requested.

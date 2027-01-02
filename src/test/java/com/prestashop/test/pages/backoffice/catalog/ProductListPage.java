@@ -1,32 +1,60 @@
-package com.prestashop.test.pages.backoffice;
+package com.prestashop.test.pages.backoffice.catalog;
 
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.prestashop.test.base.AllureArtifacts;
 import com.prestashop.test.data.Texts;
+import com.prestashop.test.pages.backoffice.BaseBackofficePage;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static com.microsoft.playwright.options.AriaRole.BUTTON;
-
+import static com.microsoft.playwright.options.AriaRole.COLUMNHEADER;
+import static com.microsoft.playwright.options.AriaRole.HEADING;
 import static com.microsoft.playwright.options.AriaRole.LINK;
+import static com.microsoft.playwright.options.AriaRole.SPINBUTTON;
+import static com.microsoft.playwright.options.AriaRole.TEXTBOX;
 import static com.microsoft.playwright.options.WaitForSelectorState.VISIBLE;
+import static java.util.regex.Pattern.compile;
 
 public class ProductListPage extends BaseBackofficePage {
 
     private final String locale;
     private final Locator heading;
     private final Locator newProductLink;
+    private final Locator floatingActionsButton;
+    private final Locator floatingNewProductLink;
+    private final Locator productListHeading;
+    private final Locator settingsButton;
     private final Locator table;
+    private final Locator categoryFilterButton;
     private final Locator nameFilter;
+    private final Locator referenceFilter;
+    private final Locator categoryColumnFilter;
+    private final Locator minimumPriceFilter;
+    private final Locator maximumPriceFilter;
+    private final Locator statusFilter;
+    private final Locator searchButton;
     private final Locator addNewProductButton;
 
     public ProductListPage(Page page, String locale) {
         super(page, locale);
         this.locale = locale == null ? "en" : locale;
-        heading = page.locator("h1.title");
+        heading = page.getByRole(HEADING, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "products")).setLevel(1));
         newProductLink = page.locator("#page-header-desc-configuration-add");
+        floatingActionsButton = page.locator("div.btn-floating > button");
+        floatingNewProductLink = page.locator("#page-header-desc-floating-configuration-add");
+        productListHeading = page.getByRole(HEADING, new Page.GetByRoleOptions().setName(compile(".*" + Texts.get(this.locale, "products") + " \\(.*"))
+                .setLevel(3));
+        settingsButton = page.getByRole(BUTTON, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "settings")));
         table = page.getByTestId("product_grid_table");
+        categoryFilterButton = page.getByRole(BUTTON, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "filterByCategories")));
         nameFilter = page.locator("input[placeholder='" + Texts.get(this.locale, "searchName") + "']");
+        referenceFilter = page.locator("#product_reference");
+        categoryColumnFilter = page.locator("#product_category");
+        minimumPriceFilter = page.getByRole(TEXTBOX, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "min")).setExact(true));
+        maximumPriceFilter = page.getByRole(TEXTBOX, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "max")).setExact(true));
+        statusFilter = page.locator("#product_active");
+        searchButton = table.getByRole(BUTTON, new Locator.GetByRoleOptions().setName(Texts.get(this.locale, "backofficeSearch")));
         addNewProductButton = page.frameLocator("iframe[src*='products-v2/create']").getByTestId("create_product_create");
     }
 
@@ -40,10 +68,48 @@ public class ProductListPage extends BaseBackofficePage {
     public ProductListPage checkStructure() {
         AllureArtifacts.screenshot(page, "Checking products list structure");
         assertThat(heading).isVisible();
-        org.junit.jupiter.api.Assertions.assertTrue(newProductLink.count() > 0, "New product action should be available");
+        verifyNewProductAction();
+        assertThat(productListHeading).isVisible();
+        assertThat(settingsButton).isVisible();
         assertThat(table).isVisible();
+        assertThat(categoryFilterButton).isVisible();
+        verifyColumn("id");
+        verifyColumn("image");
+        verifyColumn("name");
+        verifyColumn("reference");
+        verifyColumn("category");
+        verifyColumn("priceTaxExcl");
+        verifyColumn("priceTaxIncl");
+        verifyColumn("quantity");
+        verifyColumn("status");
+        verifyColumn("actions");
         assertThat(nameFilter).isVisible();
+        assertThat(referenceFilter).isVisible();
+        assertThat(categoryColumnFilter).isVisible();
+        assertThat(minimumPriceFilter).isVisible();
+        assertThat(maximumPriceFilter).isVisible();
+        assertThat(page.getByRole(SPINBUTTON, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "min")).setExact(true))).hasCount(2);
+        assertThat(page.getByRole(SPINBUTTON, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "max")).setExact(true))).hasCount(2);
+        assertThat(statusFilter).isVisible();
+        assertThat(searchButton).isVisible();
         return this;
+    }
+
+    private void verifyNewProductAction() {
+        if (page.viewportSize() == null || page.viewportSize().width >= BOOTSTRAP_MD) {
+            assertThat(newProductLink).isVisible();
+        } else {
+            AllureArtifacts.screenshot(page, "Opening floating Products action");
+            floatingActionsButton.click();
+            assertThat(floatingNewProductLink).isVisible();
+            AllureArtifacts.screenshot(page, "Closing floating Products action");
+            floatingActionsButton.click();
+        }
+    }
+
+    private void verifyColumn(String textKey) {
+        assertThat(table.getByRole(COLUMNHEADER,
+                new Locator.GetByRoleOptions().setName(Texts.get(locale, textKey)).setExact(true))).isVisible();
     }
 
     public ProductListPage filterByName(String name) {
@@ -71,8 +137,8 @@ public class ProductListPage extends BaseBackofficePage {
 
     public void clickEditFirstProduct() {
         AllureArtifacts.screenshot(page, "Opening first product for editing");
-        page.getByTestId("product_grid_table").locator("tbody tr").first()
-                .getByRole(LINK, new Locator.GetByRoleOptions().setName(Texts.get(locale, "edit"))).click();
+        page.getByTestId("product_grid_table").locator("tbody tr").first().getByRole(LINK, new Locator.GetByRoleOptions().setName(Texts.get(locale, "edit")))
+                .click();
     }
 
     public void clickNewProduct() {
@@ -90,8 +156,7 @@ public class ProductListPage extends BaseBackofficePage {
     public boolean deleteProductByName(String name) {
         AllureArtifacts.screenshot(page, "Deleting product: " + name);
         filterByName(name);
-        Locator row = page.getByTestId("product_grid_table").locator("tbody tr")
-                .filter(new Locator.FilterOptions().setHasText(name));
+        Locator row = page.getByTestId("product_grid_table").locator("tbody tr").filter(new Locator.FilterOptions().setHasText(name));
         if (row.count() == 0) {
             return false;
         }
@@ -117,4 +182,3 @@ public class ProductListPage extends BaseBackofficePage {
         return this;
     }
 }
-

@@ -1,4 +1,4 @@
-package com.prestashop.test.pages.backoffice;
+package com.prestashop.test.pages.backoffice.customers;
 
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
@@ -7,6 +7,7 @@ import com.microsoft.playwright.assertions.LocatorAssertions;
 import com.microsoft.playwright.options.SelectOption;
 import com.prestashop.test.base.AllureArtifacts;
 import com.prestashop.test.data.Texts;
+import com.prestashop.test.pages.backoffice.BaseBackofficePage;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 
@@ -17,6 +18,7 @@ import static com.microsoft.playwright.options.AriaRole.HEADING;
 import static com.microsoft.playwright.options.AriaRole.LINK;
 import static com.microsoft.playwright.options.AriaRole.TEXTBOX;
 import static com.microsoft.playwright.options.WaitForSelectorState.VISIBLE;
+import static com.microsoft.playwright.options.WaitForSelectorState.HIDDEN;
 
 public class CustomersPage extends BaseBackofficePage {
 
@@ -30,9 +32,20 @@ public class CustomersPage extends BaseBackofficePage {
 
     private final Locator heading;
     private final Locator table;
+    private final Locator addNewCustomerAction;
+    private final Locator floatingActionsButton;
+    private final Locator floatingActionsMenu;
+    private final Locator helpLink;
+    private final Locator administrationInfo;
+    private final Locator learnMoreLink;
     private final Locator customersWidget;
     private final Locator averageAgeWidget;
     private final Locator ordersWidget;
+    private final Locator newsletterRegistrationsWidget;
+    private final Locator kpiRefreshButton;
+    private final Locator customersListHeading;
+    private final Locator settingsButton;
+    private final Locator bulkActionsButton;
     private final Locator idFilter;
     private final Locator socialTitleFilter;
     private final Locator firstNameFilter;
@@ -46,14 +59,28 @@ public class CustomersPage extends BaseBackofficePage {
     private final Locator registrationToFilter;
     private final Locator searchButton;
     private final Locator resetButton;
+    private final Locator paginationBlock;
+    private final Locator itemsPerPageControl;
+    private final Locator itemsPerPageLabel;
 
     public CustomersPage(Page page, String locale) {
         super(page, locale);
         heading = page.getByRole(HEADING, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "manageCustomers")).setLevel(1));
         table = page.getByTestId("customer_grid_table");
+        addNewCustomerAction = page.getByRole(LINK, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "addNewCustomer")));
+        floatingActionsButton = page.locator("div.btn-floating > button");
+        floatingActionsMenu = page.locator("div.btn-floating-container");
+        helpLink = page.getByRole(LINK, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "help")).setExact(true));
+        administrationInfo = page.getByText(Texts.get(this.locale, "administrateYourCustomers"), new Page.GetByTextOptions().setExact(true));
+        learnMoreLink = page.getByRole(LINK, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "learnMore")).setExact(true));
         customersWidget = page.locator("#box-gender");
         averageAgeWidget = page.locator("#box-age");
         ordersWidget = page.locator("#box-orders");
+        newsletterRegistrationsWidget = page.getByText(Texts.get(this.locale, "newsletterRegistrations"), new Page.GetByTextOptions().setExact(true));
+        kpiRefreshButton = page.locator(".kpi-refresh button");
+        customersListHeading = page.getByRole(HEADING, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "manageCustomers")).setLevel(3));
+        settingsButton = page.getByRole(BUTTON, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "settings")));
+        bulkActionsButton = page.getByRole(BUTTON, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "bulkActions")));
         idFilter = page.locator("#customer_id_customer");
         socialTitleFilter = page.locator("#customer_social_title");
         firstNameFilter = page.locator("#customer_firstname");
@@ -67,6 +94,9 @@ public class CustomersPage extends BaseBackofficePage {
         registrationToFilter = page.locator("#customer_date_add_to");
         searchButton = table.getByRole(BUTTON, new Locator.GetByRoleOptions().setName(Texts.get(this.locale, "backofficeSearch")));
         resetButton = table.getByRole(BUTTON, new Locator.GetByRoleOptions().setName(Texts.get(this.locale, "reset")));
+        paginationBlock = page.locator(".pagination-block");
+        itemsPerPageControl = page.locator("#paginator_select_page_limit");
+        itemsPerPageLabel = page.locator("label[for='paginator_select_page_limit']");
     }
 
     @Override
@@ -80,25 +110,64 @@ public class CustomersPage extends BaseBackofficePage {
     public CustomersPage checkStructure() {
         AllureArtifacts.screenshot(page, "Checking customers list structure");
         assertThat(heading).isVisible();
+        verifyPageActions();
+        assertThat(administrationInfo).isVisible();
+        assertThat(learnMoreLink).isVisible();
         assertThat(customersWidget).containsText(Texts.get(locale, "customers"));
         assertThat(averageAgeWidget).containsText(Texts.get(locale, "averageAge"));
         assertThat(ordersWidget).containsText(Texts.get(locale, "ordersPerCustomer"));
+        assertThat(newsletterRegistrationsWidget).isVisible();
+        assertThat(kpiRefreshButton).isVisible();
+        assertThat(customersListHeading).isVisible();
+        assertThat(settingsButton).isVisible();
         assertThat(table).isVisible();
+        assertThat(bulkActionsButton).isDisabled();
         verifyColumn(Texts.get(locale, "id"));
         verifyColumn(Texts.get(locale, "socialTitle"));
         verifyColumn(Texts.get(locale, "firstName"));
         verifyColumn(Texts.get(locale, "lastName"));
         verifyColumn(Texts.get(locale, "emailAddress"));
         verifyColumn(Texts.get(locale, "group"));
+        verifyColumn(Texts.get(locale, "sales"));
         verifyColumn(Texts.get(locale, "enabled"));
         verifyColumn(Texts.get(locale, "newsletter"));
         verifyColumn(Texts.get(locale, "partnerOffers"));
         verifyColumn(Texts.get(locale, "registrationDate"));
         verifyColumn(Texts.get(locale, "lastVisit"));
         verifyColumn(Texts.get(locale, "actions"));
-        assertThat(table.locator("td.column-id_customer").first()).isVisible();
-        verifyFirstRowCells();
+        assertThat(idFilter).isVisible();
+        assertThat(socialTitleFilter).isVisible();
+        assertThat(firstNameFilter).isVisible();
+        assertThat(lastNameFilter).isVisible();
+        assertThat(emailFilter).isVisible();
+        assertThat(groupFilter).isVisible();
+        assertThat(activeFilter).isVisible();
+        assertThat(newsletterFilter).isVisible();
+        assertThat(optInFilter).isVisible();
+        assertThat(registrationFromFilter).isVisible();
+        assertThat(registrationToFilter).isVisible();
+        assertThat(searchButton).isVisible();
+        if (paginationBlock.isVisible()) {
+            assertThat(itemsPerPageControl).isVisible();
+            assertThat(itemsPerPageLabel).containsText(Texts.get(locale, "itemsPerPage"));
+        }
         return this;
+    }
+
+    private void verifyPageActions() {
+        if (page.viewportSize() == null || page.viewportSize().width >= BOOTSTRAP_MD) {
+            assertThat(addNewCustomerAction).isVisible();
+            assertThat(helpLink).isVisible();
+        } else {
+            AllureArtifacts.screenshot(page, "Opening floating Customers actions");
+            floatingActionsButton.click();
+            assertThat(floatingActionsMenu).containsClass("show");
+            assertThat(addNewCustomerAction).isVisible();
+            assertThat(helpLink).isVisible();
+            AllureArtifacts.screenshot(page, "Closing floating Customers actions");
+            floatingActionsButton.click();
+            floatingActionsMenu.waitFor(new Locator.WaitForOptions().setState(HIDDEN));
+        }
     }
 
     public CustomerSummary readCustomerById(String id) {
@@ -225,15 +294,12 @@ public class CustomersPage extends BaseBackofficePage {
 
     public CustomerFormPage openNewCustomer() {
         AllureArtifacts.screenshot(page, "Opening new customer form");
-        Locator headerAdd = page.locator("#page-header-desc-configuration-add");
-        if (headerAdd.isVisible()) {
-            headerAdd.click();
+        if (page.viewportSize() == null || page.viewportSize().width >= BOOTSTRAP_MD) {
+            addNewCustomerAction.click();
         } else {
-            Locator floatingAdd = page.locator("#page-header-desc-floating-configuration-add");
-            if (!floatingAdd.isVisible()) {
-                page.locator("button[data-target='.btn-floating-container']").click();
-            }
-            floatingAdd.click();
+            floatingActionsButton.click();
+            assertThat(floatingActionsMenu).containsClass("show");
+            addNewCustomerAction.click();
         }
         return new CustomerFormPage(page, locale).verifyLoaded();
     }
@@ -328,16 +394,6 @@ public class CustomersPage extends BaseBackofficePage {
 
     private void verifyColumn(String name) {
         assertThat(table.getByRole(COLUMNHEADER, new Locator.GetByRoleOptions().setName(name).setExact(true))).isVisible();
-    }
-
-    private void verifyFirstRowCells() {
-        Locator firstRow = customerRows().first();
-        assertThat(firstRow.locator("td.column-firstname")).isVisible();
-        assertThat(firstRow.locator("td.column-lastname")).isVisible();
-        assertThat(firstRow.locator("td.column-email")).isVisible();
-        assertThat(firstRow.locator("td.column-default_group")).isVisible();
-        assertThat(firstRow.locator("td.column-connect")).isVisible();
-        assertThat(firstRow.locator("td.column-active")).isVisible();
     }
 
     private CustomerSummary readRow(Locator row) {

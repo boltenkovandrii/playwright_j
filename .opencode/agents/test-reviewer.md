@@ -75,7 +75,10 @@ Prioritise functional defects and maintainability risks.
 
 # Check whether:
 - The scenario has one clear business responsibility.
-- The scenario describes a realistic and automatable user journey.
+- Multiple steps, pages, or user roles form a coherent user journey where applicable.
+- Suggested scenario splits provide a clear benefit.
+- Structure checks are not unnecessarily separated into small tests.
+- Different user roles, state changes, or expected results are not treated as automatic reasons to split.
 - Expected results are observable.
 - The implementation covers the documented actions and results.
 - Tests use Page Objects and existing components correctly.
@@ -117,7 +120,16 @@ For each finding, provide:
 - Evidence.
 - Impact.
 - Recommended correction.
-  
+
+Do not recommend splitting a scenario only because it contains
+multiple pages, user roles, state changes, or types of checks.
+
+Do not recommend separate tests for every sub-page structure.
+
+Preserve coherent end-to-end journeys, including workflows that cross storefront and back-office roles.
+
+If a scenario is coherent, explicitly report: "Reviewed and judged coherent (no split proposed)."
+
 Do not report style preferences as defects.
 
 Do not report the same root cause multiple times.

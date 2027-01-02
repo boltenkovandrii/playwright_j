@@ -163,7 +163,7 @@ public class BackofficeMenu {
                 new MenuEntry(ADVANCED_INFORMATION_ITEM, "information"),
                 new MenuEntry(ADVANCED_PERFORMANCE_ITEM, "performance"),
                 new MenuEntry(ADMINISTRATION_ITEM, "administration"),
-                new MenuEntry(ADVANCED_EMAIL_ITEM, "email"),
+                new MenuEntry(ADVANCED_EMAIL_ITEM, "e-mail"),
                 new MenuEntry(ADVANCED_IMPORT_ITEM, "import"),
                 new MenuEntry(TEAM_ITEM, "team"),
                 new MenuEntry(DATABASE_ITEM, "database"),
@@ -189,8 +189,106 @@ public class BackofficeMenu {
         openMenuItem(CATALOG_MENU, PRODUCTS_ITEM);
     }
 
+    public void openCategories() {
+        openMenuItem(CATALOG_MENU, CATEGORIES_ITEM);
+    }
+
+    public void openMonitoring() {
+        openMenuItem(CATALOG_MENU, MONITORING_ITEM);
+    }
+
+    public void openAttributesFeatures() {
+        openMenuItem(CATALOG_MENU, ATTRIBUTES_FEATURES_ITEM);
+    }
+
+    public void openBrands() {
+        openMenuItem(CATALOG_MENU, BRANDS_SUPPLIERS_ITEM);
+    }
+
+    public void openFiles() {
+        openMenuItem(CATALOG_MENU, FILES_ITEM);
+    }
+
+    public void openDiscounts() {
+        openMenuItem(CATALOG_MENU, DISCOUNTS_ITEM);
+    }
+
+    public void openStock() {
+        openMenuItem(CATALOG_MENU, STOCK_ITEM);
+    }
+
+    public void expandCatalogMenu() {
+        setSidebarMenuExpanded(true);
+        assertSidebarLink(CATALOG_MENU, "catalog");
+        expandMenuIfNeeded(CATALOG_MENU, PRODUCTS_ITEM);
+    }
+
+    public void checkCatalogSubmenu() {
+        assertSidebarLink(PRODUCTS_ITEM, "products");
+        assertSidebarLink(CATEGORIES_ITEM, "categories");
+        assertSidebarLink(MONITORING_ITEM, "monitoring");
+        assertSidebarLink(ATTRIBUTES_FEATURES_ITEM, "attributesFeatures");
+        assertSidebarLink(BRANDS_SUPPLIERS_ITEM, "brandsSuppliers");
+        assertSidebarLink(FILES_ITEM, "files");
+        assertSidebarLink(DISCOUNTS_ITEM, "discounts");
+        assertSidebarLink(STOCK_ITEM, "stock");
+    }
+
     public void openOrders() {
         openMenuItem(ORDERS_MENU, ORDERS_ITEM);
+    }
+
+    public void openInvoices() {
+        openMenuItem(ORDERS_MENU, INVOICES_ITEM);
+    }
+
+    public void openCreditSlips() {
+        openMenuItem(ORDERS_MENU, CREDIT_SLIPS_ITEM);
+    }
+
+    public void openDeliverySlips() {
+        openMenuItem(ORDERS_MENU, DELIVERY_SLIPS_ITEM);
+    }
+
+    public void openShoppingCarts() {
+        openMenuItem(ORDERS_MENU, SHOPPING_CARTS_ITEM);
+    }
+
+    public void expandOrdersMenu() {
+        setSidebarMenuExpanded(true);
+        assertSidebarLink(ORDERS_MENU, "orders");
+        expandMenuIfNeeded(ORDERS_MENU, ORDERS_ITEM);
+    }
+
+    public void checkOrdersSubmenu() {
+        assertSidebarLink(ORDERS_ITEM, "orders");
+        assertSidebarLink(INVOICES_ITEM, "invoices");
+        assertSidebarLink(CREDIT_SLIPS_ITEM, "creditSlips");
+        assertSidebarLink(DELIVERY_SLIPS_ITEM, "deliverySlips");
+        assertSidebarLink(SHOPPING_CARTS_ITEM, "shoppingCarts");
+    }
+
+    public void expandCustomersMenu() {
+        setSidebarMenuExpanded(true);
+        assertSidebarLink(CUSTOMERS_MENU, "customers");
+        expandMenuIfNeeded(CUSTOMERS_MENU, CUSTOMERS_ITEM);
+    }
+
+    public void checkCustomersSubmenu() {
+        assertSidebarLink(CUSTOMERS_ITEM, "customers");
+        assertSidebarLink(ADDRESSES_ITEM, "addresses");
+    }
+
+    public void expandCustomerServiceMenu() {
+        setSidebarMenuExpanded(true);
+        assertSidebarLink(CUSTOMER_SERVICE_MENU, "customerService");
+        expandMenuIfNeeded(CUSTOMER_SERVICE_MENU, CUSTOMER_SERVICE_ITEM);
+    }
+
+    public void checkCustomerServiceSubmenu() {
+        assertSidebarLink(CUSTOMER_SERVICE_ITEM, "customerService");
+        assertSidebarLink(ORDER_MESSAGES_ITEM, "orderMessages");
+        assertSidebarLink(MERCHANDISE_RETURNS_ITEM, "merchandiseReturns");
     }
 
     public void openShopPreferences() {
@@ -217,12 +315,20 @@ public class BackofficeMenu {
         openMenuItem(CUSTOMERS_MENU, CUSTOMERS_ITEM);
     }
 
+    public void openAddresses() {
+        openMenuItem(CUSTOMERS_MENU, ADDRESSES_ITEM);
+    }
+
     public void openCustomerService() {
         openMenuItem(CUSTOMER_SERVICE_MENU, CUSTOMER_SERVICE_ITEM);
     }
 
     public void openOrderMessages() {
         openMenuItem(CUSTOMER_SERVICE_MENU, ORDER_MESSAGES_ITEM);
+    }
+
+    public void openMerchandiseReturns() {
+        openMenuItem(CUSTOMER_SERVICE_MENU, MERCHANDISE_RETURNS_ITEM);
     }
 
     public void openAdvancedInformation() {
@@ -235,6 +341,16 @@ public class BackofficeMenu {
 
     public void openAdvancedEmail() {
         openMenuItem(ADVANCED_PARAMETERS_MENU, ADVANCED_EMAIL_ITEM);
+    }
+
+    public void expandModulesMenu() {
+        setSidebarMenuExpanded(true);
+        assertSidebarLink(MODULES_MENU, "modules");
+        expandMenuIfNeeded(MODULES_MENU, MODULE_MANAGER_ITEM);
+    }
+
+    public void checkModulesSubmenu() {
+        assertSidebarLink(MODULE_MANAGER_ITEM, "moduleManager");
     }
 
     public void openModuleManager() {

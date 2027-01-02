@@ -6,6 +6,25 @@ import com.prestashop.test.components.BackofficeMenu;
 import com.prestashop.test.data.BackofficeModule;
 import com.prestashop.test.data.Texts;
 import com.prestashop.test.pages.BasePage;
+import com.prestashop.test.pages.backoffice.catalog.AttributesPage;
+import com.prestashop.test.pages.backoffice.catalog.BrandsPage;
+import com.prestashop.test.pages.backoffice.catalog.CategoriesPage;
+import com.prestashop.test.pages.backoffice.catalog.DiscountsPage;
+import com.prestashop.test.pages.backoffice.catalog.FilesPage;
+import com.prestashop.test.pages.backoffice.catalog.MonitoringPage;
+import com.prestashop.test.pages.backoffice.catalog.ProductListPage;
+import com.prestashop.test.pages.backoffice.catalog.StockPage;
+import com.prestashop.test.pages.backoffice.customers.AddressesPage;
+import com.prestashop.test.pages.backoffice.customers.CustomersPage;
+import com.prestashop.test.pages.backoffice.customerservice.CustomerServicePage;
+import com.prestashop.test.pages.backoffice.customerservice.MerchandiseReturnsPage;
+import com.prestashop.test.pages.backoffice.customerservice.OrderMessagesPage;
+import com.prestashop.test.pages.backoffice.modules.ModuleManagerPage;
+import com.prestashop.test.pages.backoffice.orders.CreditSlipsPage;
+import com.prestashop.test.pages.backoffice.orders.DeliverySlipsPage;
+import com.prestashop.test.pages.backoffice.orders.InvoicesPage;
+import com.prestashop.test.pages.backoffice.orders.OrdersPage;
+import com.prestashop.test.pages.backoffice.orders.ShoppingCartsPage;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static com.microsoft.playwright.options.AriaRole.ALERT;
@@ -37,9 +56,64 @@ public class BaseBackofficePage extends BasePage<BaseBackofficePage> {
         return new ProductListPage(page, locale).verifyLoaded();
     }
 
+    public CategoriesPage openCategories() {
+        menu.openCategories();
+        return new CategoriesPage(page, locale).verifyLoaded();
+    }
+
+    public MonitoringPage openMonitoring() {
+        menu.openMonitoring();
+        return new MonitoringPage(page, locale).verifyLoaded();
+    }
+
+    public AttributesPage openAttributesFeatures() {
+        menu.openAttributesFeatures();
+        return new AttributesPage(page, locale).verifyLoaded();
+    }
+
+    public BrandsPage openBrands() {
+        menu.openBrands();
+        return new BrandsPage(page, locale).verifyLoaded();
+    }
+
+    public FilesPage openFiles() {
+        menu.openFiles();
+        return new FilesPage(page, locale).verifyLoaded();
+    }
+
+    public DiscountsPage openDiscounts() {
+        menu.openDiscounts();
+        return new DiscountsPage(page, locale).verifyLoaded();
+    }
+
+    public StockPage openStock() {
+        menu.openStock();
+        return new StockPage(page, locale).verifyLoaded();
+    }
+
     public OrdersPage openOrders() {
         menu.openOrders();
         return new OrdersPage(page, locale).verifyLoaded();
+    }
+
+    public InvoicesPage openInvoices() {
+        menu.openInvoices();
+        return new InvoicesPage(page, locale).verifyLoaded();
+    }
+
+    public CreditSlipsPage openCreditSlips() {
+        menu.openCreditSlips();
+        return new CreditSlipsPage(page, locale).verifyLoaded();
+    }
+
+    public DeliverySlipsPage openDeliverySlips() {
+        menu.openDeliverySlips();
+        return new DeliverySlipsPage(page, locale).verifyLoaded();
+    }
+
+    public ShoppingCartsPage openShoppingCarts() {
+        menu.openShoppingCarts();
+        return new ShoppingCartsPage(page, locale).verifyLoaded();
     }
 
     public ShopPreferencesPage openShopPreferences() {
@@ -52,6 +126,11 @@ public class BaseBackofficePage extends BasePage<BaseBackofficePage> {
         return new CustomersPage(page, locale).verifyLoaded();
     }
 
+    public AddressesPage openAddresses() {
+        menu.openAddresses();
+        return new AddressesPage(page, locale).verifyLoaded();
+    }
+
     public CustomerServicePage openCustomerService() {
         menu.openCustomerService();
         return new CustomerServicePage(page, locale).verifyLoaded();
@@ -60,6 +139,11 @@ public class BaseBackofficePage extends BasePage<BaseBackofficePage> {
     public OrderMessagesPage openOrderMessages() {
         menu.openOrderMessages();
         return new OrderMessagesPage(page, locale).verifyLoaded();
+    }
+
+    public MerchandiseReturnsPage openMerchandiseReturns() {
+        menu.openMerchandiseReturns();
+        return new MerchandiseReturnsPage(page, locale).verifyLoaded();
     }
 
     public AdvancedParametersInformationPage openAdvancedInformation() {

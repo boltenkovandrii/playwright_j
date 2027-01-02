@@ -2,10 +2,9 @@ package com.prestashop.test.tests.backoffice;
 
 import com.microsoft.playwright.Page;
 import com.prestashop.test.base.BaseTest;
-import com.prestashop.test.pages.backoffice.DashboardPage;
 import com.prestashop.test.pages.backoffice.OrderDetailsPage;
-import com.prestashop.test.pages.backoffice.OrdersPage;
-import com.prestashop.test.pages.backoffice.OrdersPage.OrderSummary;
+import com.prestashop.test.pages.backoffice.orders.OrdersPage;
+import com.prestashop.test.pages.backoffice.orders.OrdersPage.OrderSummary;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
@@ -30,12 +29,11 @@ class OrdersTest extends BaseTest {
 
 
     @Test
-    @DisplayName("BO-ORD-01 - Orders list structure and filtering.")
-    void ordersListStructureAndFiltering(Page page) {
+    @DisplayName("BO-ORD-01 - Orders list filtering and navigation.")
+    void ordersListFilteringAndNavigation(Page page) {
         OrdersPage orders = loginToBackoffice(page)
                 .openOrders()
-                .clearFilters()
-                .checkStructure();
+                .clearFilters();
 
         // verify that the predefined demo orders are present and have the expected summary data
         List<OrdersPage.OrderSummary> summaries = List.of(
@@ -64,8 +62,8 @@ class OrdersTest extends BaseTest {
     }
 
     @Test
-    @DisplayName("BO-ORD-02 - Order detail, status update and order notes.")
-    void orderDetailStatusUpdateAndNotes(Page page) {
+    @DisplayName("BO-ORD-02 - Order detail structure and status update.")
+    void orderDetailStructureAndStatusUpdate(Page page) {
         //login, open emo order and check that it has the predefined original status.
         OrdersPage orders = loginToBackoffice(page).openOrders().clearFilters();
         OrderDetailsPage orderFour = orders.openOrderById("4");
@@ -88,26 +86,33 @@ class OrdersTest extends BaseTest {
             orderFour.updateStatus(ORDER_FOUR_ORIGINAL_STATUS);
             statusCleanupRequired = false;
             Assertions.assertEquals(ORDER_FOUR_ORIGINAL_STATUS, orderFour.currentStatus(), "Order 4 status should be restored");
+            Assertions.assertEquals(initialHistoryCount + 2, orderFour.statusHistoryEntryCount(),
+                    "Order 4 status history should have one more entry after the restoration");
         } finally {
             if (statusCleanupRequired && !ORDER_FOUR_ORIGINAL_STATUS.equals(orderFour.currentStatus())) {
                 orderFour.updateStatus(ORDER_FOUR_ORIGINAL_STATUS);
             }
-            new DashboardPage(page, "en").openOrders();
         }
+    }
 
-        // open another predefined order
-        orders = new OrdersPage(page, "en").openOrders();
+    @Test
+    @DisplayName("BO-ORD-03 - Send an order message to the customer.")
+    void sendOrderMessage(Page page) {
+        OrdersPage orders = loginToBackoffice(page).openOrders().clearFilters();
         OrderDetailsPage orderFive = orders.openOrderById("5");
-
-        // check that sending a message and adding an internal note works as expected
-        String suffix = UUID.randomUUID().toString();
-        String message = "QA_SCENARIO_BO_ORD_02_MESSAGE_" + suffix;
-        String note = "QA_SCENARIO_BO_ORD_02_NOTE_" + suffix;
+        String message = "QA_SCENARIO_BO_ORD_03_MESSAGE_" + UUID.randomUUID();
         int previousMessageCount = orderFive.messageCount();
         orderFive.sendMessage(message)
-                .verifyMessageSent(message, previousMessageCount + 1)
-                .addInternalNote(note)
-                .verifyInternalNote(note)
-                .verifyPrintButton();
+                .verifyMessageSent(message, previousMessageCount + 1);
+    }
+
+    @Test
+    @DisplayName("BO-ORD-04 - Add an internal order note.")
+    void addInternalOrderNote(Page page) {
+        OrdersPage orders = loginToBackoffice(page).openOrders().clearFilters();
+        OrderDetailsPage orderFive = orders.openOrderById("5");
+        String note = "QA_SCENARIO_BO_ORD_04_NOTE_" + UUID.randomUUID();
+        orderFive.addInternalNote(note)
+                .verifyInternalNote(note);
     }
 }

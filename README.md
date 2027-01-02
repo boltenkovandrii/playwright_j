@@ -28,9 +28,17 @@ Real-device testing is outside the scope of this project.
 .
 ├── .github/
 │   └── workflows/tests-run.yml
+├── .opencode/
+│   ├── agents/            # scenario design, test implementation, and test review
+│   └── opencode.jsonc
 ├── docker/
 │   └── docker-compose-prestashop.yml
-├── docs/scenarios/
+├── docs/
+│   ├── scenarios/
+│   ├── standards/
+│   ├── architecture-decisions.md
+│   ├── agent-workflow-case-study.md
+│   └── test-strategy.md
 ├── src/test/
 │   ├── java/com/prestashop/test/
 │   │   ├── base/          # shared configuration and parallel execution
@@ -41,9 +49,14 @@ Real-device testing is outside the scope of this project.
 │   │   ├── runner/        # Playwright options, retries, and artifact diagnostics
 │   │   └── tests/         # test scenarios
 │   └── resources/
-│       ├── config.properties
+│       ├── config.properties        # runtime configuration and browser profiles
+│       ├── allure.properties        # Allure integration settings
+│       ├── log4j.properties         # test logging
 │       ├── checkstyle.xml
-│       └── pmd.ruleset.xml
+│       ├── pmd.ruleset.xml
+│       ├── texts/                   # localized UI text
+│       ├── snapshots/prestashop/    # accessibility snapshot baselines
+│       └── logos/                   # image fixtures
 ├── allurerc.json
 ├── build.gradle
 ├── gradlew
@@ -244,6 +257,7 @@ Business-level descriptions of the scenarios are in `docs/scenarios/`. Keep thes
    ```
 
 ### Agents
-The project contains two specialized agents:
+The project contains three specialized agents:
 - **test-designer** – Explores the running AUT and creates or updates test scenarios in `docs/scenarios/`. It can also review existing scenarios and identify differences between documented and observed application behaviour.
 - **test-implementer** – Implements and maintains Java Playwright tests based on the scenarios. It runs tests, analyses results, identifies discrepancies between scenarios, tests and actual AUT behaviour, and reports proposed corrections.
+- **test-reviewer** – Independently reviews scenarios, Java Playwright tests, Page Objects, and scenario-test alignment without implementing fixes.

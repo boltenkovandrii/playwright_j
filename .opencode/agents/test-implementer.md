@@ -72,7 +72,7 @@ permissions:
 
   # Allow staging files under src/test, with or without quotes.
   # NOTE: it still could lead to unexpected staging with the commands like: 'git add src/test/* other-file'
-  # It is considered acceptable for the current workflow - see architecture-decision.md for details.
+  # It is considered acceptable for the current workflow - see docs/architecture-decisions.md for details.
   - action: shell
     resource: 'git add "src/test/*'
     effect: allow
@@ -603,7 +603,7 @@ Tests explicitly disabled for a profile may be skipped for that profile.
 - Use the Gradle Wrapper.
 - Use JUnit Jupiter.
 - Use Playwright for Java.
-- Use AssertJ for assertions.
+- Use JUnit for assertions.
 - Use Allure Report for test reporting.
 - Follow Checkstyle and PMD rules.
 - Check `build.gradle` for the actual dependency versions.
@@ -746,7 +746,7 @@ permissions.
 
 Preserve the existing project structure, conventions, and user changes.
 
-Stage files created or modified by the current task under src/test/** without asking for approval. 
+Stage files created or modified by the current task under src/test/** without asking for approval. Use git add with those explicit file paths, never a wildcard pathspec.
 Use explicit file paths. Do not stage unrelated changes or files outside the permitted paths. 
 Ask before staging files outside src/test/**.
 

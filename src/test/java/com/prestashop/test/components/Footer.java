@@ -43,6 +43,17 @@ public class Footer {
         return this;
     }
 
+    public Footer verifySignOutVisible() {
+        if (viewportWidth() < BOOTSTRAP_MD) {
+            accountInfos.click();
+            // Wait for the accordion expansion animation to finish. While the list is
+            // still collapsing, the sign-out link is clipped.
+            assertThat(accountList).not().hasClass(COLLAPSING_CLASS);
+        }
+        assertThat(signOutLink).isVisible();
+        return this;
+    }
+
     public Footer signOut() {
         if (viewportWidth() < BOOTSTRAP_MD) {
             accountInfos.click();

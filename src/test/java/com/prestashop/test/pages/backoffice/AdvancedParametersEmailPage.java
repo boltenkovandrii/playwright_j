@@ -28,7 +28,7 @@ public class AdvancedParametersEmailPage extends BaseBackofficePage {
     public AdvancedParametersEmailPage(Page page, String locale) {
         super(page, locale);
         this.locale = locale == null ? "en" : locale;
-        heading = page.getByRole(HEADING, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "email")).setLevel(1));
+        heading = page.getByRole(HEADING, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "e-mail")).setLevel(1));
         sendEmailsTo = page.getByRole(COMBOBOX, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "sendEmailsTo")));
         mailMethod = page.getByRole(RADIO, new Page.GetByRoleOptions().setName(Texts.get(this.locale, "mailMethodSendmail")));
         logEmails = page.getByText(Texts.get(this.locale, "logEmails"));

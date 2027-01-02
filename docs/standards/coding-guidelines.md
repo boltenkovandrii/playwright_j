@@ -68,7 +68,7 @@
 - Java version: 25.
 - Use the Gradle Wrapper.
 - Use JUnit Jupiter and Playwright for Java.
-- Use AssertJ for assertions.
+- Use JUnit for assertions.
 - Preserve the existing Playwright JUnit integration.
 - Preserve retry behaviour and Allure diagnostics.
 

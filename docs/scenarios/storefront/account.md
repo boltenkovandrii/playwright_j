@@ -97,11 +97,11 @@ Verify that the login form correctly handles invalid credentials and allows a su
 
 ---
 
-### ACCT-04 - Registration validation
+### ACCT-04 - Registration validation and recovery after validation errors
 
 **Purpose**
 
-Verify that the registration form correctly validates required fields and input constraints, and prevents submission of invalid data.
+Verify that the registration form correctly validates required fields and input constraints, prevents submission of invalid data, and allows successful registration after validation errors are corrected.
 
 **Preconditions**
 
@@ -125,9 +125,8 @@ Verify that the registration form correctly validates required fields and input 
 13. Observe the field-level validation message.
 14. Correct the last name, enter an invalid birthdate (e.g., `31/12/1990`), re-enter the password and submit.
 15. Observe the field-level validation message.
-16. Fill in all fields with valid, unique data, check mandatory consent checkboxes and submit.
-17. Observe the resulting page.
-18. Try to navigate to the authenticated pages - i.e. account dashboard.
+16. Correct the validation errors, fill in all fields with valid, unique data, check mandatory consent checkboxes, and submit to confirm registration succeeds after validation errors.
+17. Observe the resulting page and open the account dashboard.
 
 **Expected result**
 
@@ -137,8 +136,7 @@ Verify that the registration form correctly validates required fields and input 
 - Using an already-registered email address shows an error indicating the account already exists.
 - A first name containing a disallowed character is rejected with a field-level validation error (e.g., "Invalid format.") and no account is created.
 - An invalid birthdate is rejected with a field-level validation error (e.g., "Format should be 05/31/1970.") and no account is created.
-- Submitting valid unique data creates the account and redirects to the home page.
-- User can navigate to the authenticated pages - i.e. account dashboard.
+- After validation errors are corrected, submitting valid unique data creates the account, redirects to the home page, and allows the user to open the account dashboard.
 
 **Notes**
 
@@ -147,6 +145,7 @@ Verify that the registration form correctly validates required fields and input 
 - The name fields accept only letters, spaces and dots; use a clearly disallowed value such as `Qa1` rather than a borderline case.
 - Password requirements are 8-72 characters with the configured complexity rules. Do not test every rule combination; verify only that a non-matching password is rejected.
 - Both consent checkboxes are mandatory in this environment.
+- Successful registration here verifies recovery after validation errors; standalone successful registration is covered by ACCT-10.
 
 ---
 
@@ -310,5 +309,41 @@ Verify that an authenticated customer cannot open the registration page.
 - The user is redirected from the registration page to the account dashboard.
 - The account dashboard is displayed and the header still shows the signed-in customer.
 - The registration form is not shown to the signed-in customer.
+
+---
+
+### ACCT-10 - Successful registration
+
+**Purpose**
+
+Verify that a guest can create a new customer account with valid data from the registration page.
+
+**Preconditions**
+
+- Storefront is available.
+- The user is not logged in.
+- A unique, unused email address is available for the new account.
+
+**Scenario**
+
+1. Open the storefront home page.
+2. Navigate to the login page via the header menu, then open the registration page.
+3. Fill in all fields with valid, unique data and check the mandatory consent checkboxes.
+4. Submit the form.
+5. Observe the resulting page and header.
+6. Open the account dashboard.
+
+**Expected result**
+
+- The account is created and the user is signed in.
+- The user is redirected to the home page and the header indicates the signed-in customer (customer name on desktop, account icon on mobile).
+- The "Sign out" link is available (in the header on desktop, or in the footer account accordion on mobile).
+- The account dashboard is accessible.
+
+**Notes**
+
+- Use valid, unique data with a `QA_SCENARIO_` prefix and a randomized email address.
+- The created customer account remains in the local demo environment.
+- Successful registration after validation errors is covered by ACCT-04.
 
 

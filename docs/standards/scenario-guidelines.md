@@ -10,27 +10,39 @@ automation through the user interface.
 
 ## One scenario, one responsibility
 
-Each scenario must have one clear business responsibility.
+A scenario must have one clear business responsibility.
 
-A scenario may contain many steps when they form one coherent
-user journey.
+A scenario may contain many steps, pages, and user roles when they form one coherent user journey.
 
 Consider splitting a scenario when it contains:
 - Independent business objectives.
-- Tasks that can be performed separately.
-- Different user roles.
-- Independent state changes.
-- Results that can be verified separately.
-- Different preconditions or cleanup requirements.
+- Tasks that can be performed and verified separately.
+- Unrelated workflows grouped only because they belong to the same application area.
+- Separate configuration or maintenance tasks that are not part of the main user journey.
+- Different preconditions or cleanup requirements that make the scenario difficult to understand or execute as one workflow.
 
-Do not combine unrelated workflows only because they belong to
-the same application area.
+Different user roles, pages, state changes, or expected results do not automatically require separate scenarios.
 
-Do not create a separate scenario for every small UI operation.
+Do not create a separate scenario for every small UI operation or page structure check.
 
-Before splitting or merging existing scenarios, consider the impact
-on scenario identifiers and traceability. Get user approval before
-changing established scope or identifiers.
+### Examples
+
+**Keep as one scenario:**
+- A customer submits a message through Contact Us.
+- A back-office user opens the resulting thread and replies to the customer.
+
+These steps form one end-to-end customer service workflow.
+
+**Consider a separate scenario:**
+- Editing and restoring the default customer service reply message.
+
+This is an independent configuration task.
+
+**Keep related structure checks together:**
+- Several top-level back-office pages can be checked in one scenario when the purpose is to verify their availability and basic structure.
+- Sub-page structure checks do not normally need separate scenarios or tests. Include them in a related workflow when useful.
+
+Split scenarios only when the separation provides a clear benefit to test design, execution, maintenance, or reporting.
 
 ## AUT exploration
 

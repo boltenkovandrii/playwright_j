@@ -1,10 +1,12 @@
-package com.prestashop.test.pages.backoffice;
+package com.prestashop.test.pages.backoffice.modules;
 
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.prestashop.test.base.AllureArtifacts;
 import com.prestashop.test.data.BackofficeModule;
 import com.prestashop.test.data.Texts;
+import java.util.List;
+import java.util.regex.Pattern;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static com.microsoft.playwright.options.AriaRole.BUTTON;
@@ -13,11 +15,22 @@ import static com.microsoft.playwright.options.AriaRole.LINK;
 import static com.microsoft.playwright.options.AriaRole.TEXTBOX;
 import static com.microsoft.playwright.options.WaitForSelectorState.VISIBLE;
 import static java.util.regex.Pattern.compile;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
-public class ModuleManagerPage extends BaseBackofficePage {
+public class ModuleManagerPage extends ModulesAbstractPage {
+
+    private static final Pattern VERSION_PATTERN = compile("v\\d+(?:\\.\\d+)*");
 
     private final Locator heading;
+    private final Locator categoryHeading;
+    private final Locator statusHeading;
+    private final Locator bulkActionsHeading;
+    private final Locator categoryFilter;
+    private final Locator statusFilter;
+    private final Locator bulkActionsControl;
+    private final Locator moduleCards;
     private final Locator searchGroup;
+    private final Locator pstaggerWrapper;
     private final Locator textBox;
     private final Locator searchButton;
     private final Locator growlNotifications;
@@ -27,7 +40,15 @@ public class ModuleManagerPage extends BaseBackofficePage {
     public ModuleManagerPage(Page page, String locale) {
         super(page, locale);
         heading = page.getByRole(HEADING, new Page.GetByRoleOptions().setName(Texts.get(locale, "moduleManagerHeading")).setLevel(1));
+        categoryHeading = page.getByRole(HEADING, new Page.GetByRoleOptions().setName(Texts.get(locale, "category")).setExact(true).setLevel(3));
+        statusHeading = page.getByRole(HEADING, new Page.GetByRoleOptions().setName(Texts.get(locale, "status")).setExact(true).setLevel(3));
+        bulkActionsHeading = page.getByRole(HEADING, new Page.GetByRoleOptions().setName(Texts.get(locale, "bulkActions")).setExact(true).setLevel(3));
+        categoryFilter = page.locator("#categories");
+        statusFilter = page.locator("#module-status-dropdown");
+        bulkActionsControl = page.locator("#bulk-actions-dropdown");
+        moduleCards = page.locator("div.module-item:visible");
         searchGroup = page.locator("#search-input-group");
+        pstaggerWrapper = searchGroup.locator(".pstaggerWrapper");
         textBox = searchGroup.getByRole(TEXTBOX);
         searchButton = page.locator("#module-search-button");
         growlNotifications = page.locator("#growls-default .growl-message");
@@ -46,9 +67,37 @@ public class ModuleManagerPage extends BaseBackofficePage {
     public ModuleManagerPage checkStructure() {
         AllureArtifacts.screenshot(page, "Checking Module manager structure");
         assertThat(heading).isVisible();
-        assertThat(page.getByRole(HEADING, new Page.GetByRoleOptions().setName(Texts.get(locale, "category")).setExact(true).setLevel(3))).isVisible();
-        assertThat(page.getByRole(HEADING, new Page.GetByRoleOptions().setName(Texts.get(locale, "status")).setExact(true).setLevel(3))).isVisible();
+        checkHeaderActions();
+        checkTabs(ModuleTab.MODULES);
+        assertThat(searchGroup).isVisible();
+        assertThat(textBox).isVisible();
+        assertThat(searchButton).isVisible();
+        assertThat(categoryHeading).isVisible();
+        assertThat(categoryFilter).isVisible();
+        assertThat(statusHeading).isVisible();
+        assertThat(statusFilter).isVisible();
+        assertThat(bulkActionsHeading).isVisible();
+        assertThat(bulkActionsControl).isVisible();
+        List<Locator> cards = moduleCards.all();
+        assertFalse(cards.isEmpty(), "Module list should display module cards");
+        for (Locator card : cards) {
+            verifyModuleCard(card);
+        }
         return this;
+    }
+
+    private void verifyModuleCard(Locator card) {
+        assertThat(card.locator("img")).isVisible();
+        assertThat(card.getByRole(HEADING, new Locator.GetByRoleOptions().setLevel(3))).isVisible();
+        Locator versionAndAuthor = card.locator(".small-text");
+        assertThat(versionAndAuthor).isVisible();
+        assertThat(versionAndAuthor).containsText(VERSION_PATTERN);
+        assertThat(versionAndAuthor.locator("b")).isVisible();
+        assertThat(card.locator(".col-md-8.col-lg-7")).isVisible();
+        Locator primaryAction = card.locator(".module-actions > form > button, .module-actions > a.btn"); // 2 options
+        assertThat(primaryAction).hasCount(1);
+        assertThat(primaryAction).isVisible();
+        assertThat(card.locator(".module-actions button.dropdown-toggle")).isVisible();
     }
 
     public ModuleManagerPage toggle(BackofficeModule module) {
@@ -144,6 +193,9 @@ public class ModuleManagerPage extends BaseBackofficePage {
 
     private void clearSearch() {
         AllureArtifacts.screenshot(page, "Clearing search");
+        // The pstagger plugin asynchronously replaces the original search input with a wrapped text box.
+        // Wait for it before resolving the text box, otherwise the locator can resolve to the original input just before it is hidden.
+        pstaggerWrapper.waitFor(new Locator.WaitForOptions().setState(VISIBLE));
         // If tags are present, click the first one to transform search to the text box, then clear the text box.
         // If no tags are present, the search is already in the text box.
         if (searchGroup.locator(".pstaggerTag").count() > 0) {

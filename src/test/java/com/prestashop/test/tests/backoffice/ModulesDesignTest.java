@@ -4,7 +4,7 @@ import com.microsoft.playwright.Page;
 import com.prestashop.test.base.BaseTest;
 import com.prestashop.test.data.BackofficeModule;
 import com.prestashop.test.data.Texts;
-import com.prestashop.test.pages.backoffice.ModuleManagerPage;
+import com.prestashop.test.pages.backoffice.modules.ModuleManagerPage;
 import com.prestashop.test.pages.backoffice.ThemeLogoPage;
 import com.prestashop.test.pages.storefront.HomePage;
 import org.junit.jupiter.api.Assertions;
@@ -32,7 +32,7 @@ class ModulesDesignTest extends BaseTest {
     @DisplayName("BO-MOD-01 - Module manager.")
     void moduleManager(Page page) {
         ModuleManagerPage modules = loginToBackoffice(page).openModuleManager();
-        modules.checkStructure().search(TOGGLE_MODULE);
+        modules.search(TOGGLE_MODULE);
         boolean originalState = modules.isEnabled(TOGGLE_MODULE);
         try {
             modules.toggle(TOGGLE_MODULE);
